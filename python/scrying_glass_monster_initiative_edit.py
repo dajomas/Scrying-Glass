@@ -160,9 +160,11 @@ class InitiativeEditMonstersMixin(CandidateMonstersMixin):
         return await roll_monsters_with_order(self.context, self.context.STATE["monsters"])
 
     async def bulk_monsters(self, body: BulkCombatantAction):
-        """Use one shared raw roll only for selected monsters; delegate other actions."""
-        if body.action != "roll-shared-initiative":
+        """Roll initiative for the selected monsters: one shared raw roll, or one roll each
+        (the former "Roll monster initiatives" button, as a bulk action since 2026-11-29);
+        delegate other actions."""
+        if body.action not in ("roll-shared-initiative", "roll-individual-initiative"):
             return await super().bulk_monsters(body)
         targets = self.context.selected_entities("monsters", body.ids)
         from .scrying_glass_monster_roll_order import roll_monsters_with_order
-        return await roll_monsters_with_order(self.context, targets, shared=True)
+        return await roll_monsters_with_order(self.context, targets, shared=body.action == "roll-shared-initiative")

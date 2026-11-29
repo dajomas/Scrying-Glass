@@ -203,7 +203,7 @@ cancels restoration. Initiative values and combat ordering are unchanged.
 
 Select all selects the list and Clear selection, right next to it, clears it; Unselect all in the Bulk list clears too. Select dead replaces selection: characters match explicit death/three failures, monsters also match alive=False. Selection does not mutate. Reset restores baselines/runtime flags; Remove permanently deletes.
 
-Start battle resolves ties. Characters default ahead of monsters within ties; changing a position swaps within that group. Roll shared initiative (d20) gives selected monsters one roll, not a shared turn or running-order reorder.
+Start battle resolves ties. Characters default ahead of monsters within ties; changing a position swaps within that group. In the Monsters Bulk list, Roll individual initiative (d20) gives each selected monster its own d20 roll plus its bonus, and Roll shared initiative (d20) gives the selected monsters one roll (not a shared turn or running-order reorder); neither asks for confirmation. To roll for every monster, use Select all first.
 
 Next advances eligible participants. Down/stable characters retain turns for manual death saves; dead characters and non-standing monsters do not receive future turns. A dead current participant may retain unresolved ownership until Next.
 
