@@ -39,3 +39,7 @@ for confirmation after the option is selected."
 - Full unittest suite here: 2,170 tests, the same known FastAPI failures as before; the
   roll handler tests (FastAPI) pass here with a minimal FastAPI stand-in (14 tests);
   Node: 83 files, all pass.
+- Delivered in 5f22e3a; CI 46246375904 green (tests and connection audit, the roll
+  handler tests with the real FastAPI). Live-tested by the user on 2026-11-29: fine. e2e
+  20261129T091608Z on 5f22e3a: 137 passed, 0 failed (Chromium and Firefox), including
+  `test_roll_individual_initiative` in both browsers.
