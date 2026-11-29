@@ -36,7 +36,7 @@ Now running test 035/137: A server restart keeps campaign data and sends the sig
 Now running test 036/137: Join Battle is refused until initiative is set, with the error linked to the field [chromium] ... SUCCESS
 Now running test 037/137: A monster without a raw roll cannot join; with a roll it can [chromium] ... SUCCESS
 Now running test 038/137: A monster's total is the raw roll plus its bonus, also after editing the bonus [chromium] ... SUCCESS
-Now running test 039/137: Roll monster initiatives asks first, then rolls a d20 for every monster [chromium] ... SUCCESS
+Now running test 039/137: Bulk "Roll individual initiative" rolls a d20 for each selected monster, without asking [chromium] ... SUCCESS
 Now running test 040/137: Roll shared initiative gives the selected monsters one common roll [chromium] ... SUCCESS
 Now running test 041/137: Inline and dialog initiative edits for a character are saved [chromium] ... SUCCESS
 Now running test 042/137: Battle order sorts by initiative, and the tie dialog decides equal totals [chromium] ... SUCCESS
@@ -104,7 +104,7 @@ Now running test 103/137: A server restart keeps campaign data and sends the sig
 Now running test 104/137: Join Battle is refused until initiative is set, with the error linked to the field [firefox] ... SUCCESS
 Now running test 105/137: A monster without a raw roll cannot join; with a roll it can [firefox] ... SUCCESS
 Now running test 106/137: A monster's total is the raw roll plus its bonus, also after editing the bonus [firefox] ... SUCCESS
-Now running test 107/137: Roll monster initiatives asks first, then rolls a d20 for every monster [firefox] ... SUCCESS
+Now running test 107/137: Bulk "Roll individual initiative" rolls a d20 for each selected monster, without asking [firefox] ... SUCCESS
 Now running test 108/137: Roll shared initiative gives the selected monsters one common roll [firefox] ... SUCCESS
 Now running test 109/137: Inline and dialog initiative edits for a character are saved [firefox] ... SUCCESS
 Now running test 110/137: Battle order sorts by initiative, and the tie dialog decides equal totals [firefox] ... SUCCESS
@@ -136,5 +136,5 @@ Now running test 135/137: During a battle a reload keeps the Live tab and reopen
 Now running test 136/137: Opening the Admin page again (not a reload) starts with the default view [firefox] ... SUCCESS
 Now running test 137/137: Unauthenticated API requests are rejected on both portals ... SUCCESS
 
-- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261123T193746Z/report.html -
-137 passed in 1093.86s (0:18:13)
+- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261129T091608Z/report.html -
+137 passed in 1119.22s (0:18:39)
