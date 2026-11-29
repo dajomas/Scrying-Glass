@@ -50,6 +50,19 @@ class MonsterRollOrderHandlerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((self.a["initiative_roll"],self.a["initiative"]),(16,28))
         self.assertEqual(self.context.STATE["battle_order"],["m","c","n"])
 
+    async def test_individual_bulk_rolls_each_selected_monster_only(self):
+        # The former "Roll monster initiatives" button, as a bulk action (2026-11-29).
+        self.context.random.randint.side_effect=[4,11]
+        self.context.STATE["monsters"].append(dict(self.b,id="o",initiative=None,initiative_roll=None))
+        before=copy.deepcopy(self.a)
+        result=await self.handler.bulk_monsters(BulkCombatantAction(action="roll-individual-initiative",ids=["n","o","n"]))
+        self.assertEqual(result,{"count":2})
+        self.assertEqual(self.context.random.randint.call_count,2)
+        rolled=[(m["id"],m["initiative_roll"],m["initiative"]) for m in self.context.STATE["monsters"] if m["id"] in ("n","o")]
+        self.assertEqual(rolled,[("n",4,7),("o",11,14)])  # one roll each, plus each bonus
+        self.assertEqual(self.a,before)                     # not selected: unchanged
+        self.context.combatants_changed.assert_awaited_once_with(monsters=True,characters=False)
+
     async def test_missing_selection_rejected_before_dice(self):
         before=copy.deepcopy(self.context.STATE)
         with self.assertRaises(HTTPException) as error:
