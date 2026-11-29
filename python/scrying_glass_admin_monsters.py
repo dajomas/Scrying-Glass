@@ -456,7 +456,7 @@ class AdminMonstersMixin:
             "show-initiative": ("show_initiative", True),
             "hide-initiative": ("show_initiative", False),
         }
-        allowed = {*fields, "reset", "remove", "roll-shared-initiative"}
+        allowed = {*fields, "reset", "remove", "roll-shared-initiative", "roll-individual-initiative"}
 
         if body.action not in allowed:
             raise self.context.HTTPException(400, "Unsupported bulk monster action")

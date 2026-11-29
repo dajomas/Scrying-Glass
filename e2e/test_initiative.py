@@ -70,16 +70,22 @@ def test_monster_raw_roll_bonus_and_total(sessions):
     expect(row(page, "monsters", "Goblin - 1").locator("output")).to_have_text("Total: 10")
 
 
-def test_roll_monster_initiatives(sessions):
-    """Roll monster initiatives asks first, then rolls a d20 for every monster."""
+def test_roll_individual_initiative(sessions):
+    """Bulk "Roll individual initiative" rolls a d20 for each selected monster, without asking."""
     session, page = admin(sessions, "preparation")
     add_monster(page, "Wolf", bonus=3, quantity=3)
-    page.click("#rollMonsterInitiative")
-    assert session.dialogs[-1] == ("confirm", "Overwrite initiative for all 3 monster(s) with a random d20 roll?")
+    add_monster(page, "Bear", bonus=0)
+    expect(page.locator("#rollMonsterInitiative")).to_have_count(0)  # moved into the Bulk menu
+    for name in ("Wolf - 1", "Wolf - 2", "Wolf - 3"):
+        row(page, "monsters", name).locator("input.bulk-selection-checkbox").check()
+    dialogs = len(session.dialogs)
+    page.select_option("#monsterBulkAction", "roll-individual-initiative")
     for name in ("Wolf - 1", "Wolf - 2", "Wolf - 3"):
         expect(row(page, "monsters", name).locator("output")).not_to_have_text("Total: unset")
         raw, total = raw_and_total(page, name)
         assert 1 <= raw <= 20 and total == raw + 3
+    expect(row(page, "monsters", "Bear").locator("output")).to_have_text("Total: unset")
+    assert session.dialogs[dialogs:] == []  # no confirmation
 
 
 def test_roll_shared_initiative(sessions):

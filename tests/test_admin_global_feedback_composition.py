@@ -1,4 +1,5 @@
 """Complete Admin scripts with intercepted HTTP; not authenticated live-server evidence."""
+import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -66,9 +67,10 @@ class GlobalFeedbackCompositionTests(unittest.TestCase):
         self.addCleanup(page.close)
         page.set_default_timeout(5000)
         h = {'state': snapshot, 'replies': {}, 'writes': [], 'errors': [],
-             'missing': [], 'alerts': [], 'held': [], 'hold_end': False}
+             'missing': [], 'alerts': [], 'dialogs': [], 'held': [], 'hold_end': False}
         page.on('pageerror', lambda error: h['errors'].append(str(error)))
         def dialog(d):
+            h['dialogs'].append((d.type, d.message))
             if d.type == 'alert':
                 h['alerts'].append(d.message)
             d.accept()
@@ -202,11 +204,16 @@ class GlobalFeedbackCompositionTests(unittest.TestCase):
                          [('monsters', 'success', 'Selected 1 dead monster.')])
         self.assertEqual(len(h['writes']), 1, 'Selection must not send a mutation')
 
-        h['replies']['/api/monsters/roll-initiative'] = (200, {'count': 1})
-        page.evaluate("() => document.querySelector('#rollMonsterInitiative').onclick()")
-        self.assertEqual(self.records(page, 'monster.roll-all.request')[0]['severity'], 'success')
+        # Roll individual initiative is a bulk action without a confirmation (2026-11-29).
+        h['replies']['/api/monsters/bulk'] = (200, {'count': 1})
+        dialogs = len(h['dialogs'])
+        page.evaluate("() => runBulkAction('monsters','roll-individual-initiative')")
+        self.assertEqual(h['dialogs'][dialogs:], [])  # no confirmation
+        self.assertEqual(self.records(page, 'roster.bulk.roll-individual-initiative')[0]['severity'], 'success')
         self.assertEqual(self.records(page, 'battle.reset-all')[0]['text'], 'Keep Reset error')
-        self.assertEqual(h['writes'][-1], {'path': '/api/monsters/roll-initiative', 'method': 'POST', 'body': None})
+        self.assertEqual(h['writes'][-1]['path'], '/api/monsters/bulk')
+        self.assertEqual(json.loads(h['writes'][-1]['body']), {'action': 'roll-individual-initiative', 'ids': ['m']})
+        self.assertEqual(page.locator('#rollMonsterInitiative').count(), 0)
 
         h['replies']['/api/monsters/bulk'] = (422, {'detail': 'Bulk Join rejected'})
         page.evaluate("() => runBulkAction('monsters','join-battle')")
@@ -228,7 +235,6 @@ class GlobalFeedbackCompositionTests(unittest.TestCase):
         self.assertEqual(page.locator('#monsterName').input_value(), 'Keep Stage 2 draft')
         self.assertEqual(page.evaluate("selectedIds('monsters')"), ['m'])
         self.assertEqual(len(h['writes']), 4)
-        import json
         self.assertEqual(json.loads(h['writes'][-1]['body']), {'action': 'join-battle', 'ids': ['m']})
 
         del h['replies']['/api/state']

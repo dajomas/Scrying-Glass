@@ -110,7 +110,7 @@ User instruction: "The first run was succesful: Pushed 58556e4c1baf7c8b7f5c27503
   - the join gate for characters: Join Battle is refused without initiative. The error is shown and linked to the initiative field (`aria-invalid`, `aria-describedby`); after entering initiative, joining works;
   - the join gate for monsters without a raw roll;
   - a monster's total is its raw roll plus its bonus, recalculated after the bonus is edited, with the raw roll kept and persisted after reload;
-  - Roll monster initiatives asks for confirmation, then gives each monster a d20 roll plus its bonus;
+  - Roll individual initiative (Bulk; the former Roll monster initiatives button, moved 2026-11-29) gives each selected monster a d20 roll plus its bonus without asking, and leaves the others unset;
   - Roll shared initiative gives the selected monsters one common roll and leaves the others unset;
   - inline and dialog initiative edits for a character are saved;
   - battle order follows initiative, and the tie dialog decides equal totals (`Order: Borin ⇒ Cara ⇒ Orc ⇒ Aelwyn`);
