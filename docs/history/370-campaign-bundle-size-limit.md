@@ -9,4 +9,5 @@ Bug report by the user, no TODO ID, 2026-12-09: Export campaign bundle showed th
 
 Fixed 2026-12-09 ([handover 810](../handover/810-campaign-bundle-size-limit.md)): bundle file limit
 100 MiB for export and import (images barely compress), and export refusals are shown as an Admin
-error instead of a JSON page. CI and e2e pending.
+error instead of a JSON page. Delivered and verified 2026-12-09 (CI 48390914091, e2e
+20261209T200309Z: 137 passed).

@@ -44,4 +44,9 @@ Campaign backups and click Export campaign bundle, this page is shown:
 
 ## Evidence
 
-- Local: bundle tests 23 passed; all 635 Node tests passed. CI and e2e pending.
+- Local: bundle tests 23 passed; all 635 Node tests passed.
+- CI 48388442755 on `29ce80e` failed on the outdated boundary test; CI 48390914091 on `4e7815b`
+  green (2,386 Python tests, JavaScript tests, connection audit).
+- e2e 20261209T200309Z on `f019ebc`: 137 passed, 0 failed (Chromium and Firefox), including the
+  bundle round trip with a real browser download.
+- Delivered and verified 2026-12-09.
