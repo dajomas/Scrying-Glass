@@ -40,3 +40,13 @@ The rule does not classify mixed code/documentation changes as documentation-onl
 At the user's request, [section 8 of the root instructions](../../PERPLEXITY_INSTRUCTIONS.md#standing-implementpush-directive---2026-11-17) now preserves the user's exact standing directive and its operational meaning: carry out implementation without routine proceed questions; ask only for a genuinely new/changed consequential decision; treat a GitHub push request as an instruction to prepare and complete delivery without requiring the user to request the push again. The regular exact-payload yes confirmation remains required, and approval is followed by execution of that exact push, not another proceed prompt. Changed payloads require fresh bound approval.
 
 This is a documentation-only update on features/perplexity-statblock, baseline 3cb3f7568558c88e562725fde6ee1fe8df815579, with [skip ci]. No application/test/workflow changes, new tests, CI dispatch, merge or deployment. Prior verified README/HANDOVER/TODO reads were reused against the unchanged relevant files; their behavior/index/task descriptions are unaffected and remain unchanged. Existing 04b implementation closure and deferred 04 validation obligations are unchanged. This is a documented operating convention, not automatic instruction loading or technical enforcement.
+
+## Documentation in wiki - 2026-12-04
+
+At the user's request, the user and technical documentation lives in `wiki/` (GitHub Wiki layout:
+`Home.md`, `_Sidebar.md`, page links without `.md`). Wiki pages and the README describe the current
+behaviour of the tool only, without task IDs, dates or change history. When a change affects
+behaviour, update the matching wiki page(s); the change itself is recorded in handover, history,
+TODO, HISTORY and HANDOVER as before. `docs/User-Guide.md`, `docs/Technical-Documentation.md`,
+`docs/Systemd-Deployment.md` and `docs/DEPLOYMENT.md` are frozen and are not updated. See
+[handover 800](800-wiki-documentation.md).

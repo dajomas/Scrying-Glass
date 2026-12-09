@@ -18,6 +18,10 @@ from .scrying_glass_statblock_encounters import PRIVATE_KEY
 MEDIA=re.compile(r'/media/[A-Za-z0-9_.-]+')
 BACKGROUND_STARTS = re.compile(r'/\*|url\(', re.IGNORECASE)
 MANIFEST_LIMIT = 10 * 1024 * 1024
+# Images barely compress, so the compressed bundle may be as large as its expanded content;
+# the expanded, member and manifest limits bound decompression.
+BUNDLE_LIMIT = 100 * 1024 * 1024
+EXPANDED_LIMIT = 100 * 1024 * 1024
 BUNDLE_IMPORT_ERRORS = (ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError, OSError, zlib.error)
 try:
     from lzma import LZMAError
@@ -176,9 +180,9 @@ def export_bundle(context):
             if size == 0:
                 raise context.HTTPException(409, 'Empty media: ' + name)
             total+=size
-            if total>100*1024*1024: raise context.HTTPException(413,'Expanded bundle exceeds 100 MiB')
+            if total>EXPANDED_LIMIT: raise context.HTTPException(413,'Expanded bundle exceeds 100 MiB')
             bundle.writestr('media/'+name,path.read_bytes())
-    if output.tell()>25*1024*1024: raise context.HTTPException(413,'Compressed bundle exceeds 25 MiB')
+    if output.tell()>BUNDLE_LIMIT: raise context.HTTPException(413,'Compressed bundle exceeds 100 MiB')
     return output.getvalue()
 
 
@@ -196,14 +200,14 @@ def validate_storage_integers(payload):
 
 
 def import_bundle(context,raw):
-    if len(raw)>25*1024*1024: raise context.HTTPException(413,'Bundle exceeds 25 MiB')
+    if len(raw)>BUNDLE_LIMIT: raise context.HTTPException(413,'Bundle exceeds 100 MiB')
     if not context.STORAGE.connection.in_transaction:
         raise RuntimeError('Campaign bundle import requires a protected outer transaction')
     written=[]
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
             entries=bundle.infolist();names=[m.filename for m in entries]
-            if len(entries)>1000 or sum(m.file_size for m in entries)>100*1024*1024: raise ValueError('Expansion limit exceeded')
+            if len(entries)>1000 or sum(m.file_size for m in entries)>EXPANDED_LIMIT: raise ValueError('Expansion limit exceeded')
             if len(set(names))!=len(names): raise ValueError('Duplicate members')
             if 'campaign.json' not in names or bundle.getinfo('campaign.json').file_size>MANIFEST_LIMIT: raise ValueError('Missing/oversized aggregate manifest')
             for member in entries:

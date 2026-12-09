@@ -1,0 +1,62 @@
+# Campaigns and setups
+
+A **campaign** owns a roster of characters and any number of named **battle setups**. A battle
+setup holds the monsters of one encounter, the battle order and the display settings. The
+characters belong to the campaign and appear in every setup of it.
+
+## Campaigns
+
+Campaign names are unique (case-insensitive); renaming keeps the campaign's identity and
+everything in it. Activating a campaign opens its last-used setup, otherwise its newest one.
+
+Deleting a campaign that has setups asks whether to move them to another campaign or delete
+them; moving setups does not merge rosters. The last campaign cannot be deleted. Deleting the
+active campaign needs another campaign you own to take its place; an admin without one has to
+ask a superadmin.
+
+See [Accounts and access](Accounts-and-Access) for ownership, the shared active campaign and
+viewer access.
+
+## Battle setups
+
+| Action | Result |
+|---|---|
+| New | Clears monsters, battle order and log; keeps the campaign's characters |
+| Save | Saves the named setup; the roster is saved separately |
+| Load | Replaces the encounter with the saved setup plus the current roster |
+| Rename | Renames the setup; a name already in use is refused |
+| Delete | Opens the next setup alphabetically (wrapping around), or creates an empty default |
+| Import from setup | Adds copies of another setup's monsters |
+
+Choosing a setup in the dropdown loads it at once, without confirmation. Setup names are
+stored in lower case and are unique within a campaign; saving under an existing name
+overwrites it. Many changes to monsters and characters are saved as you make them, so do not
+assume everything waits for Save.
+
+### Import from setup
+
+Import from setup copies monsters only, filtered by **Alive** (default), **Dead** or **Alive and
+Dead**. The filter uses each monster's stored alive flag, so Dead can include monsters that are
+down but not explicitly dead. The copies get new IDs, keep their HP and maximum HP, get back
+their original initiative and lose their battle and display flags. Their effects get new IDs;
+links between imported effects are kept, effects linked to a concentration source that was not
+imported are dropped, and timed effects whose anchor was not imported become manual.
+Characters and lairs are not imported.
+
+## Background
+
+The Client Display background can be a colour, a CSS gradient or background value, or an
+uploaded image. **Apply** previews it; **Save** stores it with the setup. Uploaded backgrounds are
+kept because other setups may use them.
+
+## Has lair
+
+**Has lair**, below the setup name, shows the lair pane and its toggle for this setup. Unticking
+it does not delete or disable the lair or remove its turn. New setups start unticked. See
+[Lair actions](Lair-Actions).
+
+## Panes
+
+The Admin page is divided into panes (campaign, characters, setup, monsters, encounter tools,
+activity log and more). Pane visibility only changes the Admin layout; it does not affect the
+encounter or the Client Display.

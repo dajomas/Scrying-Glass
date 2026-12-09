@@ -7,6 +7,7 @@ import ast
 import copy
 import io
 import json
+import random
 import struct
 import tempfile
 import types
@@ -136,6 +137,39 @@ class BundleTests(unittest.TestCase):
         self.assertNotEqual(path,'/media/a.png?x=1#anchor');self.assertTrue(path.endswith('?x=1#anchor'))
         self.assertEqual((self.context.UPLOAD_DIR/path.split('/media/')[1].split('?')[0]).read_bytes(),b'image fixture')
         self.assertIn(path.split('?')[0],self.store.setups['default']['display']['background'])
+
+    def export_context(self,images):
+        """Active campaign whose default setup shows one monster per incompressible image."""
+        scope['load_setup_private']=lambda storage,campaign,name:copy.deepcopy(self.exported)
+        scope['prepare_capture']=lambda value:{}
+        self.exported=state(monsters=[dict(id=f'm{i}',image_url=f'/media/{name}') for i,name in enumerate(images)])
+        self.store.list_setups=lambda campaign:['default']
+        self.store.load_characters=lambda campaign:[]
+        self.context.active_campaign=lambda:'1'
+        self.context.read_campaigns=lambda:{'campaigns':{'1':{'name':'Large','description':''}}}
+        self.context.STATE=state()
+        block=random.Random(7).randbytes(10*1024*1024)
+        for index,name in enumerate(images):
+            (self.context.UPLOAD_DIR/name).write_bytes(bytes([index])+block)
+    def test_export_and_import_above_25_mib_of_images(self):
+        images=[f'img{i}.png' for i in range(3)]
+        self.export_context(images)
+        raw=scope['export_bundle'](self.context)
+        self.assertGreater(len(raw),25*1024*1024)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertEqual(sorted(z.namelist()),['campaign.json']+['media/'+name for name in images])
+        for name in images:(self.context.UPLOAD_DIR/name).unlink()
+        result=import_bundle(self.context,raw)
+        self.assertEqual(result['checkpoint_id'],3)
+        self.assertEqual(len(list(self.context.UPLOAD_DIR.iterdir())),3)
+    def test_export_above_expanded_limit_is_refused(self):
+        self.export_context([f'img{i}.png' for i in range(10)])
+        with self.assertRaises(HTTPError) as exc:scope['export_bundle'](self.context)
+        self.assertEqual((exc.exception.status_code,exc.exception.detail),(413,'Expanded bundle exceeds 100 MiB'))
+    def test_import_above_bundle_limit_is_refused(self):
+        with self.assertRaises(HTTPError) as exc:import_bundle(self.context,b'x'*(scope['BUNDLE_LIMIT']+1))
+        self.assertEqual((exc.exception.status_code,exc.exception.detail),(413,'Bundle exceeds 100 MiB'))
+        self.assertEqual(self.store.created,[])
 
 
 def valid_compression_test(codec):
