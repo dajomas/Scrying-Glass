@@ -109,10 +109,11 @@ class BundleNativeBoundaryTests(BundleFixture,unittest.TestCase):
 
     def test_compressed_limit_accepts_valid_exact_size_and_rejects_one_byte_over(self):
         initial=pack(self.payload,[('media/pad.png',b'')],compression=zipfile.ZIP_STORED)
-        raw=pack(self.payload,[('media/pad.png',b'x'*(25*MiB-len(initial)))],compression=zipfile.ZIP_STORED)
-        self.assertEqual(len(raw),25*MiB)
+        limit=bundles.BUNDLE_LIMIT
+        raw=pack(self.payload,[('media/pad.png',b'x'*(limit-len(initial)))],compression=zipfile.ZIP_STORED)
+        self.assertEqual(len(raw),limit)
         result=self.run_import(raw); self.imported(result)
-        self.assertEqual(sum(p.stat().st_size for p in self.c.UPLOAD_DIR.iterdir()),25*MiB-len(initial))
+        self.assertEqual(sum(p.stat().st_size for p in self.c.UPLOAD_DIR.iterdir()),limit-len(initial))
         self.reject(raw+b'x',413)
 
     def test_member_count_includes_manifest_and_rejects_duplicate_and_unsafe_members(self):
@@ -147,7 +148,7 @@ class BundleNativeBoundaryTests(BundleFixture,unittest.TestCase):
     def test_actual_expanded_limit_accepts_exactly_and_rejects_one_byte_over(self):
         manifest_size=len(json.dumps(self.payload,separators=(',',':')).encode())
         raw=pack(self.payload,[('media/expanded.png',b'x'*(100*MiB-manifest_size))])
-        self.assertLess(len(raw),25*MiB)
+        self.assertLess(len(raw),bundles.BUNDLE_LIMIT)
         self.imported(self.run_import(raw))
         self.assertEqual(sum(p.stat().st_size for p in self.c.UPLOAD_DIR.iterdir()),100*MiB-manifest_size)
         oversized=pack(self.payload,[('media/expanded.png',b'x'*(100*MiB-manifest_size+1))])

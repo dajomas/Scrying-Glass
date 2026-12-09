@@ -185,7 +185,31 @@
         return api(`/api/checkpoints/${id}/restore`,'POST',{confirm:true,revision:p.revision});
     },editable);
     $('deleteCheckpoint').onclick=()=>perform({operation:'tools.checkpoint.delete',label:'Delete checkpoint',target:$('checkpointSelect').value},async()=>{const id=$('checkpointSelect').value;if(!id)throw new Error('Select a checkpoint');const label=$('checkpointSelect').selectedOptions?.[0]?.textContent||id;if(!confirm(`Permanently delete checkpoint “${label}”?`))return false;return api(`/api/checkpoints/${id}`,'DELETE');});
-    $('exportBundle').onclick=()=>{location.href='/api/campaign-bundle';};
+    /* Download through fetch so a refused export (for example a size limit) is reported in the
+     * Admin feedback instead of replacing the page with the server's JSON error. */
+    $('exportBundle').onclick=async()=>{
+        const button=$('exportBundle');if(button.disabled)return;
+        const own=ticket({region:'global',operation:'campaign-bundle.export',target:'export',label:'Export campaign bundle'});
+        button.disabled=true;
+        try{
+            let response;
+            try{response=await fetch('/api/campaign-bundle',{cache:'no-store'});}
+            catch{throw new Error('Connection to the server was lost.');}
+            if(!response.ok){
+                let data;try{data=await response.json();}catch{data=null;}
+                throw new Error(typeof data?.detail==='string'?data.detail:`Request failed (${response.status})`);
+            }
+            const blob=await response.blob();
+            const name=/filename="([^"]+)"/.exec(response.headers.get('Content-Disposition')||'')?.[1]||'scrying-glass-campaign.zip';
+            const url=URL.createObjectURL(blob),link=document.createElement('a');
+            link.href=url;link.download=name;link.hidden=true;document.body.append(link);link.click();link.remove();
+            setTimeout(()=>URL.revokeObjectURL(url),60000);
+            if(own)feedback().resolve(own);
+        }catch(error){
+            const text=`Export failed: ${error.message}`;
+            if(own)say(own,'error',text);else notice(text);
+        }finally{button.disabled=false;}
+    };
     // Success stays global (4A.13); a rejection is a persistent tools-region error with the same
     // operation/target identity, so the next successful import resolves it.
     $('importBundle').onchange=()=>{

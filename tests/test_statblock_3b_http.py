@@ -115,9 +115,9 @@ class BundleHTTPBoundaryTests(BundleFixture,unittest.IsolatedAsyncioTestCase):
                 before=self.capture(); status,_,_=await self.request(**options)
                 self.assertEqual(status,expected); self.unchanged(before)
 
-    async def test_actual_upload_reader_rejects_over_25_mib_without_writes(self):
+    async def test_actual_upload_reader_rejects_over_100_mib_without_writes(self):
         before=self.capture()
-        status,_,_=await self.request(method='POST',raw=b'x'*(25*1024*1024+1))
+        status,_,_=await self.request(method='POST',raw=b'x'*(100*1024*1024+1))
         self.assertEqual(status,413); self.unchanged(before)
 
     async def test_waiting_requests_recheck_export_owner_and_import_role_session(self):
