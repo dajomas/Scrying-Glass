@@ -21,15 +21,17 @@ to a setup that no longer exists cannot be restored.
 
 ## Campaign bundles
 
-**Export this campaign**, under Campaign Setup, downloads a ZIP bundle with the campaign, its roster,
-setups, the current encounter, statblocks and the local images they use. Image URLs from the web
+**Export campaign bundle**, under Campaign backups in Campaign Setup, downloads a ZIP bundle with the
+campaign, its roster, setups, the current encounter, statblocks and the local images they use. When an
+export is refused, for example because a limit is exceeded, the reason is shown as an error message
+and the page stays as it is. Image URLs from the web
 stay URLs. Bundles do not contain accounts, other campaigns or the undo and checkpoint history.
 
-**Import a campaign bundle** creates a new, inactive campaign; it never overwrites anything and
+**Import a campaign bundle** (select a ZIP file and confirm) creates a new, inactive campaign; it never overwrites anything and
 renames on name or file conflicts. Switch to it and restore its imported encounter to continue the
 battle. The imported campaign belongs to the admin who imported it.
 
-Limits: 25 MiB compressed, 100 MiB uncompressed, a 10 MiB manifest, 1,000 files and 200 setups.
+Limits: 100 MiB for the bundle file and 100 MiB uncompressed, a 10 MiB manifest, 1,000 files and 200 setups.
 Images may be png, jpg, jpeg, gif, webp, avif or bmp. Bundles with invalid paths, duplicate files,
 unsupported content or missing images are refused.
 
