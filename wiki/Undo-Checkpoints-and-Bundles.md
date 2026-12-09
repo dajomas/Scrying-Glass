@@ -1,0 +1,37 @@
+# Undo, checkpoints and bundles
+
+## Undo
+
+**Undo** takes back the last of up to 30 supported operations on the active encounter, also after
+a restart. A bulk action or a batch of battle actions is one step. Health, effect, turn, recovery
+and statistics operations can be undone; account changes, uploads and image edits cannot.
+Switching campaign or setup, and changes undo does not support, clear the history. Undo is refused
+when the encounter no longer matches the step being undone. Undoing keeps the later log entries
+and adds one for the undo.
+
+## Checkpoints
+
+A checkpoint stores the roster, monsters, health and effects, battle order, round, display
+settings and log. **Start battle** makes a "Before battle" checkpoint. Each campaign keeps up to 50;
+the oldest are removed first.
+
+**Restore a saved checkpoint** shows a preview; confirm it against the current state. Restoring keeps
+the current log, adds an entry for the restore and can itself be undone. A checkpoint that refers
+to a setup that no longer exists cannot be restored.
+
+## Campaign bundles
+
+**Export this campaign**, under Campaign Setup, downloads a ZIP bundle with the campaign, its roster,
+setups, the current encounter, statblocks and the local images they use. Image URLs from the web
+stay URLs. Bundles do not contain accounts, other campaigns or the undo and checkpoint history.
+
+**Import a campaign bundle** creates a new, inactive campaign; it never overwrites anything and
+renames on name or file conflicts. Switch to it and restore its imported encounter to continue the
+battle. The imported campaign belongs to the admin who imported it.
+
+Limits: 25 MiB compressed, 100 MiB uncompressed, a 10 MiB manifest, 1,000 files and 200 setups.
+Images may be png, jpg, jpeg, gif, webp, avif or bmp. Bundles with invalid paths, duplicate files,
+unsupported content or missing images are refused.
+
+Bundles contain private GM data; treat them like a backup. They are not a full backup of the
+installation; see [Backup and upgrade](Backup-and-Upgrade).
