@@ -35,6 +35,9 @@ Campaign backups and click Export campaign bundle, this page is shown:
   above `BUNDLE_LIMIT` refused with 413 before any write. On the old code the first reproduces the
   reported "Compressed bundle exceeds 25 MiB".
 - `tests/test_statblock_3b_http.py`: the real upload reader rejects 100 MiB + 1 (was 25 MiB + 1).
+- `tests/test_statblock_3b_boundaries.py`: the exact-size import boundary uses `BUNDLE_LIMIT`
+  (accepted at exactly 100 MiB, 413 one byte over); the expanded-limit test checks its bundle
+  stays below `BUNDLE_LIMIT`. Missed in the first push (CI 48388442755 failed on it).
 - `tests/campaign-bundle-export-feedback.test.cjs` (new): download without leaving the page, a 413
   shown as an error, a lost connection reported and cleared by a later successful export.
 - e2e `test_campaigns.py` (bundle round trip with `expect_download`) covers the real browser download.
