@@ -57,6 +57,12 @@ Select monsters in the roster and choose **Load statblocks** in the Bulk list. E
 current statblock unless you pick a source result or a `.monster` file for it; wait until the
 rows are ready and press **Apply statblocks** to save them.
 
+## Campaign monster list
+
+**List campaign monsters** in Campaign Setup lists the monsters of every setup of the campaign and
+shows each saved statblock; **Export monsters (Markdown)** writes them all to one Markdown file. See
+[Campaigns and setups](Campaigns-and-Setups#campaign-monsters).
+
 ## 5e.tools details
 
 **Versions.** Some 5e.tools creatures have versions, such as *Battle Familiar (Flyer)* or *Animal

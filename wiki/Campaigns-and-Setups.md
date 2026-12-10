@@ -17,6 +17,25 @@ ask a superadmin.
 See [Accounts and access](Accounts-and-Access) for ownership, the shared active campaign and
 viewer access.
 
+## Campaign monsters
+
+Two buttons in Campaign Setup cover the monsters of the whole campaign. They are for the regular
+admin who owns the active campaign.
+
+- **List campaign monsters** opens a list of the monsters in every battle setup (room) of the
+  campaign: room, name, species, current and maximum HP, and AC. The active setup is marked
+  "(active)" and shows the live tracker values; monsters in an encounter that is not saved as a
+  setup are listed under "Current encounter (not saved as a setup)". **Show statblock** opens the
+  monster's statblock (marked partial where it is incomplete); monsters without one show "No
+  statblock".
+- **Export monsters (Markdown)** downloads `<campaign>-monsters.md`: per room a table of the
+  monsters, then each monster with its statblock (statistics, abilities, traits and actions,
+  references and source credits) or "No statblock loaded". Name, species, AC, HP and initiative
+  bonus are the tracker values at the time of the export. Text from the statblock is written as
+  plain text; only https links are kept.
+
+If either is refused, the reason is shown in the Campaign Setup notification.
+
 ## Battle setups
 
 | Action | Result |
