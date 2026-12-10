@@ -128,6 +128,9 @@ user, 409 duplicate name or last superadmin, 422 validation.
 | POST | `/api/statblocks/preview` (`{selection_token, species}`; 202) |
 | GET | `/api/statblocks/collected` |
 | POST | `/api/statblocks/collected/{collected_id}` (`{decision: replace or keep, expected_statblock_revision}`) |
+| GET | `/api/statblocks/campaign-monsters` (the monsters of every setup with statblock status) |
+| GET | `/api/statblocks/campaign-monsters/statblock?setup=<name>&monster_id=<id>` (no `setup` for an unsaved encounter) |
+| GET | `/api/statblocks/campaign-monsters/markdown` (`text/markdown` download) |
 
 See [Statblock pipeline](Statblock-Pipeline#api-contract) for the contract.
 
