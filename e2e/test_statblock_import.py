@@ -52,3 +52,38 @@ def test_bulk_import_shows_in_the_statblock_viewer(sessions, server):
     toggle.click()
     expect(view.locator(".sb-expanded .sb-statblock")).to_be_visible(timeout=15000)
     expect(view.locator(".sb-expanded [data-live='name']")).to_have_text("Owlbear")
+
+
+def test_campaign_monster_list_shows_and_exports_the_statblock(sessions, server, tmp_path):
+    _, page = admin(sessions, "preparation")
+    add_monster(page, "Spider", species="giant ice spider")
+    row(page, "monsters", "Spider").locator("button[data-edit]").click()
+    form = page.locator("#editForm")
+    form.locator(".monster-statblock-upload input").set_input_files(str(FILES[0]))
+    page.get_by_role("dialog", name=f"Statblock: {FILES[0].name}").get_by_role(
+        "button", name="Use this statblock").click(timeout=20000)
+    form.locator("[name=ac]").fill("16")
+    form.get_by_role("button", name="Save monster").click()
+    expect(page.locator("#editModal")).to_be_hidden()
+    page.click("#adminWorkflow-campaign")
+    if page.locator("#campaignInputPane").is_hidden():
+        page.click("#toggleCampaignPane")
+    page.click("#listCampaignMonsters")
+    listing = page.get_by_role("dialog", name="Campaign monsters — Default")
+    listing.get_by_role("button", name="Show statblock: Spider", exact=False).click()
+    viewer = page.get_by_role("dialog", name="Statblock: Spider")
+    statblock = viewer.locator(".sb-statblock")
+    expect(statblock.locator(".sb-title")).to_have_text("Spider")
+    expect(statblock.locator('[data-live="ac"]')).to_have_text("16")
+    viewer.get_by_role("button", name="Close").click()
+    expect(viewer).to_have_count(0)
+    expect(listing).to_be_visible()
+    listing.get_by_role("button", name="Close").click()
+    with page.expect_download() as info:
+        page.click("#exportCampaignMonsters")
+    target = tmp_path / info.value.suggested_filename
+    info.value.save_as(target)
+    text = target.read_text(encoding="utf-8")
+    assert "### Spider\n\n*giant ice spider" in text
+    assert "**Armor Class** 16  " in text
+    assert "*No statblock loaded.*" not in text

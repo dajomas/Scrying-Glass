@@ -3,7 +3,7 @@ import zipfile
 
 from playwright.sync_api import expect
 
-from helpers import admin, open_workflow
+from helpers import add_monster, admin, open_workflow
 
 
 def create_campaign(page, name, description=""):
@@ -157,3 +157,38 @@ def test_export_and_import_campaign_bundle(sessions, tmp_path):
     expect(page.locator("#campaignSelect option")).to_have_count(3)
     expect(page.locator("#campaignSelect")).to_contain_text("Exported")
     expect(selected_campaign(page)).to_contain_text("Exported")
+
+
+def test_list_and_export_campaign_monsters(sessions, tmp_path):
+    """List the monsters of every setup in Campaign Setup and export them as Markdown."""
+    _, page = admin(sessions, "preparation")
+    add_monster(page, "Goblin", species="goblin", ac=15, hp="7")
+    add_monster(page, "Wolf", species="beast", ac=13, hp="11")
+    page.fill("#setupName", "ambush")
+    page.click("#saveSetup")
+    expect(page.locator("#adminContextSetup")).to_have_text("ambush")
+    page.select_option("#setupSelect", "default")
+    page.click("#loadSetup")
+    expect(page.locator("#adminContextSetup")).to_have_text("default")
+    add_monster(page, "Orc", species="orc", ac=13, hp="15")
+    open_workflow(page, "campaign")
+    page.click("#listCampaignMonsters")
+    dialog = page.get_by_role("dialog", name="Campaign monsters — Default")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("status")).to_have_text("3 monster(s) in 2 room(s).")
+    expect(dialog.locator("tbody tr")).to_have_text([
+        "ambushGoblingoblin7 / 715No statblock",
+        "ambushWolfbeast11 / 1113No statblock",
+        "default (active)Orcorc15 / 1513No statblock"])
+    dialog.get_by_role("button", name="Close").click()
+    expect(dialog).to_have_count(0)
+    with page.expect_download() as info:
+        page.click("#exportCampaignMonsters")
+    assert info.value.suggested_filename == "default-monsters.md"
+    target = tmp_path / info.value.suggested_filename
+    info.value.save_as(target)
+    text = target.read_text(encoding="utf-8")
+    assert text.startswith("# Default — monsters\n")
+    assert "## Room: ambush\n" in text and "## Room: default (active)" in text
+    assert "| Wolf | beast | 11 / 11 | 13 | no |" in text
+    assert text.count("*No statblock loaded.*") == 3

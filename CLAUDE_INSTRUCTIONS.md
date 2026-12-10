@@ -6,6 +6,11 @@ preparing changes. Where the two differ, the instructions below take
 precedence for Claude's work. New generic instructions from the user are added
 here, dated.
 
+## Commit messages - 2026-12-10
+
+Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+and never contain a `Claude-Session:` line.
+
 ## Repository and branch - 2026-11-17
 
 - Repository: `dajomas/Scrying-Glass`.

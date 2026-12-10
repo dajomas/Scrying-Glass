@@ -12,18 +12,21 @@
 | POST /api/statblocks/preview | Add Monster: ``{selection_token, species}`` -> preview job (202), followed via jobs |
 | GET  /api/statblocks/collected | statblocks collected for added monsters that wait for confirmation (022.15) |
 | POST /api/statblocks/collected/{id} | ``{decision: replace or keep, expected_statblock_revision}`` |
+| GET  /api/statblocks/campaign-monsters | the monsters of every setup (room) in the campaign, with statblock status |
+| GET  /api/statblocks/campaign-monsters/statblock?setup=&monster_id= | one listed monster's live values and statblock |
+| GET  /api/statblocks/campaign-monsters/markdown | all of them with their statblocks as a Markdown download |
 
 All routes need a signed-in regular admin assigned to the active campaign
 (superadmin-only and Client Display sessions are refused) and are
 ``Cache-Control: no-store``. Writes are same-origin. Network work runs outside
 the operation lock. The protected statblock listener (022.09, default port
-3200) mounts the two read routes with its own session cookie.
+3200) mounts the first two read routes with its own session cookie.
 """
 import asyncio
 import json
 
 from fastapi import Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from .scrying_glass_database_transactions import serialized_handler, transactional_handler
 from .scrying_glass_request_security import same_origin
@@ -167,6 +170,27 @@ def install_statblock_routes(context, app, *, cookie=None, writes=True):
             return service.collected_decide(service.authorize(_token(context, request)), collected_id, body)
         return await transactional_handler(context, decide_collected_statblock, role='admin', cookie_name=cookie)(request)
 
+    async def campaign_monsters(request: Request):
+        from .scrying_glass_campaign_monsters import listing
+        principal = statblock_service(context).authorize(_token(context, request))
+        return listing(context, principal.campaign)
+
+    async def campaign_monster_statblock(request: Request):
+        from .scrying_glass_campaign_monsters import statblock
+        principal = statblock_service(context).authorize(_token(context, request))
+        setup = request.query_params.get('setup') or None
+        return statblock(context, principal.campaign, setup, request.query_params.get('monster_id'))
+
+    async def campaign_monsters_markdown(request: Request):
+        from datetime import datetime
+        from .scrying_glass_campaign_monsters import campaign_markdown, campaign_name, file_name
+        principal = statblock_service(context).authorize(_token(context, request))
+        text = campaign_markdown(context, principal.campaign, datetime.now().astimezone().strftime('%Y-%m-%d %H:%M'))
+        name = file_name(campaign_name(context, principal.campaign), principal.campaign)
+        return Response(text.encode('utf-8'), media_type='text/markdown; charset=utf-8',
+                        headers={'Content-Disposition': 'attachment; filename="%s"' % name,
+                                 'Cache-Control': 'no-store'})
+
     read = [Depends(context.require('admin', cookie))]
     write = read + [Depends(same_origin)]
     routes = [('/api/statblocks/state', statblock_state, 'GET', read, True),
@@ -179,6 +203,9 @@ def install_statblock_routes(context, app, *, cookie=None, writes=True):
                    ('/api/statblocks/apply', apply_statblocks, 'POST', write, False),
                    ('/api/statblocks/preview', preview_statblock, 'POST', write, False),
                    ('/api/statblocks/collected', collected_statblocks, 'GET', read, True),
-                   ('/api/statblocks/collected/{collected_id}', decide_collected_statblock, 'POST', write, False)]
+                   ('/api/statblocks/collected/{collected_id}', decide_collected_statblock, 'POST', write, False),
+                   ('/api/statblocks/campaign-monsters', campaign_monsters, 'GET', read, True),
+                   ('/api/statblocks/campaign-monsters/statblock', campaign_monster_statblock, 'GET', read, True),
+                   ('/api/statblocks/campaign-monsters/markdown', campaign_monsters_markdown, 'GET', read, True)]
     for path, handler, method, dependencies, wrap in routes:
         app.add_api_route(path, serialized(handler) if wrap else handler, methods=[method], dependencies=dependencies)
