@@ -62,4 +62,8 @@ Rooms are the campaign's battle setups.
   `test_monster_refresh_end_to_end` errors of the local browser setup (they launch Playwright's
   own Chromium, which cannot be downloaded here; same without the change). All 641 Node tests
   pass. The new e2e tests pass in Chromium (system Chrome); Firefox not available here.
-- CI and the full e2e run pending.
+- CI 48639154403 on `a05b6b8` green (tests and connection audit).
+- e2e 20261210T202507Z on `a05b6b8`: 141 passed, 0 failed (Chromium and Firefox), including both
+  new tests in both browsers.
+- Live-tested by the user: both buttons work on a real campaign.
+- Delivered and verified 2026-12-10.

@@ -9,4 +9,5 @@ campaign (room, name, species, current/max HP, AC, and a button per monster to s
 and a button that exports the monsters with their statblocks to a Markdown document.
 
 Implemented 2026-12-10 ([handover 820](../handover/820-campaign-monster-list-export.md)): List
-campaign monsters and Export monsters (Markdown); rooms are the battle setups. CI and e2e pending.
+campaign monsters and Export monsters (Markdown); rooms are the battle setups. Delivered and verified 2026-12-10 (CI 48639154403, e2e
+20261210T202507Z: 141 passed; live-tested by the user).
