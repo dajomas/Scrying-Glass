@@ -5,7 +5,7 @@
 ## Task and status
 
 SG-TODO-038 - proposed 2026-12-12 by the user: "Add a miss button in the Battle action modal".
-Open; not started.
+Open; decisions taken 2026-12-13 (below), not started.
 
 ## Current state
 
@@ -19,13 +19,16 @@ the activity log.
 - A way to record a **Miss** against a target: logged in the activity log with actor and target,
   with no amount and no change to the target.
 
-## To decide before implementation
+## Decisions (2026-12-13)
 
-- Form: a **Miss** button on each target row (records that row as a miss), a separate button next
-  to Add target, or a Miss entry in the Action menu?
-- Also for reactions (for example a missed opportunity attack)?
-- Does a miss count as an attack for anything else (for example the statistics token or effects),
-  or is it log-only?
+Answered by the user:
+
+- **Miss** is an entry in the Action menu of a row; choosing it hides the amount field.
+- Reaction rows offer Miss too (for example a missed opportunity attack).
+
+Default chosen (not asked; can be changed):
+
+- A miss is log-only: it does not count as an attack for anything else.
 
 ## Acceptance criteria
 

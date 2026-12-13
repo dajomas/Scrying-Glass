@@ -5,7 +5,7 @@
 ## Task and status
 
 SG-TODO-037 - proposed 2026-12-12 by the user: "Add an undo button in the target section for each
-row that was applied". Open; not started.
+row that was applied". Open; decisions taken 2026-12-13 (below), not started.
 
 ## Current state
 
@@ -19,20 +19,24 @@ row that was applied". Open; not started.
 - Each applied row (target and reaction rows) gets an **Undo** button that takes back exactly that
   row's effect: HP, temporary HP, death-save failures, life state, statistics reductions or Max HP
   increases.
-- After an undo the row is shown as undone (or becomes editable again; see below), and the activity
-  log gets an entry for the undo while the original entry stays.
+- After an undo the row is shown as Undone, and the activity log gets an entry for the undo while
+  the original entry stays.
 
-## To decide before implementation
+## Decisions (2026-12-13)
 
-- One row of a multi-row batch: undo only that row (a compensating change, recomputed against the
-  current values) or the whole batch (the existing undo step)? A compensating change can differ
-  from an exact restore, for example when temporary HP absorbed part of the damage or the target
-  went down.
-- What happens when later changes touched the same target (another row, a later batch, Next with
-  effects): refuse with an explanation, or apply the compensating change anyway?
-- After undo: keep the row as "Undone" (locked) or turn it back into an editable pending row?
-- Relation to the global Undo history: does a row undo also remove or change that batch's undo
-  step?
+Answered by the user:
+
+- Undo takes back only that row, also when it was part of a batch; the other rows stay.
+- Undo is refused, with an explanation, when the target is no longer exactly as that row left it
+  (another row, a later Apply or a turn change touched it).
+- An undone row shows **Undone** and stays locked; a new row is needed to redo it differently.
+
+Default chosen (not asked; can be changed):
+
+- A row undo is its own step in the global Undo history, so global Undo can bring the row back;
+  the batch's own step is kept and is refused by its existing fingerprint check when it no longer
+  matches.
+- A Miss row (SG-TODO-038) can be undone too; it only adds a log entry.
 
 ## Acceptance criteria
 

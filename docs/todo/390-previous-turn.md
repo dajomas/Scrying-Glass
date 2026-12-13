@@ -5,7 +5,7 @@
 ## Task and status
 
 SG-TODO-036 - proposed 2026-12-12 by the user: "Add a Previous button in both the Battle action
-modal and the top pane between Start battle and Next". Open; not started.
+modal and the top pane between Start battle and Next". Open; decisions taken 2026-12-13 (below), not started.
 
 ## Current state
 
@@ -25,16 +25,16 @@ modal and the top pane between Start battle and Next". Open; not started.
   first participant.
 - Logged in the activity log and undoable like Next.
 
-## To decide before implementation
+## Decisions (2026-12-13)
 
-- Effect durations: should Previous restore effects that expired or were counted down at the
-  boundary being stepped back over, or leave effects unchanged? (Next only counts boundaries
-  reached through Next.)
-- Which participant is "previous" when the order changed since (joined, removed, died or
-  initiative changed): the one before the current one in the current order, or the one that
-  actually had the turn before?
-- Should Previous in the Battle actions window also reopen the window for that creature, as Next
-  does for the next one?
+Answered by the user:
+
+- Effects stay as they are: Previous only moves the turn and round back. Effects counted down or
+  expired when the turn moved forward are not restored (use Undo for a full rollback).
+- The previous participant is the eligible one before the current one in the current order (Next
+  in reverse), even when the order changed since.
+- Previous in the Battle actions window works like Next there: it closes the window, moves the turn
+  back and opens the window for the creature that now has the turn.
 
 ## Acceptance criteria
 

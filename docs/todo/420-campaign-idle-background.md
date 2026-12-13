@@ -5,7 +5,7 @@
 ## Task and status
 
 SG-TODO-039 - proposed 2026-12-12 by the user: "In the Campaign definition, add an option to upload
-a background image that is shown when no battle is in progress". Open; not started.
+a background image that is shown when no battle is in progress". Open; decisions taken 2026-12-13 (below), not started.
 
 ## Current state
 
@@ -15,24 +15,26 @@ a background image that is shown when no battle is in progress". Open; not start
 
 ## Scope
 
-- In the campaign definition (Campaign Setup), upload, preview, replace and remove a campaign
-  background image.
-- The Client Display shows that image when no battle is in progress, and the usual background
-  (setup or configuration) while a battle runs.
-- The image is included in campaign bundles and backups like setup backgrounds, and follows the
-  same upload limits and type checks.
+- In the campaign definition (Campaign Setup), set, preview, replace and remove a campaign
+  background: a colour, a CSS value or an uploaded image.
+- The Client Display shows it when no battle is in progress, and the usual background (setup or
+  configuration) while a battle runs.
+- An uploaded image is included in campaign bundles and backups like setup backgrounds, and follows
+  the same upload limits and type checks.
 
-## To decide before implementation
+## Decisions (2026-12-13)
 
-- "No battle in progress": before Start battle and after End battle only, or also when the
-  encounter has no active participants?
-- Should the idle screen show anything else (campaign name, monster cards of the setup) or only the
-  image?
-- Image only, or also a colour or CSS value like setup backgrounds?
+Answered by the user:
+
+- The campaign background is shown when no battle is in progress: before Start battle and after
+  End battle. While a battle runs (also with no active participants) the usual background is shown.
+- The idle screen shows only the background: no monster cards, battle strip or campaign name.
+- The campaign background offers the same choices as a setup background: a colour, a CSS value or
+  an uploaded image, with preview.
 
 ## Acceptance criteria
 
-- Upload, replace and remove work for the campaign owner; other admins and clients cannot change it.
+- Set, preview, replace and remove work for the campaign owner; other admins and clients cannot change it.
 - The display switches between the campaign image and the battle background at Start battle and End
   battle without a reload, also after reconnecting.
 - Storage, bundle and display tests; e2e coverage in Chromium and Firefox.

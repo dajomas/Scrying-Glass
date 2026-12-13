@@ -5,7 +5,7 @@
 ## Task and status
 
 SG-TODO-040 - proposed 2026-12-12 by the user: "In the Campaign section add a button to export all
-activity logs of the campaign in one go". Open; not started.
+activity logs of the campaign in one go". Open; decisions taken 2026-12-13 (below), not started.
 
 ## Current state
 
@@ -17,11 +17,12 @@ activity logs of the campaign in one go". Open; not started.
 - A button in Campaign Setup that exports the activity logs of every setup of the active campaign
   (and of an encounter not saved as a setup) in one download, each entry labelled with its setup.
 
-## To decide before implementation
+## Decisions (2026-12-13)
 
-- Format: JSON, CSV or both (two buttons, or a choice)? One combined file with a Setup column, or a
-  ZIP with one file per setup?
-- Order: chronological across all setups, or grouped per setup?
+Answered by the user:
+
+- Two buttons, CSV and JSON, each giving one combined file with a Setup column; entries grouped per
+  setup (in setup-name order, an unsaved encounter first), chronological within a setup.
 
 ## Acceptance criteria
 
