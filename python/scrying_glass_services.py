@@ -82,6 +82,7 @@ def install_services(context: Any) -> dict[str, Any]:
     context.eligible = service.eligible
     context.begin_battle = service.begin_battle
     context.advance_turn = service.advance_turn
+    context.retreat_turn = service.retreat_turn
     context.selected_entities = service.selected_entities
     service = NotificationsService(context)
     services['notifications'] = service

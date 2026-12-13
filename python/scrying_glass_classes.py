@@ -135,7 +135,7 @@ class BattleActionRow(_Utf8Model):
     stat: Literal['max_hp','strength','dexterity','constitution','intelligence','wisdom','charisma'] | None = None
     source_id: str | None = Field(default=None, min_length=1, max_length=100)
     target_id: str = Field(min_length=1, max_length=100)
-    action: Literal["damage", "heal", "buff", "debuff", "reduce-stat", "increase-max-hp", "temp-hp", "temp-hp-replace"]
+    action: Literal["damage", "heal", "miss", "buff", "debuff", "reduce-stat", "increase-max-hp", "temp-hp", "temp-hp-replace"]
     amount: int | None = Field(default=None, ge=1, le=99999)
     critical_hit: bool = False
 
@@ -144,6 +144,14 @@ class BattleActions(_Utf8Model):
     statistics_token: str | None = Field(default=None, max_length=100)
     actor_id: str = Field(min_length=1, max_length=100)
     actions: list[BattleActionRow] = Field(min_length=1, max_length=100)
+
+class CampaignIdleBackground(_Utf8Model):
+    """SG-TODO-039: the campaign background outside battles; null removes it."""
+    background: str | None = Field(default=None, max_length=4096)
+
+class BattleActionRowUndo(_Utf8Model):
+    """SG-TODO-037: undo one applied Battle actions row by its receipt token."""
+    token: str = Field(min_length=1, max_length=100)
 
 class BattleOrderFontAdjust(_Utf8Model):
     """Adjust viewer battle-order text by one step."""

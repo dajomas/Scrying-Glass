@@ -24,6 +24,6 @@ CLIENT_HTML = r'''<!doctype html>
   </main>
 
   <script src="/static/viewer-campaigns.js" defer></script>
-  <script src="/static/client.js?v=2" defer></script>
+  <script src="/static/client.js?v=3" defer></script>
 </body>
 </html>'''

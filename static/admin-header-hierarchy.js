@@ -6,7 +6,7 @@
     const header = byId('adminHeader');
     const bar = byId('adminButtonBar');
     const strip = bar?.querySelector('.row');
-    const start = byId('startBattle'), next = byId('nextBattle');
+    const start = byId('startBattle'), next = byId('nextBattle'), previous = byId('previousBattle');
     const end = byId('endBattle'), reset = byId('resetAll');
     const state = byId('battleState'), round = byId('battleRound');
     const campaign = byId('activeCampaignInfo'), setup = byId('activeBattleSetupInfo');
@@ -36,7 +36,7 @@
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', 'Encounter actions');
     const oldActions = start.parentElement;
-    actions.append(start, next);
+    actions.append(...[start, previous, next].filter(Boolean));
     const endGroup = element('span', 'sg-end-action');
     endGroup.append(end);
     actions.append(endGroup);

@@ -1,9 +1,12 @@
-/* SG-TODO-003: compose normal close, turn progression, refresh and actor open. */
+/* SG-TODO-003: compose normal close, turn progression, refresh and actor open.
+ * SG-TODO-036: Previous uses the same guarded path with /api/battle/previous. */
 (() => {
     'use strict';
     function install() {
         const button = document.getElementById('nextBattleActions');
         const main = document.getElementById('nextBattle');
+        const backButton = document.getElementById('previousBattleActions');
+        const backMain = document.getElementById('previousBattle');
         const modal = document.getElementById('battleActionModal');
         if (!button || !main || !modal) return;
         const feedback = window.scryingAdminFeedback;
@@ -19,8 +22,8 @@
         const applying = () => writes > 0 || battleActionsApplying ||
             [...modal.querySelectorAll('button[type="submit"]')].some(control => control.disabled);
         request = async function(url, options = {}, ...extra) {
-            const action = url === '/api/battle/actions' && options.method === 'POST';
-            const next = url === '/api/battle/next' && options.method === 'POST';
+            const action = (url === '/api/battle/actions' || url === '/api/battle/actions/undo') && options.method === 'POST';
+            const next = (url === '/api/battle/next' || url === '/api/battle/previous') && options.method === 'POST';
             if (action && (moving || advancing)) throw new Error('Turn advancement is in progress.');
             if (next && (advancing || writes || battleActionsApplying))
                 throw new Error('Another battle operation is in progress.');
@@ -38,10 +41,16 @@
             event.preventDefault();
             event.stopImmediatePropagation();
         }, true);
-        async function next(fromModal) {
+        async function next(fromModal, back = false) {
             if (moving || advancing || applying()) return;
             if (fromModal && modal.hidden) return;
-            const spec = {region: 'global', operation: 'battle.next', target: 'battle', label: 'Next turn'};
+            // Ask before discarding unapplied rows or start-of-turn values in the window.
+            if (fromModal && typeof confirmBattleActionsDiscard === 'function' &&
+                !confirmBattleActionsDiscard(back ? 'move the turn back' : 'move to the next turn')) return;
+            const spec = back
+                ? {region: 'global', operation: 'battle.previous', target: 'battle', label: 'Previous turn'}
+                : {region: 'global', operation: 'battle.next', target: 'battle', label: 'Next turn'};
+            const moved = back ? 'Turn moved back' : 'Turn advanced';
             const guard = feedback.begin({...spec, operation: 'battle.next.guard'});
             let ticket = feedback.begin(spec);
             const report = (text, severity = 'error') => {
@@ -55,7 +64,8 @@
             const beforeScope = scope(latest);
             const actor = fromModal ? battleActionActorId : null;
             moving = true;
-            const controls = [...new Set([main, button, ...modal.querySelectorAll('input,select,button')])];
+            const controls = [...new Set([main, button, backMain, backButton,
+                ...modal.querySelectorAll('input,select,button')].filter(Boolean))];
             const disabled = controls.map(control => control.disabled);
             let submitted = false, confirmed = false, closed = false;
             try {
@@ -75,7 +85,7 @@
                 }
                 controls.forEach(control => {control.disabled = true;});
                 submitted = true;
-                const result = await request('/api/battle/next', {method: 'POST'});
+                const result = await request(back ? '/api/battle/previous' : '/api/battle/next', {method: 'POST'});
                 confirmed = true;
                 await load(true);
                 const after = await request('/api/state', {cache: 'no-store'});
@@ -96,7 +106,7 @@
                     // Do not replace an action screen explicitly opened while awaiting I/O.
                     if (!modal.hidden) {
                         closeBattleActions();
-                        report('Turn advanced; an action screen was opened meanwhile. Reopen the current participant.');
+                        report(`${moved}; an action screen was opened meanwhile. Reopen the current participant.`);
                         return;
                     }
                     openBattleActions(active.id);
@@ -111,8 +121,15 @@
                 let reconciled = false;
                 try { await load(true); reconciled = true; } catch { /* keep closed on refresh failure */ }
                 if (closed && !modal.hidden) closeBattleActions();
-                report((submitted ? (confirmed ? 'Turn advanced, but refresh/reconciliation failed. '
-                    : 'Turn advance failed or its outcome is uncertain. ') : 'Unable to prepare turn advancement. ') +
+                if (back && submitted && !confirmed && error?.status >= 400 && error.status < 500) {
+                    // A refusal is certain: the server changed nothing.
+                    report(`Previous turn refused: ${error.message}` + (reconciled ? '' : ' Refresh before continuing.'));
+                    return;
+                }
+                report((submitted ? (confirmed ? `${moved}, but refresh/reconciliation failed. `
+                    : (back ? 'Moving the turn back failed or its outcome is uncertain. '
+                        : 'Turn advance failed or its outcome is uncertain. '))
+                    : (back ? 'Unable to prepare moving the turn back. ' : 'Unable to prepare turn advancement. ')) +
                     String(error.message || error) + (reconciled
                         ? ' State refreshed; review the current turn. No automatic retry was made.'
                         : ' Refresh before continuing. No automatic retry was made.'));
@@ -125,6 +142,8 @@
         button.onclick = () => next(true);
         // Both entry points share the same transport/refresh guard, not a new turn algorithm.
         main.onclick = () => next(false);
+        if (backButton) backButton.onclick = () => next(true, true);
+        if (backMain) backMain.onclick = () => next(false, true);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once: true});
     else install();

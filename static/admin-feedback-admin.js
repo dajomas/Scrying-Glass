@@ -7,7 +7,7 @@
     let stateSequence = 0, lookupSequence = 0, encounterEpoch = 0;
     let stateRequestEpoch = 0, acceptedStateSequence = 0, acceptedStateEpoch = 0;
     const regions = {
-        global: ['message', ['nextBattle', 'startBattle']],
+        global: ['message', ['nextBattle', 'previousBattle', 'startBattle']],
         campaign: ['campaignNotification', ['toggleCampaignPane', 'switchCampaign']],
         characters: ['characterAddNotification', ['toggleCharacterPane']],
         battleSetup: ['battleSetupNotification', ['toggleBattleSetupPane', 'saveSetup']],

@@ -26,6 +26,9 @@ exact reference; this page is an overview.
 | GET, POST | `/api/campaigns` |
 | PATCH, DELETE | `/api/campaigns/{campaign_id}` |
 | POST | `/api/campaigns/{campaign_id}/activate` |
+| PATCH | `/api/campaigns/{campaign_id}/idle-background` (`{background}`; `null` removes it) |
+| POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
+| GET | `/api/campaigns/{campaign_id}/activity-logs.csv`, `/api/campaigns/{campaign_id}/activity-logs.json` (all setups, with `setup`) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |
@@ -71,8 +74,8 @@ exact reference; this page is an overview.
 
 | Method | Path |
 |---|---|
-| POST | `/api/battle/start`, `/api/battle/next`, `/api/battle/end`, `/api/battle/reset-all` |
-| POST | `/api/battle/actions` |
+| POST | `/api/battle/start`, `/api/battle/next`, `/api/battle/previous`, `/api/battle/end`, `/api/battle/reset-all` |
+| POST | `/api/battle/actions`, `/api/battle/actions/undo` |
 | POST | `/api/battle/undo` |
 
 ### Features, recovery and lairs
@@ -160,9 +163,10 @@ routes and no `/media`.
   `unset-ally`, `show-*`/`hide-*` for `ac`, `hp` and `initiative`, `reset` and `remove`; character bulk
   actions include `join-battle`, `leave-battle`, `track-hp`, `untrack-hp`, `reset` and `remove`.
 - Battle start: `order`. Battle actions: `actor_id` and rows with `target_id`, `action` (`damage`,
-  `heal`, `buff`, `debuff`, `temp-hp`, `temp-hp-replace`, `reduce-stat`, `increase-max-hp`), `amount`,
+  `heal`, `miss`, `buff`, `debuff`, `temp-hp`, `temp-hp-replace`, `reduce-stat`, `increase-max-hp`), `amount`,
   optional `source_id` (reactions), `critical_hit` (damage), `stat` (reductions); batches with
-  statistics rows need `statistics_token`.
+  statistics rows need `statistics_token`. The response has a receipt per row (`rows`); undo one row
+  with `POST /api/battle/actions/undo` and `{token}`.
 - Statistics: `{operation: "restore", stat, token}` (`stat` may be `all`) or
   `{operation: "bases", bases: {...}, token}`.
 - Display: `background`; font `direction` `increase` or `decrease` (2 px steps, 12-40).

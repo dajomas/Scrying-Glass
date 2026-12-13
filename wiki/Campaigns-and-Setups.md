@@ -17,6 +17,23 @@ ask a superadmin.
 See [Accounts and access](Accounts-and-Access) for ownership, the shared active campaign and
 viewer access.
 
+## Campaign background
+
+**Background when no battle is running**, in Campaign Setup, sets a background for the active
+campaign: pick a colour, enter a CSS background value (a colour, a gradient or an image URL) and
+**Save background**, or upload an image, which is saved at once. The small preview shows it.
+**Remove** clears it.
+
+While no battle runs (before **Start battle** and after **End battle**) the Client Display then
+shows only this background: no monster cards and no battle order. During a battle it shows the
+setup's own [background](#background) as usual. Without a campaign background nothing changes. The
+campaign background is kept in [campaign bundles](Undo-Checkpoints-and-Bundles#campaign-bundles).
+
+## Campaign activity logs
+
+**Export all activity logs (CSV)** and **(JSON)** download the activity logs of all setups of the
+active campaign in one file; see [Activity log](Activity-Log#export-and-clear).
+
 ## Campaign monsters
 
 Two buttons in Campaign Setup cover the monsters of the whole campaign. They are for the regular

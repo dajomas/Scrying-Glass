@@ -100,6 +100,8 @@ from python.scrying_glass_dndbeyond import (
 from python.scrying_glass_classes import (
     BattleOrderFontAdjust,
     BattleActions,
+    BattleActionRowUndo,
+    CampaignIdleBackground,
     BattleStart,
     BulkCombatantAction,
     CampaignCreate,

@@ -32,6 +32,10 @@ The background, entry and exit directions, monster card width and default colour
 [configuration](Configuration#display-defaults), unless the setup has its own background (see
 [Campaigns and setups](Campaigns-and-Setups#background)).
 
+When the campaign has a [background for outside battles](Campaigns-and-Setups#campaign-background),
+the display shows only that background before Start battle and after End battle, and switches back
+when a battle starts.
+
 ## Connection
 
 The display reconnects by itself after a network interruption and keeps showing its last screen

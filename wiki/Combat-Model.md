@@ -12,7 +12,11 @@ future turns. A current turn can stay with a creature that died during it. Remem
 keep the next turn and the round boundary when the current participant disappears.
 
 The round starts at 1, increases when the order wraps and is cleared by End, Reset All or when no
-eligible participant remains. On start-up, the saved turn is restored only when it is still valid.
+eligible participant remains. Previous (`POST /api/battle/previous`) gives the turn to the
+participant before the current one in the current order (after the same clean-up and insertion of
+newly eligible participants as Next), lowers the round when it passes the start of the order and
+is refused on the first turn of round 1 or without a current turn. It does not expire, count or
+restore effects. On start-up, the saved turn is restored only when it is still valid.
 Joining requires a whole-number initiative (zero and negative are valid); clearing the initiative of
 a creature in battle is refused unless it is deactivated in the same change. Initiative rolls for
 monsters (`roll_monsters_with_order`) update the battle order atomically with the new values.
@@ -20,11 +24,20 @@ monsters (`roll_monsters_with_order`) update the battle order atomically with th
 ## Battle actions
 
 `POST /api/battle/actions` validates every row first and then applies them in order, in one
-transaction. An ordinary actor must be standing; damage and healing reactions allow independent
-active down or dead sources and targets. Shared rules absorb temporary HP, clamp HP, cap healing and
+transaction. An ordinary actor must be standing; reactions (damage, healing or a miss) allow
+independent active down or dead sources and targets. A miss is validated like damage but only adds
+a log entry; it takes no amount. Shared rules absorb temporary HP, clamp HP, cap healing and
 compute leftover damage and death-save failures. The critical-hit flag changes failures, not the
 damage. Absolute HP corrections are not attacks. The whole batch is one undo step; logging and
 broadcast happen after the commit.
+
+The response lists a receipt per row (`rows`: `undoable`, `label`, and a `token` or a `reason`). The
+server keeps the receipts in memory (at most 500, used once, lost on restart), each with the target
+as it was before the row and a digest of the target as the row left it. A row that also changed
+other creatures gets no token. `POST /api/battle/actions/undo` (`{token}`) puts the target back only
+while it matches that digest and the campaign and setup are unchanged (otherwise 409; 410 for an
+unknown token), re-checks its place in the battle order and logs `row-undone`. It is a tracked undo
+step itself.
 
 For a character whose HP is not tracked, `increase-max-hp`, `reduce-stat` with `stat: max_hp`, and
 `temp-hp`/`temp-hp-replace` rows are validated and logged with the note

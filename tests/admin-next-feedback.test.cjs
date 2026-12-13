@@ -18,9 +18,11 @@ function fixture() {
     const begin=spec=>controller.begin({...spec,lane:'encounter',scope:activeScope,placement:'global'});
     const feedback={...controller,begin};
     const main={disabled:false},button={disabled:false},submit={disabled:false},input={disabled:true};
+    const backMain={disabled:false},backButton={disabled:false};
     const notice={textContent:''}, modal={hidden:false,querySelectorAll:selector=>selector==='button[type="submit"]'?[submit]:[submit,input,button],
         addEventListener(type,handler){if(type==='submit')this.submit=handler;}};
-    const nodes={nextBattle:main,nextBattleActions:button,battleActionModal:modal,battleActionNotice:notice};
+    const nodes={nextBattle:main,nextBattleActions:button,previousBattle:backMain,previousBattleActions:backButton,
+        battleActionModal:modal,battleActionNotice:notice};
     const server={active_campaign_id:'c',active_setup:{campaign_id:'c',name:'s'},battle_round:1,statistics_token:'old',
         characters:[{id:'a',active:true,in_turn:true},{id:'b',active:true,in_turn:false}],monsters:[],lairs:[]};
     observe(server);
@@ -41,6 +43,12 @@ function fixture() {
                 if(config.failNext)throw Error('Response lost');
                 return {current:server.characters.find(c=>c.in_turn)||null};
             }
+            if(url==='/api/battle/previous') {
+                assert.equal(options.method,'POST');if(config.hold)await config.hold.promise;
+                if(config.refusePrevious){const error=Error('The battle is already at the first turn of round 1');error.status=400;throw error;}
+                server.characters.forEach(c=>{c.in_turn=c.id==='b';});server.statistics_token='previous';
+                return {current:server.characters.find(c=>c.in_turn)||null};
+            }
             if(url==='/api/battle/actions') {if(config.holdApply)await config.holdApply.promise;return {applied:1};}
             throw Error('Unexpected request '+url);
         },
@@ -57,6 +65,8 @@ function fixture() {
     context.window=context;vm.createContext(context);vm.runInContext(source,context);
     return {context,config,server,main,button,submit,input,modal,notice,feedback,emit,timers,calls,opens,closes,
         next:fromModal=>(fromModal?button:main).onclick(),
+        previous:fromModal=>(fromModal?backButton:backMain).onclick(),backMain,backButton,
+        backPosts:()=>calls.filter(c=>c.url==='/api/battle/previous'),
         posts:()=>calls.filter(c=>c.url==='/api/battle/next'),
         records:()=>controller.snapshot().map(r=>({operation:r.operation,severity:r.severity,text:r.text})),
         changeScope(name){server.active_setup.name=name;context.latest=observe(clone(server));},
@@ -152,4 +162,27 @@ test('unrelated success cannot clear a Next error',async()=>{
 test('lifetime guard creates no visible notice and is retired on completion',async()=>{
     const f=fixture();await f.next(false);assert.deepEqual(f.records(),[]);assert.equal(f.timers.length,0);
     f.config.failNext=true;await f.next(false);assert.equal(f.records().length,1);assert.equal(f.records()[0].operation,'battle.next');
+});
+
+// SG-TODO-036: Previous uses the same guarded path.
+test('modal Previous posts once, closes and reopens the participant that now has the turn',async()=>{
+    const f=fixture();await f.previous(true);assert.equal(f.backPosts().length,1);assert.equal(f.posts().length,0);
+    assert.deepEqual(f.opens,['b']);assert.equal(f.closes.length,1);assert.deepEqual(f.records(),[]);
+    for(const control of [f.main,f.button,f.backMain,f.backButton])assert.equal(control.disabled,false);
+});
+test('main Previous leaves the modal closed',async()=>{
+    const f=fixture();f.modal.hidden=true;await f.previous(false);assert.equal(f.backPosts().length,1);assert.deepEqual(f.opens,[]);
+});
+test('a refused Previous is reported as a refusal, not as an uncertain outcome',async()=>{
+    const f=fixture();f.config.refusePrevious=true;await f.previous(false);
+    assert.deepEqual(f.records(),[{operation:'battle.previous',severity:'error',
+        text:'Previous turn refused: The battle is already at the first turn of round 1'}]);
+    f.config.refusePrevious=false;await f.previous(false);assert.deepEqual(f.records(),[]);
+});
+test('Previous and Next share one in-flight guard and disable each other',async()=>{
+    const f=fixture();f.config.hold=deferred();const operation=f.previous(false);await tick();
+    assert.equal(f.main.disabled,true);assert.equal(f.backMain.disabled,true);
+    await f.next(false);await f.previous(true);assert.equal(f.posts().length+f.backPosts().length,1);
+    await assert.rejects(f.context.request('/api/battle/actions',{method:'POST'}),/Turn advancement is in progress/);
+    f.config.hold.resolve();await operation;assert.equal(f.main.disabled,false);
 });

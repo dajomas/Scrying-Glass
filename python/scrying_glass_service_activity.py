@@ -13,7 +13,7 @@ class ActivityService:
         """Retain the live server context."""
         self.context = context
 
-    def log_battle_action(self, actor: dict[str, Any], target: dict[str, Any], action: Literal['damage', 'heal', 'buff', 'debuff'], amount: int | None, before: dict[str, Any] | None = None) -> None:
+    def log_battle_action(self, actor: dict[str, Any], target: dict[str, Any], action: Literal['damage', 'heal', 'miss', 'buff', 'debuff'], amount: int | None, before: dict[str, Any] | None = None) -> None:
         """Log battle action; HP actions name the target and its resulting HP."""
         entry = {
             "id": self.context.uuid.uuid4().hex,
@@ -30,6 +30,8 @@ class ActivityService:
         if before is not None and action in ('damage', 'heal'):
             from python.scrying_glass_activity_details import hp_note
             entry["note"] = hp_note(target, before)
+        elif action == 'miss':
+            entry["note"] = f"{target['name']}: missed; no change"
         self.context.STATE["activity_log"].append(entry)
 
     def log_hp_change(self, target: dict[str, Any], hp_delta: int, hp_result: dict[str, Any] | None = None, before: dict[str, Any] | None = None) -> None:
