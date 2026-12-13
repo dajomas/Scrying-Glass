@@ -43,4 +43,6 @@ actions".
 - Local with FastAPI: full suite with only the 5 known `test_monster_refresh_end_to_end` errors of
   the local browser setup (the browser test above passes after its update); every `tests/*.js` and
   `tests/*.cjs` file passes; full e2e suite in Chromium (system Chrome): 77 passed.
-- CI and the full e2e run pending.
+- CI 49156818237 on `03802cc` green.
+- e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.

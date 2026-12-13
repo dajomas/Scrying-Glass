@@ -1,12 +1,11 @@
 # 410 - Miss in Battle actions
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-038 - proposed 2026-12-12 by the user: "Add a miss button in the Battle action modal".
-Implemented 2026-12-13 ([handover 830](../handover/830-miss-action.md)); open until CI, e2e and the user's
-live test confirm it.
+Completed 2026-12-13 ([handover 830](../handover/830-miss-action.md)): `623cd55`; CI 49133390102; e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), Chromium and Firefox.
 
 ## Current state
 

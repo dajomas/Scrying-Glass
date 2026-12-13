@@ -1,12 +1,11 @@
 # 390 - Previous turn button
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-036 - proposed 2026-12-12 by the user: "Add a Previous button in both the Battle action
-modal and the top pane between Start battle and Next". Implemented 2026-12-13 ([handover 840](../handover/840-previous-turn.md)); open until CI, e2e and the
-user's live test confirm it.
+modal and the top pane between Start battle and Next". Completed 2026-12-13 ([handover 840](../handover/840-previous-turn.md)): `2b17d02`; CI 49136297986; e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), Chromium and Firefox.
 
 ## Current state
 

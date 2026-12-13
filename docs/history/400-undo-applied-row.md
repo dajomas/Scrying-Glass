@@ -1,12 +1,11 @@
 # 400 - Undo an applied Battle actions row
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-037 - proposed 2026-12-12 by the user: "Add an undo button in the target section for each
-row that was applied". Implemented 2026-12-13 ([handover 850](../handover/850-undo-applied-row.md)); open until CI, e2e and
-the user's live test confirm it.
+row that was applied". Completed 2026-12-13 ([handover 850](../handover/850-undo-applied-row.md)): `1579bf1`; CI 49138754583; e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), Chromium and Firefox.
 
 ## Current state
 

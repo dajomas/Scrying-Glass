@@ -1,12 +1,11 @@
 # 430 - Export all activity logs of a campaign
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-040 - proposed 2026-12-12 by the user: "In the Campaign section add a button to export all
-activity logs of the campaign in one go". Implemented 2026-12-13 ([handover 870](../handover/870-campaign-activity-export.md)); open until CI, e2e
-and the user's live test confirm it.
+activity logs of the campaign in one go". Completed 2026-12-13 ([handover 870](../handover/870-campaign-activity-export.md)): `cf7bf4b`; CI 49148968740; e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), Chromium and Firefox.
 
 ## Current state
 

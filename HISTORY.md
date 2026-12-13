@@ -1,8 +1,8 @@
 # Scrying Glass history
 
-Completed, closed and cancelled TODO items, moved here from `TODO.md` on 2026-11-22 when no
-items were open. Each item's task file is under `docs/history/` (formerly `docs/todo/`);
-the stable identifiers (SG-TODO-001 to SG-TODO-035) are unchanged. New items go in
+Completed, closed and cancelled TODO items, moved here from `TODO.md` when they are closed
+(the first group on 2026-11-22). Each item's task file is under `docs/history/` (formerly `docs/todo/`);
+the stable identifiers (SG-TODO-001 to SG-TODO-040) are unchanged. New items go in
 [TODO.md](TODO.md).
 
 ## Index
@@ -68,7 +68,12 @@ the stable identifiers (SG-TODO-001 to SG-TODO-035) are unchanged. New items go 
 46. [User and technical documentation in wiki/](docs/history/360-wiki-documentation.md) - user request, no TODO ID, 2026-12-04: all user and technical documentation moved into `wiki/`, describing the current behaviour without change history; short README; the old guides frozen in `docs/`. Delivered 2026-12-04 ([handover 800](docs/handover/800-wiki-documentation.md)); documentation only.
 47. [Campaign bundles larger than 25 MiB](docs/history/370-campaign-bundle-size-limit.md) - bug report, no TODO ID, 2026-12-09: bundle file limit raised to 100 MiB for export and import; export refusals shown in the Admin feedback instead of a JSON page. Delivered and verified 2026-12-09 (CI 48390914091, e2e 20261209T200309Z: 137 passed).
 48. [Campaign monster list and Markdown export](docs/history/380-campaign-monster-list-export.md) - user request, no TODO ID, 2026-12-10: List campaign monsters and Export monsters (Markdown) in Campaign Setup, with statblocks. Delivered and verified 2026-12-10 (CI 48639154403, e2e 20261210T202507Z: 141 passed; live-tested by the user).
-49. [Confirm before discarding unapplied Battle actions input](docs/history/440-battle-actions-discard-confirmation.md) - user request, no TODO ID, 2026-12-13: Close, Next and Previous in Battle actions ask before discarding input that was not applied. CI and e2e pending.
+49. [Confirm before discarding unapplied Battle actions input](docs/history/440-battle-actions-discard-confirmation.md) - user request, no TODO ID, 2026-12-13: Close, Next and Previous in Battle actions ask before discarding input that was not applied. Delivered and verified 2026-12-13 (CI 49156818237; e2e 20261213T204819Z: 153 passed).
+50. [Previous turn button](docs/history/390-previous-turn.md) - SG-TODO-036, completed 2026-12-13 ([handover 840](docs/handover/840-previous-turn.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox).
+51. [Undo an applied Battle actions row](docs/history/400-undo-applied-row.md) - SG-TODO-037, completed 2026-12-13 ([handover 850](docs/handover/850-undo-applied-row.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox).
+52. [Miss in Battle actions](docs/history/410-miss-action.md) - SG-TODO-038, completed 2026-12-13 ([handover 830](docs/handover/830-miss-action.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox).
+53. [Campaign background when no battle is running](docs/history/420-campaign-idle-background.md) - SG-TODO-039, completed 2026-12-13 ([handover 860](docs/handover/860-campaign-idle-background.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox; alignment fixed after the user's live test).
+54. [Export all activity logs of a campaign](docs/history/430-campaign-activity-export.md) - SG-TODO-040, completed 2026-12-13 ([handover 870](docs/handover/870-campaign-activity-export.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox).
 
 ## Implementation order - agreed 2026-11-21, completed 2026-11-22
 

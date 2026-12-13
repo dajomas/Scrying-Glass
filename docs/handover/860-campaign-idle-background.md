@@ -1,6 +1,6 @@
 # 860 - Campaign background when no battle is running (SG-TODO-039)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-039](../todo/420-campaign-idle-background.md) · [850 - Undo per row](850-undo-applied-row.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-039](../history/420-campaign-idle-background.md) · [850 - Undo per row](850-undo-applied-row.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-039 ("In the Campaign definition, add an
 option to upload a background image that is shown when no battle is in progress"), with the user's
@@ -61,7 +61,9 @@ database. The user was told.
   `classList`. Locally only `tests/*.cjs` had been run, not the `tests/*.js` files that CI also runs.
   Fixed by `document.body.classList?.toggle(...)`; all `tests/*.js` and `tests/*.cjs` files now
   pass locally, and both file groups are run locally from now on.
-- CI and the full e2e run pending.
+- CI 49148968740 on `cf7bf4b` (with the fix `d8e1404`) and CI 49160629496 on `8a7b815` (alignment) green.
+- e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.
 
 ## Follow-up: alignment (2026-12-13)
 

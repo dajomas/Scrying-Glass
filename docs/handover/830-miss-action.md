@@ -1,6 +1,6 @@
 # 830 - Miss in Battle actions (SG-TODO-038)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-038](../todo/410-miss-action.md) · [820 - Campaign monster list](820-campaign-monster-list-export.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-038](../history/410-miss-action.md) · [820 - Campaign monster list](820-campaign-monster-list-export.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-038 ("Add a miss button in the Battle action
 modal"), with the user's decisions of 2026-12-13: Miss is an entry in the Action menu, also for
@@ -35,4 +35,6 @@ reaction rows; a miss is log-only.
 - Local with FastAPI: full suite 2,402 tests with only the 5 known `test_monster_refresh_end_to_end`
   errors of the local browser setup; all 641 Node tests pass; e2e `test_combat.py` 10 passed in
   Chromium (system Chrome).
-- CI and the full e2e run pending.
+- CI 49133390102 on `623cd55` green (tests and connection audit).
+- e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.

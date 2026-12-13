@@ -1,6 +1,6 @@
 # 850 - Undo an applied Battle actions row (SG-TODO-037)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-037](../todo/400-undo-applied-row.md) · [840 - Previous turn](840-previous-turn.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-037](../history/400-undo-applied-row.md) · [840 - Previous turn](840-previous-turn.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-037 ("Add an undo button in the target
 section for each row that was applied"), with the user's decisions of 2026-12-13: only that row is
@@ -58,4 +58,6 @@ undone.
 - Local with FastAPI: full suite 2,418 tests with only the 5 known `test_monster_refresh_end_to_end`
   errors of the local browser setup; all 649 Node tests pass; full e2e suite in Chromium (system
   Chrome): 74 passed. Firefox not available here.
-- CI and the full e2e run pending.
+- CI 49138754583 on `1579bf1` green.
+- e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.

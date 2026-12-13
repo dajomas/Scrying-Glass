@@ -1,12 +1,11 @@
 # 420 - Campaign background when no battle is running
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-039 - proposed 2026-12-12 by the user: "In the Campaign definition, add an option to upload
-a background image that is shown when no battle is in progress". Implemented 2026-12-13 ([handover 860](../handover/860-campaign-idle-background.md)); open until CI, e2e
-and the user's live test confirm it.
+a background image that is shown when no battle is in progress". Completed 2026-12-13 ([handover 860](../handover/860-campaign-idle-background.md)): `0a2d580`, fix `d8e1404`, alignment `8a7b815`; CI 49142191696 failed (fixed by `d8e1404`); CI 49148968740 and 49160629496 green; e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), Chromium and Firefox.
 
 ## Current state
 

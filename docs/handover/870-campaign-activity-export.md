@@ -1,6 +1,6 @@
 # 870 - Export all activity logs of a campaign (SG-TODO-040)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-040](../todo/430-campaign-activity-export.md) · [860 - Campaign background](860-campaign-idle-background.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-040](../history/430-campaign-activity-export.md) · [860 - Campaign background](860-campaign-idle-background.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-040 ("In the Campaign section add a button to
 export all activity logs of the campaign in one go"), with the user's decision of 2026-12-13: two
@@ -39,4 +39,6 @@ buttons, CSV and JSON, each one combined file with a Setup column, grouped per s
 - Local with FastAPI: full suite 2,434 tests with only the 5 known `test_monster_refresh_end_to_end`
   errors of the local browser setup; every `tests/*.js` and `tests/*.cjs` file passes; full e2e
   suite in Chromium (system Chrome): 76 passed. Firefox not available here.
-- CI and the full e2e run pending.
+- CI 49148968740 on `cf7bf4b` green.
+- e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.

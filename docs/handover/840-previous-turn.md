@@ -1,6 +1,6 @@
 # 840 - Previous turn (SG-TODO-036)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-036](../todo/390-previous-turn.md) · [830 - Miss](830-miss-action.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-036](../history/390-previous-turn.md) · [830 - Miss](830-miss-action.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-036 ("Add a Previous button in both the
 Battle action modal and the top pane between Start battle and Next"), with the user's decisions of
@@ -48,4 +48,6 @@ in the current order; Previous in Battle actions works like Next there.
 - Local with FastAPI: full suite 2,409 tests with only the 5 known `test_monster_refresh_end_to_end`
   errors of the local browser setup; all 645 Node tests pass; the full e2e suite in Chromium
   (system Chrome): 73 passed. Firefox not available here.
-- CI and the full e2e run pending.
+- CI 49136297986 on `2b17d02` green.
+- e2e 20261213T191301Z (151 passed at `e4b5a37`, the CI results commit after `cf7bf4b`) and e2e 20261213T204819Z (153 passed at `36e833e`, after `8a7b815`), 0 failed, Chromium and Firefox.
+- Delivered and verified 2026-12-13.
