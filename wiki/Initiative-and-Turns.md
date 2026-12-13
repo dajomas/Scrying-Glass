@@ -58,6 +58,9 @@ first creature lowers the round; on the first turn of round 1 Previous is refuse
 not change effects: effects that expired or were counted down by Next stay as they are (use Undo
 for a full rollback). Both Previous and Next are undo steps.
 
+Start battle, Next, Previous and End battle are written to the [activity log](Activity-Log#turns)
+with the round, and every log entry made during a battle records its round.
+
 The round starts at 1 and goes up each time the order wraps around. It is cleared by **End
 battle**, **Reset All**, or when no eligible creature is left. Turn and round survive a server
 restart; loading a saved setup does not bring back an old turn.

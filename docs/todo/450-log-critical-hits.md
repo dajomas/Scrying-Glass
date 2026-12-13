@@ -5,8 +5,8 @@
 ## Task and status
 
 SG-TODO-041 - proposed 2026-12-13 by the user: "There is a critical hit checkmark in the Battle
-Actions modal, but it is not mentioned in the activity log. (This should be added)". Open; decisions taken
-2026-12-13, not started.
+Actions modal, but it is not mentioned in the activity log. (This should be added)". Implemented 2026-12-13 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)); open until CI,
+e2e and the user's live test confirm it.
 
 ## Current state
 

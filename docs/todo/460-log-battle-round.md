@@ -6,7 +6,8 @@
 
 SG-TODO-042 - proposed 2026-12-13 by the user: "Previous is mainly if the next combatant is
 accidentally selected. So per round charts could be used if a round counter is added in the
-activity log". Open; decisions taken 2026-12-13, not started.
+activity log". Implemented 2026-12-13 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)); open until CI,
+e2e and the user's live test confirm it.
 
 ## Current state
 

@@ -43,6 +43,7 @@ class AdminActivityMixin:
         fieldnames = [
             "id",
             "timestamp",
+            "round",
             "active_combatant_id",
             "active_combatant",
             "active_combatant_state",
@@ -51,6 +52,7 @@ class AdminActivityMixin:
             "target_combatant_state",
             "action",
             "amount",
+            "critical",
             "note",
         ]
 

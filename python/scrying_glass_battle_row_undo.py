@@ -61,8 +61,8 @@ class RowRecorder:
         self.before = copy.deepcopy(target)
         self.others = _others(context, target['id'])
 
-    def finish(self, source, action, amount, stat):
-        text = label(source, self.target, action, amount, stat)
+    def finish(self, source, action, amount, stat, critical=False):
+        text = label(source, self.target, action, amount, stat) + (' (critical hit)' if critical and action == 'damage' else '')
         if _others(self.context, self.target['id']) != self.others:
             return {'undoable': False, 'label': text, 'reason': NOT_UNDOABLE}
         token = secrets.token_urlsafe(24)

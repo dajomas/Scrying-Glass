@@ -105,6 +105,10 @@ exact reference; this page is an overview.
 | GET | `/api/activity-log.json`, `/api/activity-log.csv` |
 | POST | `/api/activity-log/clear` |
 
+Log entries have `id`, `timestamp`, `round` (only during a battle), the actor and target fields,
+`action`, `amount`, `critical` (`true` on critical damage rows) and `note`. Turn changes are entries
+with action `battle-start`, `turn`, `turn-back` or `battle-end`.
+
 ### Accounts and ownership (superadmin)
 
 | Method | Path |
