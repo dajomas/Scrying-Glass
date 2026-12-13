@@ -56,4 +56,9 @@ database. The user was told.
 - Local with FastAPI: full suite 2,425 tests with only the 5 known `test_monster_refresh_end_to_end`
   errors of the local browser setup; all 649 Node tests pass; full e2e suite in Chromium (system
   Chrome): 75 passed. Firefox not available here.
+- CI 49142191696 on `0a2d580` failed: `tests/test_bughunt_985b4b2.js` and
+  `tests/test_lair_presentation.js` render `client.js` with a fake `document.body` without
+  `classList`. Locally only `tests/*.cjs` had been run, not the `tests/*.js` files that CI also runs.
+  Fixed by `document.body.classList?.toggle(...)`; all `tests/*.js` and `tests/*.cjs` files now
+  pass locally, and both file groups are run locally from now on.
 - CI and the full e2e run pending.

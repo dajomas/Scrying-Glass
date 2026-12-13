@@ -139,7 +139,7 @@ function render(state) {
     const background = idleBackground || String(
         state.display?.background || '#080b14'
     ).trim() || '#080b14';
-    document.body.classList.toggle('idle-screen', Boolean(idleBackground));
+    document.body.classList?.toggle('idle-screen', Boolean(idleBackground));
 
     // Reset the previous background, then apply the current one.
     document.body.style.background = '#080b14';
