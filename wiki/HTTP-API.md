@@ -160,7 +160,7 @@ routes and no `/media`.
   `unset-ally`, `show-*`/`hide-*` for `ac`, `hp` and `initiative`, `reset` and `remove`; character bulk
   actions include `join-battle`, `leave-battle`, `track-hp`, `untrack-hp`, `reset` and `remove`.
 - Battle start: `order`. Battle actions: `actor_id` and rows with `target_id`, `action` (`damage`,
-  `heal`, `buff`, `debuff`, `temp-hp`, `temp-hp-replace`, `reduce-stat`, `increase-max-hp`), `amount`,
+  `heal`, `miss`, `buff`, `debuff`, `temp-hp`, `temp-hp-replace`, `reduce-stat`, `increase-max-hp`), `amount`,
   optional `source_id` (reactions), `critical_hit` (damage), `stat` (reductions); batches with
   statistics rows need `statistics_token`.
 - Statistics: `{operation: "restore", stat, token}` (`stat` may be `all`) or

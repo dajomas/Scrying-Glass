@@ -5,7 +5,8 @@
 ## Task and status
 
 SG-TODO-038 - proposed 2026-12-12 by the user: "Add a miss button in the Battle action modal".
-Open; decisions taken 2026-12-13 (below), not started.
+Implemented 2026-12-13 ([handover 830](../handover/830-miss-action.md)); open until CI, e2e and the user's
+live test confirm it.
 
 ## Current state
 

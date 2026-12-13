@@ -103,9 +103,13 @@ function fixture() {
     const heal = kinds.add(true); heal.querySelector('[data-action-kind]').value = 'heal';
     heal.querySelector('[data-action-critical]').checked = true;
     const buff = kinds.add(); buff.querySelector('[data-action-kind]').value = 'buff';
+    const miss = kinds.add(true, 7); miss.querySelector('[data-action-kind]').value = 'miss';
+    miss.querySelector('[data-action-critical]').checked = true;
     await kinds.submit();
     assert.equal(kinds.requests[0].actions[0].critical_hit, false);
     assert.equal(kinds.requests[0].actions[1].amount, null);
+    assert.deepEqual([kinds.requests[0].actions[2].action, kinds.requests[0].actions[2].amount,
+        kinds.requests[0].actions[2].critical_hit], ['miss', null, false]);
     kinds.ctx.latest.monsters[0].alive = false;
     kinds.add(true, 8); kinds.ctx.fail = true; await kinds.submit();
     kinds.ctx.fail = false; await kinds.submit();

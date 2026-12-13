@@ -119,7 +119,7 @@ class GrantAdminTests(unittest.TestCase):
         page.evaluate("document.getElementById('battleActionRows').replaceChildren()")
         page.locator('#addBattleReaction').click()
         reaction = page.locator('.battle-reaction-row select[data-action-kind] option')
-        self.assertEqual(reaction.evaluate_all('o => o.map(x => x.value)'), ['damage', 'heal'])
+        self.assertEqual(reaction.evaluate_all('o => o.map(x => x.value)'), ['damage', 'heal', 'miss'])
         page.evaluate("document.getElementById('battleActionRows').replaceChildren()")
         page.locator('#addBattleActionTarget').click()
         row = page.locator('.battle-action-row').first

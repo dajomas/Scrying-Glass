@@ -20,8 +20,9 @@ monsters (`roll_monsters_with_order`) update the battle order atomically with th
 ## Battle actions
 
 `POST /api/battle/actions` validates every row first and then applies them in order, in one
-transaction. An ordinary actor must be standing; damage and healing reactions allow independent
-active down or dead sources and targets. Shared rules absorb temporary HP, clamp HP, cap healing and
+transaction. An ordinary actor must be standing; reactions (damage, healing or a miss) allow
+independent active down or dead sources and targets. A miss is validated like damage but only adds
+a log entry; it takes no amount. Shared rules absorb temporary HP, clamp HP, cap healing and
 compute leftover damage and death-save failures. The critical-hit flag changes failures, not the
 damage. Absolute HP corrections are not attacks. The whole batch is one undo step; logging and
 broadcast happen after the commit.

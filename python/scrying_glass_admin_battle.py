@@ -103,7 +103,7 @@ class AdminBattleMixin:
         if any(row.action == 'reduce-stat' for row in payload.actions):
             if getattr(payload, 'statistics_token', None) != statistics_token(self.context):
                 raise self.context.HTTPException(409, 'Encounter changed; reopen Battle actions before applying reductions')
-        valid_actions = {"damage", "heal", "buff", "debuff", "reduce-stat", "increase-max-hp", "temp-hp", "temp-hp-replace"}
+        valid_actions = {"damage", "heal", "miss", "buff", "debuff", "reduce-stat", "increase-max-hp", "temp-hp", "temp-hp-replace"}
         temp_actions = {"temp-hp", "temp-hp-replace"}  # SG-TODO-027
 
         def logged_only(target, action, stat):
@@ -123,8 +123,8 @@ class AdminBattleMixin:
             if source.get('kind') == 'lair' or not source.get('active'):
                 raise self.context.HTTPException(400, "Reaction source must be an active combatant")
             if source_id:
-                if row.action not in {'damage', 'heal'}:
-                    raise self.context.HTTPException(400, "Reactions support damage or healing only")
+                if row.action not in {'damage', 'heal', 'miss'}:  # SG-TODO-038: a missed reaction attack
+                    raise self.context.HTTPException(400, "Reactions support damage, healing or a miss only")
             elif not actor.get('alive', True):
                 raise self.context.HTTPException(400, "A dead or down turn owner may only resolve reaction rows")
             if row.action not in valid_actions:
@@ -145,7 +145,7 @@ class AdminBattleMixin:
 
             if permanently_dead(target) and not source_id:
                 raise self.context.HTTPException(400,'Explicitly recover a dead combatant before applying battle actions')
-            if row.action not in {'damage','heal','increase-max-hp',*temp_actions} and not target.get("alive", True):
+            if row.action not in {'damage','heal','miss','increase-max-hp',*temp_actions} and not target.get("alive", True):
                 raise self.context.HTTPException(
                     400,
                     f"Target {target['name']} must be alive for {row.action}",
@@ -218,6 +218,9 @@ class AdminBattleMixin:
                     self.context.insert_into_battle_order(target)
                 note = statistics_note(target, stats_before) + f"; source: {source['name']}"
                 self.context.features.log('max-hp-increased', target, amount, note=note)
+                continue
+            if action == 'miss':  # SG-TODO-038: log only; the target is not changed
+                self.context.log_battle_action(source, target, action, None, before)
                 continue
             if action == "damage":
                 result=apply_hp(target,-amount,critical=critical)

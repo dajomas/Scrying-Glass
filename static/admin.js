@@ -2522,6 +2522,7 @@ function addBattleActionRow(reaction = false) {
         <select data-action-kind required>
         <option value="damage">Damage</option>
         <option value="heal">Heal</option>
+        <option value="miss">Miss</option>
         ${reaction ? '' : '<option value="buff">Buff</option><option value="debuff">Debuff</option>'}
         </select>
     </label>

@@ -179,3 +179,26 @@ def test_end_battle_keeps_combatants(sessions):
     expect(page.locator("#battleState")).to_have_text("Inactive")
     show_rosters(page)
     expect(hp_cell(page, "monsters", "Orc")).to_have_text("10/15")
+
+
+def test_miss_is_logged_without_changing_hp(sessions):
+    """A Miss row needs no amount, changes nothing and is written to the activity log."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),))
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", kind="miss")
+    expect(action_row(page).locator(".amount-field")).to_be_hidden()
+    page.click("#addBattleReaction")
+    reaction = action_row(page, 1)
+    source = reaction.locator("[data-action-source]")
+    source.select_option(option_value(source, "Orc"))
+    fill_action(page, reaction, "Borin", kind="miss")
+    apply_actions(page)
+    expect(page.locator("#battleActionNotice")).to_contain_text("Applied 2 battle actions.")
+    page.click("#closeBattleActions")
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("15/15")
+    log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
+    misses = [(e["active_combatant"], e["target_combatant"], e["amount"], e["note"]) for e in log if e["action"] == "miss"]
+    assert misses == [("Borin", "Orc", None, "Orc: missed; no change"), ("Orc", "Borin", None, "Borin: missed; no change")]

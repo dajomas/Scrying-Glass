@@ -14,6 +14,7 @@ Details name the affected creature, the changed property and its resulting value
 - `Cleric: death-save failures now 1/3; damage at 0 HP`
 - `Goblin: Temporary HP 6 → 6 (kept higher); source: Cleric`
 - `Bard: HP not tracked; source: Goblin`
+- `Goblin: missed; no change` (a Miss)
 
 HP results include the current maximum. For lair damage the lair action's name comes first.
 
