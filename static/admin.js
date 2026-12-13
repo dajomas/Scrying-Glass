@@ -2683,13 +2683,15 @@ battleActionForm.onsubmit = async event => {
 
         // Record success before refreshing: a failed refresh must not replay HP changes.
         applied = true;
-        for (const row of rows) {
+        rows.forEach((row, index) => {
             row.dataset.applied = 'true';
             const status = document.createElement('span');
             status.className = 'battle-action-applied-status';
             status.textContent = 'Applied';
             row.appendChild(status);
-        }
+            // SG-TODO-037: an Undo button for this row, from the server's receipt.
+            globalThis.scryingBattleRowUndo?.attach(row, result?.rows?.[index]);
+        });
         document.querySelector('#battleActionNotice').textContent =
             `Applied ${result.applied} battle action${result.applied === 1 ? '' : 's'}. ` +
             'Add targets or reactions to continue, or Close when finished.';
@@ -2701,8 +2703,9 @@ battleActionForm.onsubmit = async event => {
             : error.message;
     } finally {
         controls.forEach((control, index) => {
+            // Applied rows stay locked, except their Undo button (SG-TODO-037).
             control.disabled = previousDisabled[index] ||
-                control.closest('.battle-action-row')?.dataset.applied === 'true';
+                (control.closest('.battle-action-row')?.dataset.applied === 'true' && !control.hasAttribute?.('data-row-undo'));
         });
         battleActionsApplying = false;
         battleActionModal.removeAttribute('aria-busy');

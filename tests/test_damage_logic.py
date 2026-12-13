@@ -75,7 +75,7 @@ class DamageTests(unittest.TestCase):
     def test_actual_battle_handler_accepts_downed_target(self):
         actor=self.item(id='a',name='Actor');target=self.item(0,id='b',in_turn=False);items={'a':actor,'b':target};events=[]
         async def persist(**kwargs):pass
-        c=types.SimpleNamespace(entity=items.get,HTTPException=HTTPError,remember_turn_successors=lambda:None,clean_order=lambda:None,save_active_campaign_characters=lambda:None,combatants_changed=persist,log_battle_action=lambda *a:None,insert_into_battle_order=lambda *a:None,features=types.SimpleNamespace(log=lambda *a,**kw:events.append((a,kw))))
+        c=types.SimpleNamespace(entity=items.get,HTTPException=HTTPError,remember_turn_successors=lambda:None,clean_order=lambda:None,save_active_campaign_characters=lambda:None,combatants_changed=persist,log_battle_action=lambda *a:None,insert_into_battle_order=lambda *a:None,entities=lambda:list(items.values()),active_campaign=lambda:'1',active_setup_reference=lambda:None,features=types.SimpleNamespace(log=lambda *a,**kw:events.append((a,kw))))
         from python.scrying_glass_turn_rules import permanently_dead
         fn=self.handler('apply_battle_actions','scrying_glass_admin_battle.py',{'apply_hp':apply_hp,'can_take_turn':can_take_turn,'permanently_dead':permanently_dead})
         payload=types.SimpleNamespace(actor_id='a',actions=[types.SimpleNamespace(target_id='b',action='damage',amount=1,critical_hit=False)])
@@ -89,7 +89,7 @@ class DamageTests(unittest.TestCase):
     def test_actual_battle_critical_flag(self):
         actor=self.item(id='a');target=self.item(0,id='b',in_turn=False);items={'a':actor,'b':target}
         async def persist(**kwargs):pass
-        c=types.SimpleNamespace(STATE={'activity_log':[]},entity=items.get,HTTPException=HTTPError,remember_turn_successors=lambda:None,clean_order=lambda:None,save_active_campaign_characters=lambda:None,combatants_changed=persist,log_battle_action=lambda *a:None,insert_into_battle_order=lambda *a:None)
+        c=types.SimpleNamespace(STATE={'activity_log':[]},entity=items.get,HTTPException=HTTPError,remember_turn_successors=lambda:None,clean_order=lambda:None,save_active_campaign_characters=lambda:None,combatants_changed=persist,log_battle_action=lambda *a:None,insert_into_battle_order=lambda *a:None,entities=lambda:list(items.values()),active_campaign=lambda:'1',active_setup_reference=lambda:None)
         from python.scrying_glass_turn_rules import permanently_dead
         fn=self.handler('apply_battle_actions','scrying_glass_admin_battle.py',{'apply_hp':apply_hp,'can_take_turn':can_take_turn,'permanently_dead':permanently_dead});row=types.SimpleNamespace(target_id='b',action='damage',amount=1,critical_hit=True)
         asyncio.run(fn(types.SimpleNamespace(context=c),types.SimpleNamespace(actor_id='a',actions=[row])));self.assertEqual(target['death_failures'],2)

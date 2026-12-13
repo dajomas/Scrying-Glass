@@ -145,6 +145,10 @@ class BattleActions(_Utf8Model):
     actor_id: str = Field(min_length=1, max_length=100)
     actions: list[BattleActionRow] = Field(min_length=1, max_length=100)
 
+class BattleActionRowUndo(_Utf8Model):
+    """SG-TODO-037: undo one applied Battle actions row by its receipt token."""
+    token: str = Field(min_length=1, max_length=100)
+
 class BattleOrderFontAdjust(_Utf8Model):
     """Adjust viewer battle-order text by one step."""
     direction: Literal["increase", "decrease"]

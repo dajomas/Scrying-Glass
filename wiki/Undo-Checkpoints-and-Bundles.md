@@ -9,6 +9,9 @@ Switching campaign or setup, and changes undo does not support, clear the histor
 when the encounter no longer matches the step being undone. Undoing keeps the later log entries
 and adds one for the undo.
 
+Undo on a single applied row in [Battle actions](Battle-Actions#applying) is a step of its own:
+**Undo** here brings that row back.
+
 ## Checkpoints
 
 A checkpoint stores the roster, monsters, health and effects, battle order, round, display

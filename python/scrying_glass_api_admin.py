@@ -59,6 +59,7 @@ ADMIN_ROUTES = (
     ('/api/battle/next', 'battle_next', 'POST', True),
     ('/api/battle/previous', 'battle_previous', 'POST', True),
     ('/api/battle/actions', 'apply_battle_actions', 'POST', True),
+    ('/api/battle/actions/undo', 'undo_battle_action_row', 'POST', True),
     ('/api/activity-log.json', 'export_activity_log_json', 'GET', True),
     ('/api/activity-log.csv', 'export_activity_log_csv', 'GET', True),
     ('/api/activity-log/clear', 'clear_activity_log', 'POST', True),

@@ -106,6 +106,7 @@ This is the index; substantive handover lives in numbered docs/handover sections
 83. [Campaign monster list and Markdown export](docs/handover/820-campaign-monster-list-export.md) - user request, no TODO ID, 2026-12-10 on `features/claude`: Campaign Setup buttons List campaign monsters (room, name, species, HP, AC, Show statblock per monster) and Export monsters (Markdown) with the statblocks; rooms are the battle setups. Delivered and verified 2026-12-10 (CI 48639154403, e2e 20261210T202507Z: 141 passed; live-tested by the user).
 84. [Miss in Battle actions](docs/handover/830-miss-action.md) - SG-TODO-038, 2026-12-13 on `features/claude`: Miss in the Action menu of target and reaction rows, log-only. CI and e2e pending.
 85. [Previous turn](docs/handover/840-previous-turn.md) - SG-TODO-036, 2026-12-13 on `features/claude`: Previous between Start battle and Next and in Battle actions; steps back in the current order, lowers the round at the start, leaves effects unchanged. CI and e2e pending.
+86. [Undo an applied Battle actions row](docs/handover/850-undo-applied-row.md) - SG-TODO-037, 2026-12-13 on `features/claude`: an Undo button per applied row; refused unless the target is exactly as the row left it; undone rows stay locked. CI and e2e pending.
 
 <a id="current-state---2026-11-11"></a>
 <a id="current-state---2026-11-12"></a>

@@ -38,7 +38,16 @@ a row without a target, that menu is marked and the window says so; nothing is s
 ### Applying
 
 Apply sends only the pending rows and keeps the window open. Applied rows stay visible, show
-**Applied** and are locked, including their Remove button; a later Apply skips them. Use Add target
+**Applied** and are locked, including their Remove button; a later Apply skips them.
+
+Each applied row has an **Undo** button that takes back only that row, also when it was applied
+together with other rows: its target is put back exactly as it was before the row. This works only
+while the target is still exactly as the row left it; after another row, a later Apply or a turn
+change touched the target, Undo is refused with the reason. Undo the later rows on the same target
+first. An undone row shows **Undone** and stays locked; add a new row to do it differently. A row
+that also changed other creatures (for example when the target went down and its concentration
+effects were removed) cannot be undone on its own; use [Undo](Undo-Checkpoints-and-Bundles#undo)
+instead. Undo buttons are available while the window stays open, not after a restart of the server. Use Add target
 or Add reaction for more. An identical new row is a new action, not a duplicate. With no pending
 rows, Apply sends nothing.
 

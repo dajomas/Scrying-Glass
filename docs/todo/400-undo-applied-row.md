@@ -5,7 +5,8 @@
 ## Task and status
 
 SG-TODO-037 - proposed 2026-12-12 by the user: "Add an undo button in the target section for each
-row that was applied". Open; decisions taken 2026-12-13 (below), not started.
+row that was applied". Implemented 2026-12-13 ([handover 850](../handover/850-undo-applied-row.md)); open until CI, e2e and
+the user's live test confirm it.
 
 ## Current state
 

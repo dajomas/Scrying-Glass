@@ -31,6 +31,14 @@ compute leftover damage and death-save failures. The critical-hit flag changes f
 damage. Absolute HP corrections are not attacks. The whole batch is one undo step; logging and
 broadcast happen after the commit.
 
+The response lists a receipt per row (`rows`: `undoable`, `label`, and a `token` or a `reason`). The
+server keeps the receipts in memory (at most 500, used once, lost on restart), each with the target
+as it was before the row and a digest of the target as the row left it. A row that also changed
+other creatures gets no token. `POST /api/battle/actions/undo` (`{token}`) puts the target back only
+while it matches that digest and the campaign and setup are unchanged (otherwise 409; 410 for an
+unknown token), re-checks its place in the battle order and logs `row-undone`. It is a tracked undo
+step itself.
+
 For a character whose HP is not tracked, `increase-max-hp`, `reduce-stat` with `stat: max_hp`, and
 `temp-hp`/`temp-hp-replace` rows are validated and logged with the note
 `<name>: HP not tracked; source: <source>`, and change nothing.

@@ -225,3 +225,35 @@ def test_previous_moves_the_turn_back(sessions):
     expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
     expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Borin")
     expect(page.locator("#battleRound")).to_have_text("Round 1")
+
+
+def test_undo_one_applied_row(sessions):
+    """Undo on an applied row puts only that row's target back and marks the row Undone."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20), ("Cara", 15)))
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=4)
+    page.click("#addBattleActionTarget")
+    fill_action(page, action_row(page, 1), "Cara", amount=2)
+    apply_actions(page)
+    first, second = action_row(page), action_row(page, 1)
+    expect(first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin")).to_be_enabled()
+    expect(first.locator("[data-action-target]")).to_be_disabled()
+    first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin").click()
+    expect(page.locator("#battleActionNotice")).to_have_text("Undid Damage 4 to Orc from Borin.")
+    expect(first.locator(".battle-action-applied-status")).to_have_text("Undone")
+    expect(first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin")).to_have_count(0)
+    page.click("#addBattleActionTarget")
+    fill_action(page, action_row(page, 2), "Cara", kind="heal", amount=1)
+    apply_actions(page)
+    second.get_by_role("button", name="Undo: Damage 2 to Cara from Borin").click()
+    expect(page.locator("#battleActionNotice")).to_contain_text("Undo failed: Cara changed after this row was applied")
+    expect(second.locator(".battle-action-applied-status")).to_have_text("Applied")
+    page.click("#closeBattleActions")
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("15/15")
+    expect(hp_cell(page, "characters", "Cara")).to_have_text("19/20")
+    log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
+    assert [e["note"] for e in log if e["action"] == "row-undone"] == [
+        "Undo of Damage 4 to Orc from Borin; Orc: HP 11 → 15/15"]

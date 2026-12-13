@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '../static/admin.js'), 'utf8
 const start = source.indexOf('function activeBattleTargets()');
 const block = source.slice(start, source.indexOf("document.addEventListener('click', async event => {", start));
 function fixture() {
-    const ids = {}, requests = [], messages = [];
+    const ids = {}, requests = [], messages = [], receipts = [];
     const rows = {children: [], appendChild(x) {this.children.push(x);},
         querySelectorAll() {return this.children;},
         set innerHTML(value) {this.children = [];}};
@@ -56,9 +56,11 @@ function fixture() {
             const payload = JSON.parse(options.body); requests.push(payload);
             if (ctx.fail) throw new Error('Rejected');
             if (ctx.wait) await ctx.wait;
-            return {applied: payload.actions.length};
+            return {applied: payload.actions.length,
+                rows: payload.actions.map((x, i) => ({undoable: true, token: `t${requests.length}-${i}`, label: x.action}))};
         }, load: async () => {if (ctx.refreshFail) throw new Error('Offline');},
     };
+    ctx.scryingBattleRowUndo = {attach: (row, receipt) => receipts.push([row, receipt])};
     installFeedback(ctx);
     vm.runInNewContext(block, ctx);
     const add = (reaction = false, amount = 3) => {
@@ -69,7 +71,7 @@ function fixture() {
         if (reaction) row.querySelector('[data-action-source]').value = 'm';
         return row;
     };
-    return {ctx, rows, modal, form, ids, requests, messages, add, apply, turn,
+    return {ctx, rows, modal, form, ids, requests, messages, receipts, add, apply, turn,
         submit: () => form.onsubmit({preventDefault() {}})};
 }
 (async () => {
@@ -86,6 +88,8 @@ function fixture() {
         assert.ok(row.querySelectorAll().every(x => x.disabled));
     }
     assert.equal(f.apply.disabled, false);
+    // SG-TODO-037: each applied row is handed its own receipt, in row order.
+    assert.deepEqual(f.receipts.map(([row, receipt]) => [row, receipt.token]), [[a, 't1-0'], [r, 't1-1']]);
     await f.submit(); assert.equal(f.requests.length, 1);
     f.add(true, 11); f.add(false, 5);
     await f.submit();

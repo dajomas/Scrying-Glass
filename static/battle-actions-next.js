@@ -22,7 +22,7 @@
         const applying = () => writes > 0 || battleActionsApplying ||
             [...modal.querySelectorAll('button[type="submit"]')].some(control => control.disabled);
         request = async function(url, options = {}, ...extra) {
-            const action = url === '/api/battle/actions' && options.method === 'POST';
+            const action = (url === '/api/battle/actions' || url === '/api/battle/actions/undo') && options.method === 'POST';
             const next = (url === '/api/battle/next' || url === '/api/battle/previous') && options.method === 'POST';
             if (action && (moving || advancing)) throw new Error('Turn advancement is in progress.');
             if (next && (advancing || writes || battleActionsApplying))

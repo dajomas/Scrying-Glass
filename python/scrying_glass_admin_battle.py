@@ -86,6 +86,14 @@ class AdminBattleMixin:
         await self.context.combatants_changed(monsters=True, characters=True)
         return {"current": current}
 
+    async def undo_battle_action_row(self, body: BattleActionRowUndo):
+        """SG-TODO-037: undo one applied row while its target is exactly as the row left it."""
+        from python.scrying_glass_battle_row_undo import undo_row
+        result = undo_row(self.context, body.token)
+        self.context.save_active_campaign_characters()
+        await self.context.combatants_changed(monsters=True, characters=True)
+        return result
+
     async def apply_battle_actions(self, payload: BattleActions) -> dict[str, Any]:
         """Apply battle actions."""
         actor = self.context.entity(payload.actor_id)
@@ -195,13 +203,14 @@ class AdminBattleMixin:
         self.context.remember_turn_successors()
 
         from python.scrying_glass_activity_details import snapshot, statistics_snapshot, statistics_note, death_failure_note
-        for source, target, action, amount, critical, stat in prepared:
+        # SG-TODO-037: each row is applied through run_row and gets an undo receipt.
+        def run_row(source, target, action, amount, critical, stat):
             before = snapshot(target)
             if logged_only(target, action, stat):
                 kind = {'reduce-stat': 'statistic-reduced', 'increase-max-hp': 'max-hp-increased'}.get(action, 'temp-hp')
                 self.context.features.log(kind, target, amount,
                     note=f"{target['name']}: HP not tracked; source: {source['name']}")
-                continue
+                return
             if action == 'reduce-stat':
                 stats_before = statistics_snapshot(target)
                 try: reduce_stat(target, stat, amount, source['id'])
@@ -210,13 +219,13 @@ class AdminBattleMixin:
                     self.context.features.clear_concentration(target['id'])
                 note = statistics_note(target, stats_before) + f"; source: {source['name']}"
                 self.context.features.log('statistic-reduced', target, amount, note=note)
-                continue
+                return
             if action in temp_actions:
                 kept, granted = grant_temp_hp(target, amount, replace=action == 'temp-hp-replace')
                 how = 'replaced' if action == 'temp-hp-replace' else ('kept higher' if kept > amount else 'granted')
                 self.context.features.log('temp-hp', target, amount,
                     note=f"{target['name']}: Temporary HP {kept} → {granted} ({how}); source: {source['name']}")
-                continue
+                return
             if action == 'increase-max-hp':
                 stats_before = statistics_snapshot(target)
                 try: increase_max_hp(target, amount, source['id'])
@@ -225,10 +234,10 @@ class AdminBattleMixin:
                     self.context.insert_into_battle_order(target)
                 note = statistics_note(target, stats_before) + f"; source: {source['name']}"
                 self.context.features.log('max-hp-increased', target, amount, note=note)
-                continue
+                return
             if action == 'miss':  # SG-TODO-038: log only; the target is not changed
                 self.context.log_battle_action(source, target, action, None, before)
-                continue
+                return
             if action == "damage":
                 result=apply_hp(target,-amount,critical=critical)
                 if getattr(self.context,'features',None):
@@ -249,11 +258,19 @@ class AdminBattleMixin:
 
             self.context.log_battle_action(source, target, action, amount, before)
 
+        from python.scrying_glass_battle_row_undo import RowRecorder
+        receipts = []
+        for source, target, action, amount, critical, stat in prepared:
+            recorder = RowRecorder(self.context, target)
+            run_row(source, target, action, amount, critical, stat)
+            receipts.append(recorder.finish(source, action, amount, stat))
+
         self.context.clean_order()
         self.context.save_active_campaign_characters()
         await self.context.combatants_changed(monsters=True, characters=True)
 
         return {
             "applied": len(prepared),
+            "rows": receipts,
             "activity_log": self.context.STATE["activity_log"],
         }
