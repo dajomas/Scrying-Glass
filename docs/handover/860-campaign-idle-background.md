@@ -62,3 +62,13 @@ database. The user was told.
   Fixed by `document.body.classList?.toggle(...)`; all `tests/*.js` and `tests/*.cjs` files now
   pass locally, and both file groups are run locally from now on.
 - CI and the full e2e run pending.
+
+## Follow-up: alignment (2026-12-13)
+
+The user reported that Save background and Remove were misaligned. The row used the default
+centred alignment while the preview box made it taller, the buttons (moved out of their label
+wrappers by the panel layout) kept their 2.88px margin, and the colour picker was 27px tall.
+`static/admin-panel-forms.css` (v4): the row is bottom-aligned like the campaign controls row, the
+buttons get no block margin and the colour picker is 2.5rem tall; every control now ends on the same
+line (measured in Chromium at 1,300 px; the row wraps cleanly at 420 px).
+

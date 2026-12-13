@@ -72,3 +72,7 @@ body.admin-shell #campaignInputPane .campaign-import-row { margin-top: var(--adm
     body.admin-shell .sg-group-row > .field:not(.field-compact):not(.field-color) { flex: 1 1 100%; }
     body.admin-shell .sg-input-panel input[type="file"] { width: 100%; min-width: 0; }
 }
+/* SG-TODO-039: bottom-align the campaign background fields, buttons and preview. */
+body.admin-shell #campaignInputPane .campaign-idle-row { align-items: flex-end; }
+body.admin-shell #campaignInputPane .campaign-idle-row > button { margin-block: 0; }
+body.admin-shell #campaignInputPane .campaign-idle-row input[type="color"] { block-size: 2.5rem; }
