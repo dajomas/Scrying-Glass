@@ -108,6 +108,7 @@ This is the index; substantive handover lives in numbered docs/handover sections
 85. [Previous turn](docs/handover/840-previous-turn.md) - SG-TODO-036, 2026-12-13 on `features/claude`: Previous between Start battle and Next and in Battle actions; steps back in the current order, lowers the round at the start, leaves effects unchanged. CI and e2e pending.
 86. [Undo an applied Battle actions row](docs/handover/850-undo-applied-row.md) - SG-TODO-037, 2026-12-13 on `features/claude`: an Undo button per applied row; refused unless the target is exactly as the row left it; undone rows stay locked. CI and e2e pending.
 87. [Campaign background when no battle is running](docs/handover/860-campaign-idle-background.md) - SG-TODO-039, 2026-12-13 on `features/claude`: colour, CSS value or image per campaign, shown alone on the Client Display before Start battle and after End battle; stored as a campaign attribute (no schema change); in bundles. CI and e2e pending.
+88. [Export all activity logs of a campaign](docs/handover/870-campaign-activity-export.md) - SG-TODO-040, 2026-12-13 on `features/claude`: CSV and JSON buttons in Campaign Setup; one file with a Setup column, grouped per setup. CI and e2e pending.
 
 <a id="current-state---2026-11-11"></a>
 <a id="current-state---2026-11-12"></a>

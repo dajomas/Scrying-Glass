@@ -28,6 +28,7 @@ exact reference; this page is an overview.
 | POST | `/api/campaigns/{campaign_id}/activate` |
 | PATCH | `/api/campaigns/{campaign_id}/idle-background` (`{background}`; `null` removes it) |
 | POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
+| GET | `/api/campaigns/{campaign_id}/activity-logs.csv`, `/api/campaigns/{campaign_id}/activity-logs.json` (all setups, with `setup`) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |

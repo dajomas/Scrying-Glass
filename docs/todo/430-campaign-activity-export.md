@@ -5,7 +5,8 @@
 ## Task and status
 
 SG-TODO-040 - proposed 2026-12-12 by the user: "In the Campaign section add a button to export all
-activity logs of the campaign in one go". Open; decisions taken 2026-12-13 (below), not started.
+activity logs of the campaign in one go". Implemented 2026-12-13 ([handover 870](../handover/870-campaign-activity-export.md)); open until CI, e2e
+and the user's live test confirm it.
 
 ## Current state
 

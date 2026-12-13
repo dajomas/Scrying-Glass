@@ -29,6 +29,11 @@ shows only this background: no monster cards and no battle order. During a battl
 setup's own [background](#background) as usual. Without a campaign background nothing changes. The
 campaign background is kept in [campaign bundles](Undo-Checkpoints-and-Bundles#campaign-bundles).
 
+## Campaign activity logs
+
+**Export all activity logs (CSV)** and **(JSON)** download the activity logs of all setups of the
+active campaign in one file; see [Activity log](Activity-Log#export-and-clear).
+
 ## Campaign monsters
 
 Two buttons in Campaign Setup cover the monsters of the whole campaign. They are for the regular
