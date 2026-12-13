@@ -31,6 +31,10 @@ saved setup owns its monsters, and the unsaved working encounter has its own rec
 and last-used setup are database relationships; the state exposes the active setup as, for example,
 `{"campaign_id": "12", "name": "fight"}`.
 
+The campaign background for outside battles is the campaign attribute `idle_background` (a typed
+record in `campaigns_attributes`, removed with the campaign). The player projection includes it as
+`display.idle_background` only while the battle round is 0.
+
 Supported scalar fields and explicit absent or null markers are stored as typed records. Unsupported
 nested data or duplicate IDs make a write fail and roll back rather than be dropped silently.
 
@@ -66,6 +70,8 @@ Undo, checkpoint restore and lair actions check revisions the same way.
 ## Campaign bundles
 
 A bundle is a ZIP with a manifest (`format: scrying-glass-campaign`) and the referenced local media.
-Version 1 has no statblocks; version 2 adds the monsters' statblock snapshots. Import accepts both,
+Version 1 has no statblocks; version 2 adds the monsters' statblock snapshots. The campaign
+metadata carries the campaign background; an image it refers to travels as media like setup
+backgrounds. Import accepts both,
 validates every path, member and limit, remaps media names, and creates a new inactive campaign.
 Limits are listed in [Undo, checkpoints and bundles](Undo-Checkpoints-and-Bundles#campaign-bundles).

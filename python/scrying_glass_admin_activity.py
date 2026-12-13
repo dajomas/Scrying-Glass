@@ -91,6 +91,20 @@ class AdminActivityMixin:
             },
         )
 
+    async def export_campaign_activity_log_csv(self, campaign_id: str) -> Response:
+        """SG-TODO-040: the activity logs of every setup of a campaign as one CSV with a Setup column."""
+        from .scrying_glass_campaign_activity import csv_text, file_name
+        ident = self.context.require_campaign(campaign_id)
+        return self.context.Response(content=csv_text(self.context, ident), media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "csv")}"'})
+
+    async def export_campaign_activity_log_json(self, campaign_id: str) -> Response:
+        """SG-TODO-040: the activity logs of every setup of a campaign as one JSON list with `setup`."""
+        from .scrying_glass_campaign_activity import json_text, file_name
+        ident = self.context.require_campaign(campaign_id)
+        return self.context.Response(content=json_text(self.context, ident), media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "json")}"'})
+
     async def clear_activity_log(self) -> dict[str, int]:
         """Clear runtime and active saved-setup logs without saving other edits."""
         cleared = len(self.context.STATE["activity_log"])

@@ -2464,6 +2464,27 @@ function closeBattleActions() {
     battleActionRows.innerHTML = '';
 }
 
+// Unapplied input: a pending row with a target or reaction source chosen, or a start-of-turn value.
+function battleActionsDraftPending() {
+    const pending = [...battleActionRows.querySelectorAll('.battle-action-row')]
+        .filter(row => row.dataset.applied !== 'true')
+        .some(row => [...row.querySelectorAll('[data-action-target], [data-action-source]')].some(field => field.value));
+    const turn = ['#battleTurnDamage', '#battleTurnHealing']
+        .some(selector => String(document.querySelector(selector)?.value ?? '').trim() !== '');
+    return pending || turn;
+}
+
+// Ask before Close, Next or Previous discards unapplied input; true when nothing would be lost.
+function confirmBattleActionsDiscard(action) {
+    if (!battleActionsDraftPending()) return true;
+    return confirm(`Battle actions has input that was not applied. Discard it and ${action}?`);
+}
+
+function closeBattleActionsAfterConfirm() {
+    if (battleActionsApplying) return;
+    if (confirmBattleActionsDiscard('close the window')) closeBattleActions();
+}
+
 function actionAmountRequired(action) {
     return action === 'damage' || action === 'heal' || action === 'reduce-stat';
 }
@@ -2522,6 +2543,7 @@ function addBattleActionRow(reaction = false) {
         <select data-action-kind required>
         <option value="damage">Damage</option>
         <option value="heal">Heal</option>
+        <option value="miss">Miss</option>
         ${reaction ? '' : '<option value="buff">Buff</option><option value="debuff">Debuff</option>'}
         </select>
     </label>
@@ -2616,11 +2638,11 @@ document.querySelector('#addBattleActionTarget').onclick = () => {
 document.querySelector('#addBattleReaction').onclick = () => addBattleActionRow(true);
 document.querySelector('#addStatisticsReduction').onclick = addStatisticsReductionRow;
 
-document.querySelector('#closeBattleActions').onclick = closeBattleActions;
+document.querySelector('#closeBattleActions').onclick = closeBattleActionsAfterConfirm;
 
 battleActionModal.addEventListener('click', event => {
     if (event.target === battleActionModal) {
-        closeBattleActions();
+        closeBattleActionsAfterConfirm();
     }
 });
 
@@ -2682,13 +2704,15 @@ battleActionForm.onsubmit = async event => {
 
         // Record success before refreshing: a failed refresh must not replay HP changes.
         applied = true;
-        for (const row of rows) {
+        rows.forEach((row, index) => {
             row.dataset.applied = 'true';
             const status = document.createElement('span');
             status.className = 'battle-action-applied-status';
             status.textContent = 'Applied';
             row.appendChild(status);
-        }
+            // SG-TODO-037: an Undo button for this row, from the server's receipt.
+            globalThis.scryingBattleRowUndo?.attach(row, result?.rows?.[index]);
+        });
         document.querySelector('#battleActionNotice').textContent =
             `Applied ${result.applied} battle action${result.applied === 1 ? '' : 's'}. ` +
             'Add targets or reactions to continue, or Close when finished.';
@@ -2700,8 +2724,9 @@ battleActionForm.onsubmit = async event => {
             : error.message;
     } finally {
         controls.forEach((control, index) => {
+            // Applied rows stay locked, except their Undo button (SG-TODO-037).
             control.disabled = previousDisabled[index] ||
-                control.closest('.battle-action-row')?.dataset.applied === 'true';
+                (control.closest('.battle-action-row')?.dataset.applied === 'true' && !control.hasAttribute?.('data-row-undo'));
         });
         battleActionsApplying = false;
         battleActionModal.removeAttribute('aria-busy');

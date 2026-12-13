@@ -181,24 +181,7 @@ class BattleService:
             )
         )
 
-        self.context.clean_order()
-        order = list(self.context.STATE["battle_order"])
-
-        ordered_ids = set(order)
-
-        for combatant in sorted(
-            eligible,
-            key=self.context.admin_initiative_key,
-        ):
-            ident = combatant["id"]
-
-            if ident not in ordered_ids:
-                insert_at = next((i for i, existing_id in enumerate(order)
-                    if initiative_key(self.context.entity(existing_id)) > initiative_key(combatant)), len(order))
-                order.insert(insert_at, ident)
-                ordered_ids.add(ident)
-
-        self.context.STATE["battle_order"] = order
+        order = self._merged_order(eligible)
         wrapped = False
 
         if current_id in order:
@@ -243,6 +226,52 @@ class BattleService:
         target["in_turn"] = True
         target["visible"] = True
 
+        return target
+
+    def _merged_order(self, eligible: list[dict[str, Any]]) -> list[str]:
+        """Clean the battle order and insert eligible participants that are missing from it."""
+        self.context.clean_order()
+        order = list(self.context.STATE["battle_order"])
+        ordered_ids = set(order)
+        for combatant in sorted(eligible, key=self.context.admin_initiative_key):
+            ident = combatant["id"]
+            if ident not in ordered_ids:
+                insert_at = next((i for i, existing_id in enumerate(order)
+                    if initiative_key(self.context.entity(existing_id)) > initiative_key(combatant)), len(order))
+                order.insert(insert_at, ident)
+                ordered_ids.add(ident)
+        self.context.STATE["battle_order"] = order
+        return order
+
+    def retreat_turn(self) -> dict[str, Any]:
+        """SG-TODO-036: give the turn to the participant before the current one in the current order.
+
+        Stepping back past the start of the order lowers the round; round 1's first turn is the
+        limit. Effects are not changed (durations only count boundaries reached through Next).
+        """
+        current = self.context.active_combatant()
+        if current is None or not self.context.STATE.get("battle_order"):
+            raise self.context.HTTPException(400, "There is no current turn to step back from")
+        order = self._merged_order(self.context.eligible())
+        if current["id"] not in order:
+            raise self.context.HTTPException(400, "There is no current turn to step back from")
+        battle_round = self.context.STATE.get("battle_round", 0)
+        if type(battle_round) is not int or battle_round < 1:
+            battle_round = 1
+        position = order.index(current["id"])
+        if position == 0:
+            if battle_round <= 1:
+                raise self.context.HTTPException(400, "The battle is already at the first turn of round 1")
+            battle_round -= 1
+        previous_id = order[position - 1]
+        self.context.STATE["battle_round"] = battle_round
+        self.context.clear_turns()
+        self.context.STATE["turn_successors"] = []
+        self.context.STATE["turn_successors_before_wrap"] = []
+        target = self.context.entity(previous_id)
+        target["in_turn"] = True
+        target["visible"] = True
+        self.context.clean_order()
         return target
 
     def selected_entities(self, kind: Literal['characters', 'monsters'], ids: list[str]) -> list[dict[str, Any]]:

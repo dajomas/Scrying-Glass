@@ -6,6 +6,7 @@ import re
 import uuid
 import zipfile
 import zlib
+from .scrying_glass_campaign_background import put as put_idle_background, validate as validate_idle_background
 from pathlib import PurePosixPath
 from .scrying_glass_json_import import load_import_json
 from .scrying_glass_identity_rules import validate_roster_setup_ids
@@ -114,6 +115,9 @@ def walk_media(payload, replace):
         if isinstance(background, str):
             display['background'] = rewrite_background_media(background, replace)
     entities(result.get('characters', []))
+    campaign = result.get('campaign')
+    if isinstance(campaign, dict) and isinstance(campaign.get('idle_background'), str):  # SG-TODO-039
+        campaign['idle_background'] = rewrite_background_media(campaign['idle_background'], replace)
     for value in result.get('setups', {}).values():
         state(value)
     if 'encounter' in result:
@@ -225,6 +229,7 @@ def import_bundle(context,raw):
             name = name.strip()
             if not name:
                 raise ValueError('Campaign name must contain non-whitespace characters')
+            idle_background = validate_idle_background(metadata.get('idle_background'))  # SG-TODO-039
             setups=payload['setups']
             if not isinstance(setups,dict) or not 1<=len(setups)<=200: raise ValueError('Invalid setup collection')
             _reject_private_fields({'setups':setups,'characters':payload['characters'],'encounter':payload['encounter']})
@@ -254,12 +259,16 @@ def import_bundle(context,raw):
             def rewrite(match):
                 if match[0] not in mapping: raise ValueError('Missing referenced media')
                 return mapping[match[0]]
-            rewritten=walk_media({'setups':validated,'characters':characters,'encounter':encounter},rewrite)
+            rewritten=walk_media({'campaign':{'idle_background':idle_background} if idle_background else {},
+                                  'setups':validated,'characters':characters,'encounter':encounter},rewrite)
             validated=rewritten['setups'];characters=rewritten['characters'];encounter=rewritten['encounter']
+            idle_background=rewritten['campaign'].get('idle_background')
             base=name;i=2
             while context.STORAGE.campaign_name_exists(name):
                 suffix=f' (import {i})';name=base[:100-len(suffix)]+suffix;i+=1
             campaign=context.STORAGE.create_campaign(name,description,context.now_iso())
+            if idle_background:
+                put_idle_background(context,campaign,idle_background)
             context.STORAGE.save_characters(campaign,characters)
             from .scrying_glass_statblock_save_as import save_new_setup
             for key,state in validated.items():

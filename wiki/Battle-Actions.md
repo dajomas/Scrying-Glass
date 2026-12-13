@@ -12,18 +12,19 @@ Each target row has a **Target**, an **Action** and an amount:
 |---|---|
 | Damage | Reduces temporary HP first, then HP; **Critical hit** only affects failed death saves at 0 HP, not the damage |
 | Heal | Raises HP up to the maximum; does not restore temporary HP |
+| Miss | A missed attack: recorded in the activity log only, with no amount and no change to the target (also for reactions) |
 | Buff / Debuff | Recorded in the activity log only; use [effects](Effects-and-Concentration) for lasting conditions (not for reactions) |
 | Temporary HP (keep higher) | Grants temporary HP when higher than the current amount |
 | Temporary HP (replace) | Sets temporary HP to the amount, also when lower |
 
 Ordinary actions need a standing actor and active targets. Damage and healing may target down or
-stable creatures; an explicitly dead target needs to be recovered first. Buff and debuff need
-standing targets. Amounts must be positive whole numbers. Enter damage after deciding mitigation
+stable creatures, and so may a miss; an explicitly dead target needs to be recovered first. Buff and debuff need
+standing targets. Amounts must be positive whole numbers; Miss, Buff and Debuff take none. Enter damage after deciding mitigation
 and critical dice yourself.
 
 **Add target** adds another target row; **Add reaction** adds a reaction row with its own **Reaction
-source** and target. Damage and healing reactions allow down or dead sources and targets, for
-effects such as a death burst. Healing never brings back an explicitly dead creature.
+source** and target. Reactions offer Damage, Heal and Miss. They allow down or dead sources and
+targets, for effects such as a death burst. Healing never brings back an explicitly dead creature.
 
 ### Target and source menus
 
@@ -37,18 +38,37 @@ a row without a target, that menu is marked and the window says so; nothing is s
 ### Applying
 
 Apply sends only the pending rows and keeps the window open. Applied rows stay visible, show
-**Applied** and are locked, including their Remove button; a later Apply skips them. Use Add target
+**Applied** and are locked, including their Remove button; a later Apply skips them.
+
+Each applied row has an **Undo** button that takes back only that row, also when it was applied
+together with other rows: its target is put back exactly as it was before the row. This works only
+while the target is still exactly as the row left it; after another row, a later Apply or a turn
+change touched the target, Undo is refused with the reason. Undo the later rows on the same target
+first. An undone row shows **Undone** and stays locked; add a new row to do it differently. A row
+that also changed other creatures (for example when the target went down and its concentration
+effects were removed) cannot be undone on its own; use [Undo](Undo-Checkpoints-and-Bundles#undo)
+instead. Undo buttons are available while the window stays open, not after a restart of the server. Use Add target
 or Add reaction for more. An identical new row is a new action, not a duplicate. With no pending
 rows, Apply sends nothing.
 
-**Close**, or clicking outside the window, closes it without applying pending rows and without
-undoing applied ones. While Apply is running, the window cannot be closed or changed. Reopening
+**Close**, or clicking outside the window (or Escape), closes it without applying pending rows and
+without undoing applied ones. When the window holds input that was not applied (a pending row with
+a target or reaction source chosen, or a start-of-turn damage or healing value), Close, Next and
+Previous first ask whether to discard it; cancelling keeps the window and its input. While Apply is running, the window cannot be closed or changed. Reopening
 starts a fresh draft.
 
 A rejected batch stays editable for correction. A successful batch is marked applied before the
 page refreshes, so a refresh failure does not apply it again. If the connection fails before
 success is confirmed, check the activity log and HP before retrying; another browser tab does not
 know which rows were applied.
+
+### Next and Previous
+
+**Next** and **Previous** in the window close it without applying pending rows (after the
+question above when there is unapplied input), move the turn
+forward or back (as the buttons in the top pane do; see [Initiative and turns](Initiative-and-Turns#turns-and-rounds))
+and open Battle actions for the creature that then has the turn. While Apply is running they do
+nothing.
 
 ### Start of turn
 

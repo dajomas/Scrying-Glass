@@ -143,6 +143,7 @@ class Session:
         self.context.tracing.start(screenshots=True, snapshots=True)
         self.errors, self.console, self.pages = [], [], []
         self.prompts, self.dialogs = [], []
+        self.decline_confirms = 0  # Dismiss this many confirm dialogs before accepting again.
 
     def page(self):
         page = self.context.new_page()
@@ -157,6 +158,9 @@ class Session:
         self.dialogs.append((dialog.type, dialog.message))
         if dialog.type == "prompt" and self.prompts:
             dialog.accept(self.prompts.pop(0))
+        elif dialog.type == "confirm" and self.decline_confirms:
+            self.decline_confirms -= 1
+            dialog.dismiss()
         else:
             dialog.accept()
 

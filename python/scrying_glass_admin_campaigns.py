@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from typing import Any
+from fastapi import File
 
 class AdminCampaignsMixin:
     """Implement admin campaigns handlers using the shared server context."""
@@ -26,6 +27,27 @@ class AdminCampaignsMixin:
             self.context.STORAGE.set_value("active_campaign", ident)
         opened = await self.context.open_campaign_setup(ident) if payload.activate else None
         return {**self.context.campaigns_payload(), "created_campaign_id": ident, "opened_setup": opened}
+
+    async def update_campaign_idle_background(self, campaign_id: str, payload: CampaignIdleBackground):
+        """SG-TODO-039: set or remove the campaign background shown while no battle runs."""
+        from .scrying_glass_campaign_background import put, validate
+        ident = self.context.require_campaign(campaign_id)
+        try:
+            value = validate(payload.background)
+        except ValueError as exc:
+            raise self.context.HTTPException(422, str(exc)) from exc
+        put(self.context, ident, value)
+        await self.context.changed()
+        return {'campaign_id': ident, 'idle_background': value}
+
+    async def upload_campaign_idle_background_image(self, campaign_id: str, image: UploadFile=File(...)):
+        """SG-TODO-039: upload an image as the campaign background shown while no battle runs."""
+        from .scrying_glass_campaign_background import put
+        ident = self.context.require_campaign(campaign_id)
+        value = f'url("{self.context.save_image(image)}")'
+        put(self.context, ident, value)
+        await self.context.changed()
+        return {'campaign_id': ident, 'idle_background': value}
 
     async def update_campaign(self, campaign_id: str, payload: CampaignUpdate):
         ident = self.context.require_campaign(campaign_id)

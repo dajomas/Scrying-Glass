@@ -179,3 +179,121 @@ def test_end_battle_keeps_combatants(sessions):
     expect(page.locator("#battleState")).to_have_text("Inactive")
     show_rosters(page)
     expect(hp_cell(page, "monsters", "Orc")).to_have_text("10/15")
+
+
+def test_miss_is_logged_without_changing_hp(sessions):
+    """A Miss row needs no amount, changes nothing and is written to the activity log."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),))
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", kind="miss")
+    expect(action_row(page).locator(".amount-field")).to_be_hidden()
+    page.click("#addBattleReaction")
+    reaction = action_row(page, 1)
+    source = reaction.locator("[data-action-source]")
+    source.select_option(option_value(source, "Orc"))
+    fill_action(page, reaction, "Borin", kind="miss")
+    apply_actions(page)
+    expect(page.locator("#battleActionNotice")).to_contain_text("Applied 2 battle actions.")
+    page.click("#closeBattleActions")
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("15/15")
+    log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
+    misses = [(e["active_combatant"], e["target_combatant"], e["amount"], e["note"]) for e in log if e["action"] == "miss"]
+    assert misses == [("Borin", "Orc", None, "Orc: missed; no change"), ("Orc", "Borin", None, "Borin: missed; no change")]
+
+
+def test_previous_moves_the_turn_back(sessions):
+    """Previous sits between Start battle and Next, steps back over the round and from Battle actions."""
+    _, page = admin(sessions)
+    prepare_battle(page)
+    start_battle(page)
+    buttons = page.locator(".sg-header-actions > button")
+    expect(buttons).to_have_text(["Start battle", "Previous", "Next"])
+    page.click("#previousBattle")
+    expect(page.locator("#message")).to_contain_text("Previous turn refused: The battle is already at the first turn of round 1")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Borin")
+    page.click("#nextBattle")
+    page.click("#nextBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 2")
+    page.click("#previousBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 1")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Orc")
+    open_actions(page, "Orc")
+    page.click("#previousBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Borin")
+    expect(page.locator("#battleRound")).to_have_text("Round 1")
+
+
+def test_undo_one_applied_row(sessions):
+    """Undo on an applied row puts only that row's target back and marks the row Undone."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20), ("Cara", 15)))
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=4)
+    page.click("#addBattleActionTarget")
+    fill_action(page, action_row(page, 1), "Cara", amount=2)
+    apply_actions(page)
+    first, second = action_row(page), action_row(page, 1)
+    expect(first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin")).to_be_enabled()
+    expect(first.locator("[data-action-target]")).to_be_disabled()
+    first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin").click()
+    expect(page.locator("#battleActionNotice")).to_have_text("Undid Damage 4 to Orc from Borin.")
+    expect(first.locator(".battle-action-applied-status")).to_have_text("Undone")
+    expect(first.get_by_role("button", name="Undo: Damage 4 to Orc from Borin")).to_have_count(0)
+    page.click("#addBattleActionTarget")
+    fill_action(page, action_row(page, 2), "Cara", kind="heal", amount=1)
+    apply_actions(page)
+    second.get_by_role("button", name="Undo: Damage 2 to Cara from Borin").click()
+    expect(page.locator("#battleActionNotice")).to_contain_text("Undo failed: Cara changed after this row was applied")
+    expect(second.locator(".battle-action-applied-status")).to_have_text("Applied")
+    page.click("#closeBattleActions")
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("15/15")
+    expect(hp_cell(page, "characters", "Cara")).to_have_text("19/20")
+    log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
+    assert [e["note"] for e in log if e["action"] == "row-undone"] == [
+        "Undo of Damage 4 to Orc from Borin; Orc: HP 11 → 15/15"]
+
+
+def test_unapplied_input_is_confirmed_before_close_next_and_previous(sessions):
+    """Close, Next and Previous in Battle actions ask before discarding input that was not applied."""
+    session, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),))
+    start_battle(page)
+    question = ("confirm", "Battle actions has input that was not applied. Discard it and {}?")
+    open_actions(page, "Borin")
+    page.click("#closeBattleActions")  # only the empty starting row: no question
+    expect(page.locator("#battleActionModal")).to_be_hidden()
+    assert session.dialogs == []
+
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=4)
+    session.decline_confirms = 1
+    page.click("#closeBattleActions")
+    expect(page.locator("#battleActionModal")).to_be_visible()
+    expect(action_row(page).locator("[data-action-amount]")).to_have_value("4")
+    session.decline_confirms = 1
+    page.click("#nextBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    assert session.dialogs == [(question[0], question[1].format("close the window")),
+                               (question[0], question[1].format("move to the next turn"))]
+    page.click("#nextBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Orc")
+    assert len(session.dialogs) == 3
+
+    page.fill("#battleTurnDamage", "2")
+    page.click("#previousBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    assert session.dialogs[-1] == (question[0], question[1].format("move the turn back"))
+
+    fill_action(page, action_row(page), "Orc", amount=1)
+    apply_actions(page)
+    page.click("#closeBattleActions")  # everything applied: no question
+    expect(page.locator("#battleActionModal")).to_be_hidden()
+    assert len(session.dialogs) == 4
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("14/15")

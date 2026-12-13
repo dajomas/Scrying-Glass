@@ -53,3 +53,8 @@
     border-left: 3px solid #86efac;
     padding-left: 0.5rem;
 }
+/* SG-TODO-037: Undo per applied row. */
+.battle-action-row-undo { align-self: center; }
+.battle-action-row-undo-note { align-self: center; font-size: .85em; color: var(--muted, #94a3b8); }
+.battle-action-row[data-undone="true"] { border-left-color: var(--muted, #94a3b8); }
+.battle-action-row[data-undone="true"] .battle-action-applied-status { color: var(--muted, #94a3b8); }

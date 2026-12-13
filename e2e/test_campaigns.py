@@ -1,9 +1,12 @@
 """Campaigns, battle setups and campaign backups against a real server."""
+import csv
+import io
+import json
 import zipfile
 
 from playwright.sync_api import expect
 
-from helpers import add_monster, admin, open_workflow
+from helpers import add_monster, admin, open_workflow, option_value, prepare_battle
 
 
 def create_campaign(page, name, description=""):
@@ -192,3 +195,38 @@ def test_list_and_export_campaign_monsters(sessions, tmp_path):
     assert "## Room: ambush\n" in text and "## Room: default (active)" in text
     assert "| Wolf | beast | 11 / 11 | 13 | no |" in text
     assert text.count("*No statblock loaded.*") == 3
+
+
+def test_export_all_activity_logs_of_the_campaign(sessions, tmp_path):
+    """One CSV and one JSON with the logs of every setup, each entry labelled with its setup."""
+    _, page = admin(sessions, "live")
+    prepare_battle(page, characters=(("Borin", 20),))
+    page.click("#startBattle")
+    page.click("#battleInfo button[data-battle-actor]")
+    target = page.locator("#battleActionRows .battle-action-row").first.locator("[data-action-target]")
+    target.select_option(option_value(target, "Orc"))
+    page.locator("#battleActionRows [data-action-amount]").first.fill("4")
+    page.click("#battleActionForm button[type=submit]")
+    expect(page.locator("#battleActionNotice")).to_contain_text("Applied")
+    page.click("#closeBattleActions")
+    open_workflow(page, "preparation")
+    if page.locator("#setupName").is_hidden():
+        page.click("#toggleBattleSetupPane")
+    page.fill("#setupName", "ambush")
+    page.click("#saveSetup")
+    expect(page.locator("#adminContextSetup")).to_have_text("ambush")
+    open_workflow(page, "campaign")
+    with page.expect_download() as info:
+        page.click("#exportCampaignLogsCsv")
+    assert info.value.suggested_filename == "default-activity-logs.csv"
+    target_file = tmp_path / "logs.csv"
+    info.value.save_as(target_file)
+    rows = list(csv.DictReader(io.StringIO(target_file.read_text(encoding="utf-8"))))
+    assert list(rows[0])[:2] == ["setup", "id"]
+    damage = [(row["setup"], row["target_combatant"], row["amount"]) for row in rows if row["action"] == "damage"]
+    assert ("ambush", "Orc", "4") in damage
+    with page.expect_download() as info:
+        page.click("#exportCampaignLogsJson")
+    data = json.loads(info.value.path().read_text(encoding="utf-8"))
+    assert {entry["setup"] for entry in data} == {row["setup"] for row in rows}
+    assert len(data) == len(rows)

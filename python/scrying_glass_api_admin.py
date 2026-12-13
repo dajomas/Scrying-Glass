@@ -31,6 +31,8 @@ ADMIN_ROUTES = (
     ('/api/campaigns/{campaign_id}', 'update_campaign', 'PATCH', True),
     ('/api/campaigns/{campaign_id}', 'delete_campaign', 'DELETE', True),
     ('/api/campaigns/{campaign_id}/activate', 'activate_campaign', 'POST', True),
+    ('/api/campaigns/{campaign_id}/idle-background', 'update_campaign_idle_background', 'PATCH', True),
+    ('/api/campaigns/{campaign_id}/idle-background-image', 'upload_campaign_idle_background_image', 'POST', True),
     ('/api/campaigns/{campaign_id}/setups', 'add_setup_to_campaign', 'POST', True),
     ('/api/setups/new', 'new_setup', 'POST', True),
     ('/api/setups/save', 'save_setup', 'POST', True),
@@ -57,10 +59,14 @@ ADMIN_ROUTES = (
     ('/api/battle/reset-all', 'reset_all', 'POST', True),
     ('/api/battle/start', 'battle_start', 'POST', True),
     ('/api/battle/next', 'battle_next', 'POST', True),
+    ('/api/battle/previous', 'battle_previous', 'POST', True),
     ('/api/battle/actions', 'apply_battle_actions', 'POST', True),
+    ('/api/battle/actions/undo', 'undo_battle_action_row', 'POST', True),
     ('/api/activity-log.json', 'export_activity_log_json', 'GET', True),
     ('/api/activity-log.csv', 'export_activity_log_csv', 'GET', True),
     ('/api/activity-log/clear', 'clear_activity_log', 'POST', True),
+    ('/api/campaigns/{campaign_id}/activity-logs.csv', 'export_campaign_activity_log_csv', 'GET', True),
+    ('/api/campaigns/{campaign_id}/activity-logs.json', 'export_campaign_activity_log_json', 'GET', True),
 )
 class AdminAPI(AdminPagesMixin, AdminDisplayMixin, AdminSetupsMixin, AdminCampaignsMixin, AdminMonstersMixin, AdminCharactersMixin, AdminCombatantsMixin, AdminBattleMixin, AdminActivityMixin):
     """Compose domain handlers into the existing admin API interface."""

@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '../static/admin.js'), 'utf8
 const start = source.indexOf('function activeBattleTargets()');
 const block = source.slice(start, source.indexOf("document.addEventListener('click', async event => {", start));
 function fixture() {
-    const ids = {}, requests = [], messages = [];
+    const ids = {}, requests = [], messages = [], receipts = [], confirms = [];
     const rows = {children: [], appendChild(x) {this.children.push(x);},
         querySelectorAll() {return this.children;},
         set innerHTML(value) {this.children = [];}};
@@ -56,9 +56,13 @@ function fixture() {
             const payload = JSON.parse(options.body); requests.push(payload);
             if (ctx.fail) throw new Error('Rejected');
             if (ctx.wait) await ctx.wait;
-            return {applied: payload.actions.length};
+            return {applied: payload.actions.length,
+                rows: payload.actions.map((x, i) => ({undoable: true, token: `t${requests.length}-${i}`, label: x.action}))};
         }, load: async () => {if (ctx.refreshFail) throw new Error('Offline');},
     };
+    ctx.scryingBattleRowUndo = {attach: (row, receipt) => receipts.push([row, receipt])};
+    ctx.confirmAnswer = true;
+    ctx.confirm = text => { confirms.push(text); return ctx.confirmAnswer; };
     installFeedback(ctx);
     vm.runInNewContext(block, ctx);
     const add = (reaction = false, amount = 3) => {
@@ -69,7 +73,7 @@ function fixture() {
         if (reaction) row.querySelector('[data-action-source]').value = 'm';
         return row;
     };
-    return {ctx, rows, modal, form, ids, requests, messages, add, apply, turn,
+    return {ctx, rows, modal, form, ids, requests, messages, receipts, confirms, add, apply, turn,
         submit: () => form.onsubmit({preventDefault() {}})};
 }
 (async () => {
@@ -86,12 +90,19 @@ function fixture() {
         assert.ok(row.querySelectorAll().every(x => x.disabled));
     }
     assert.equal(f.apply.disabled, false);
+    // SG-TODO-037: each applied row is handed its own receipt, in row order.
+    assert.deepEqual(f.receipts.map(([row, receipt]) => [row, receipt.token]), [[a, 't1-0'], [r, 't1-1']]);
     await f.submit(); assert.equal(f.requests.length, 1);
     f.add(true, 11); f.add(false, 5);
     await f.submit();
     assert.equal(f.requests.length, 2);
     assert.deepEqual(f.requests[1].actions.map(x => x.amount), [11, 5]);
-    f.add(); f.ids['#closeBattleActions'].onclick();
+    // Unapplied input asks before closing; declining keeps the window and its rows.
+    f.add(); f.ctx.confirmAnswer = false; f.ids['#closeBattleActions'].onclick();
+    assert.equal(f.modal.hidden, false); assert.equal(f.rows.children.length, 5);
+    assert.deepEqual(f.confirms, ['Battle actions has input that was not applied. Discard it and close the window?']);
+    f.modal.click({target: f.modal}); assert.equal(f.modal.hidden, false); assert.equal(f.confirms.length, 2);
+    f.ctx.confirmAnswer = true; f.ids['#closeBattleActions'].onclick();
     assert.equal(f.modal.hidden, true); assert.equal(f.rows.children.length, 0);
     assert.equal(f.requests.length, 2);
     f.ctx.openBattleActions('m');
@@ -103,9 +114,13 @@ function fixture() {
     const heal = kinds.add(true); heal.querySelector('[data-action-kind]').value = 'heal';
     heal.querySelector('[data-action-critical]').checked = true;
     const buff = kinds.add(); buff.querySelector('[data-action-kind]').value = 'buff';
+    const miss = kinds.add(true, 7); miss.querySelector('[data-action-kind]').value = 'miss';
+    miss.querySelector('[data-action-critical]').checked = true;
     await kinds.submit();
     assert.equal(kinds.requests[0].actions[0].critical_hit, false);
     assert.equal(kinds.requests[0].actions[1].amount, null);
+    assert.deepEqual([kinds.requests[0].actions[2].action, kinds.requests[0].actions[2].amount,
+        kinds.requests[0].actions[2].critical_hit], ['miss', null, false]);
     kinds.ctx.latest.monsters[0].alive = false;
     kinds.add(true, 8); kinds.ctx.fail = true; await kinds.submit();
     kinds.ctx.fail = false; await kinds.submit();
