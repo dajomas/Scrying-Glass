@@ -4,10 +4,15 @@ This file is the task index. Detailed tasks live in numbered Markdown sections u
 
 ## Index
 
-No open items. Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-040) are in
-[HISTORY.md](HISTORY.md), with their task files under `docs/history/`. New task files go under
-`docs/todo/`, numbered after the last `docs/history/` section so they keep their number when they
-move there.
+1. [Critical hits in the activity log](docs/todo/450-log-critical-hits.md) - SG-TODO-041, open, decisions taken 2026-12-13 (proposed 2026-12-13).
+2. [Battle round in the activity log](docs/todo/460-log-battle-round.md) - SG-TODO-042, open, decisions taken 2026-12-13 (proposed 2026-12-13).
+3. [Campaign insights from the activity logs](docs/todo/470-campaign-insights.md) - SG-TODO-043, open, decisions taken 2026-12-13 (proposed 2026-12-13; depends on 041, 042 and 044).
+4. [Foes defeated and XP overview](docs/todo/480-foes-defeated-xp.md) - SG-TODO-044, open, decisions taken 2026-12-13 (proposed 2026-12-13).
+
+Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-040) are in
+[HISTORY.md](HISTORY.md), with their task files under `docs/history/`. Task files of open items
+are under `docs/todo/`, numbered after the last `docs/history/` section so they keep their number
+when they move there.
 
 ## Maintenance
 
