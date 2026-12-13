@@ -25,7 +25,8 @@ to a setup that no longer exists cannot be restored.
 ## Campaign bundles
 
 **Export campaign bundle**, under Campaign backups in Campaign Setup, downloads a ZIP bundle with the
-campaign, its roster, setups, the current encounter, statblocks and the local images they use. When an
+campaign, its roster, setups, the current encounter, statblocks, the campaign background and the
+local images they use. When an
 export is refused, for example because a limit is exceeded, the reason is shown as an error message
 and the page stays as it is. Image URLs from the web
 stay URLs. Bundles do not contain accounts, other campaigns or the undo and checkpoint history.

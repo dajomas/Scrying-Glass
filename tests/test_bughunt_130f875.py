@@ -37,6 +37,8 @@ tree=ast.fix_missing_locations(CollaboratorImports().visit(ast.parse(SOURCE.read
 scope=dict(load_import_json=json.loads,validate_roster_setup_ids=lambda *args,**kwargs:None,
            PRIVATE_KEY='_statblocks',PrivateEncounterState=private_state,save_new_setup=save_new_setup,
            _participants=lambda value:None)
+from python.scrying_glass_campaign_background import put as _put_idle, validate as _validate_idle
+scope.update(put_idle_background=_put_idle, validate_idle_background=_validate_idle)
 exec(compile(tree,str(SOURCE),'exec'),scope)
 import_bundle=scope['import_bundle']
 
@@ -166,6 +168,29 @@ class BundleTests(unittest.TestCase):
         self.export_context([f'img{i}.png' for i in range(10)])
         with self.assertRaises(HTTPError) as exc:scope['export_bundle'](self.context)
         self.assertEqual((exc.exception.status_code,exc.exception.detail),(413,'Expanded bundle exceeds 100 MiB'))
+    def test_campaign_background_image_travels_in_the_bundle(self):
+        # SG-TODO-039: the campaign background and its image are exported and restored.
+        self.export_context([])
+        (self.context.UPLOAD_DIR/'idle.png').write_bytes(b'idle image')
+        self.context.read_campaigns=lambda:{'campaigns':{'1':{'name':'Large','description':'',
+            'idle_background':'url("/media/idle.png") center / cover'}}}
+        raw=scope['export_bundle'](self.context)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertIn('media/idle.png',z.namelist())
+            self.assertEqual(json.loads(z.read('campaign.json'))['campaign']['idle_background'],
+                             'url("/media/idle.png") center / cover')
+        (self.context.UPLOAD_DIR/'idle.png').unlink()
+        written={}
+        self.context.read_campaigns=lambda:{'active':'1','campaigns':{'2':{'name':'Large','description':''}}}
+        self.context.write_campaigns=lambda data:written.update(data['campaigns']['2'])
+        import_bundle(self.context,raw)
+        stored=written['idle_background']
+        self.assertRegex(stored,r'^url\("/media/[0-9a-f]{32}\.png"\) center / cover$')
+        name=stored[len('url("/media/'):stored.index('")')]
+        self.assertEqual((self.context.UPLOAD_DIR/name).read_bytes(),b'idle image')
+    def test_campaign_background_without_its_image_is_refused(self):
+        raw=archive({**payload(),'campaign':{'name':'C','description':'','idle_background':'url("/media/gone.png")'}})
+        self.invalid(raw)
     def test_import_above_bundle_limit_is_refused(self):
         with self.assertRaises(HTTPError) as exc:import_bundle(self.context,b'x'*(scope['BUNDLE_LIMIT']+1))
         self.assertEqual((exc.exception.status_code,exc.exception.detail),(413,'Bundle exceeds 100 MiB'))

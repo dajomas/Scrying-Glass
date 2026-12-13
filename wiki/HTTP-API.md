@@ -26,6 +26,8 @@ exact reference; this page is an overview.
 | GET, POST | `/api/campaigns` |
 | PATCH, DELETE | `/api/campaigns/{campaign_id}` |
 | POST | `/api/campaigns/{campaign_id}/activate` |
+| PATCH | `/api/campaigns/{campaign_id}/idle-background` (`{background}`; `null` removes it) |
+| POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |

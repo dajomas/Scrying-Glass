@@ -1,9 +1,13 @@
 """Client Display content and live updates against a real server (SG-TODO-021 Stage 3)."""
+import base64
+import re
+
 from playwright.sync_api import expect
 
 from conftest import ACCOUNTS
 from helpers import admin, grant_viewer, open_workflow, prepare_battle, row, show_rosters, start_battle
 
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 LIVE = 15000  # The display updates over a WebSocket; allow for reconnects and polling.
 
 
@@ -89,3 +93,38 @@ def test_display_connection_reported_to_admin(sessions):
     dm.click("#toggleEncounterTools")
     expect(dm.locator("#displayConnections")).to_have_text(
         f"1 display(s) connected: {ACCOUNTS['client'][0]} (live)", timeout=LIVE)
+
+
+def test_campaign_background_outside_battles(sessions):
+    """The campaign background replaces the display before Start battle and after End battle."""
+    _, dm = admin(sessions)
+    grant_viewer(dm, ACCOUNTS["client"][0])
+    prepare_battle(dm)
+    display = viewer(sessions)
+    expect(display.locator("#stage article.monster")).to_have_count(1, timeout=LIVE)
+    open_workflow(dm, "campaign")
+    expect(dm.locator("#removeCampaignIdle")).to_be_disabled()
+    dm.fill("#campaignIdleValue", "rgb(10, 20, 30)")
+    dm.click("#saveCampaignIdle")
+    expect(dm.locator("#removeCampaignIdle")).to_be_enabled()
+    expect(dm.locator("#campaignIdlePreview")).to_have_attribute("aria-label", "Campaign background: rgb(10, 20, 30)")
+    body = display.locator("body")
+    expect(body).to_have_class("idle-screen", timeout=LIVE)
+    expect(body).to_have_css("background-color", "rgb(10, 20, 30)")
+    expect(display.locator("#stage article.monster")).to_have_count(0)
+    expect(display.locator("#initiative")).to_be_hidden()
+
+    open_workflow(dm, "live")
+    start_battle(dm)
+    expect(body).not_to_have_class("idle-screen", timeout=LIVE)
+    expect(display.locator("#stage article.monster")).to_have_count(1, timeout=LIVE)
+    dm.click("#endBattle")
+    expect(body).to_have_class("idle-screen", timeout=LIVE)
+
+    open_workflow(dm, "campaign")
+    dm.set_input_files("#campaignIdleImage", files=[{"name": "castle.png", "mimeType": "image/png", "buffer": PNG}])
+    expect(dm.locator("#campaignIdleValue")).to_have_value(re.compile(r'^url\("/media/[0-9a-f]+\.png"\)$'))
+    expect(body).to_have_css("background-image", re.compile(r'/media/[0-9a-f]+\.png'), timeout=LIVE)
+    dm.click("#removeCampaignIdle")
+    expect(dm.locator("#removeCampaignIdle")).to_be_disabled()
+    expect(body).not_to_have_class("idle-screen", timeout=LIVE)

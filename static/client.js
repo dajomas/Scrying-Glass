@@ -133,9 +133,13 @@ function render(state) {
     renderClientCampaign(state);
     applyBattleOrderFontSize(state.display);
 
-    const background = String(
+    // SG-TODO-039: outside battles a campaign background replaces the display.
+    const idleBackground = typeof state.display?.idle_background === 'string'
+        ? state.display.idle_background.trim() : '';
+    const background = idleBackground || String(
         state.display?.background || '#080b14'
     ).trim() || '#080b14';
+    document.body.classList.toggle('idle-screen', Boolean(idleBackground));
 
     // Reset the previous background, then apply the current one.
     document.body.style.background = '#080b14';
@@ -149,6 +153,20 @@ function render(state) {
     } else {
         // Supports solid colors and CSS gradients.
         document.body.style.background = background;
+    }
+
+    if (idleBackground) {
+        const strip = document.querySelector('#initiative');
+        if (strip) { strip.innerHTML = ''; strip.hidden = true; }
+        const stage = document.querySelector('#stage');
+        for (const timer of removalTimers.values()) clearTimeout(timer);
+        removalTimers.clear();
+        if (stage) {
+            stage.style.gridTemplateColumns = '';
+            stage.style.gridTemplateRows = '';
+            stage.innerHTML = '<div class="empty"></div>';
+        }
+        return;
     }
 
     const combatantsById = new Map(

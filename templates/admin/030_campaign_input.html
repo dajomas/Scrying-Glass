@@ -37,6 +37,32 @@
             <button id="exportCampaignMonsters" type="button">Export monsters (Markdown)</button>
           </div>
         </div>
+        <div class="row campaign-idle-heading">
+          <h3>Background when no battle is running</h3>
+        </div>
+        <div class="row campaign-idle-row">
+          <label class="field field-color">
+            <span class="field-label">Color</span>
+            <input id="campaignIdleColor" type="color" value="#080b14" title="Background color">
+          </label>
+          <label class="field field-inline">
+            <span class="field-label">Background value</span>
+            <input id="campaignIdleValue" class="setup-name" placeholder="Color, CSS gradient, or image URL">
+          </label>
+          <label class="field field-inline">
+            <span class="field-label">Background image</span>
+            <input id="campaignIdleImage" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+          </label>
+          <span class="field"><span class="field-label">Preview</span>
+            <span id="campaignIdlePreview" class="campaign-idle-preview" role="img" aria-label="No campaign background set"></span>
+          </span>
+          <label class="field"><span class="field-label">&nbsp;</span><button id="saveCampaignIdle" type="button">Save background</button></label>
+          <label class="field"><span class="field-label">&nbsp;</span><button id="removeCampaignIdle" type="button">Remove</button></label>
+        </div>
+        <p class="campaign-info">
+          Shown on the Client Display, instead of monsters and the battle order, before Start battle
+          and after End battle. Without one, the setup background is shown as usual.
+        </p>
         <p id="campaignOwnershipNotice" class="campaign-info" role="status" hidden></p>
         <script src="/static/campaign-ownership-notice.js" defer></script>
         <details id="campaignViewerAccess">

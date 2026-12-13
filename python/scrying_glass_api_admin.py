@@ -31,6 +31,8 @@ ADMIN_ROUTES = (
     ('/api/campaigns/{campaign_id}', 'update_campaign', 'PATCH', True),
     ('/api/campaigns/{campaign_id}', 'delete_campaign', 'DELETE', True),
     ('/api/campaigns/{campaign_id}/activate', 'activate_campaign', 'POST', True),
+    ('/api/campaigns/{campaign_id}/idle-background', 'update_campaign_idle_background', 'PATCH', True),
+    ('/api/campaigns/{campaign_id}/idle-background-image', 'upload_campaign_idle_background_image', 'POST', True),
     ('/api/campaigns/{campaign_id}/setups', 'add_setup_to_campaign', 'POST', True),
     ('/api/setups/new', 'new_setup', 'POST', True),
     ('/api/setups/save', 'save_setup', 'POST', True),

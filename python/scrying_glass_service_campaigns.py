@@ -104,6 +104,7 @@ class CampaignsService:
                 'created': meta.get('created'),
                 'setups': setups,
                 'last_setup': meta.get('last_setup') if meta.get('last_setup') in setups else None,
+                'idle_background': meta.get('idle_background'),  # SG-TODO-039
             })
         items.sort(key=lambda x: str(x['name']).casefold())
         from .scrying_glass_campaign_ownership import campaign_payload

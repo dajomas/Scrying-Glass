@@ -5,7 +5,8 @@
 ## Task and status
 
 SG-TODO-039 - proposed 2026-12-12 by the user: "In the Campaign definition, add an option to upload
-a background image that is shown when no battle is in progress". Open; decisions taken 2026-12-13 (below), not started.
+a background image that is shown when no battle is in progress". Implemented 2026-12-13 ([handover 860](../handover/860-campaign-idle-background.md)); open until CI, e2e
+and the user's live test confirm it.
 
 ## Current state
 

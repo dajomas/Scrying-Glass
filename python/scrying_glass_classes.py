@@ -145,6 +145,10 @@ class BattleActions(_Utf8Model):
     actor_id: str = Field(min_length=1, max_length=100)
     actions: list[BattleActionRow] = Field(min_length=1, max_length=100)
 
+class CampaignIdleBackground(_Utf8Model):
+    """SG-TODO-039: the campaign background outside battles; null removes it."""
+    background: str | None = Field(default=None, max_length=4096)
+
 class BattleActionRowUndo(_Utf8Model):
     """SG-TODO-037: undo one applied Battle actions row by its receipt token."""
     token: str = Field(min_length=1, max_length=100)

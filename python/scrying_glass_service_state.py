@@ -385,6 +385,9 @@ class StateService:
         else:
             metadata=self.context.read_campaigns().get('campaigns',{}).get(str(campaign_id),{})
             campaign={'id':str(campaign_id),'name':str(metadata.get('name') or campaign_id)}
+        # SG-TODO-039: outside battles (round 0) the campaign background replaces the display.
+        round_=full.get('battle_round')
+        idle_background=metadata.get('idle_background') if campaign and not (type(round_) is int and round_>=1) else None
 
         common_fields = (
             "id",
@@ -488,7 +491,8 @@ class StateService:
                 if ident in visible_ids
             ],
             "display_order": display_order,
-            "display": self.context.copy.deepcopy(full["display"]),
+            "display": {**self.context.copy.deepcopy(full["display"]),
+                        **({"idle_background": idle_background} if isinstance(idle_background, str) and idle_background.strip() else {})},
         }
 
     def public_state(self) -> dict[str, Any]:
