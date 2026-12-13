@@ -202,3 +202,26 @@ def test_miss_is_logged_without_changing_hp(sessions):
     log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
     misses = [(e["active_combatant"], e["target_combatant"], e["amount"], e["note"]) for e in log if e["action"] == "miss"]
     assert misses == [("Borin", "Orc", None, "Orc: missed; no change"), ("Orc", "Borin", None, "Borin: missed; no change")]
+
+
+def test_previous_moves_the_turn_back(sessions):
+    """Previous sits between Start battle and Next, steps back over the round and from Battle actions."""
+    _, page = admin(sessions)
+    prepare_battle(page)
+    start_battle(page)
+    buttons = page.locator(".sg-header-actions > button")
+    expect(buttons).to_have_text(["Start battle", "Previous", "Next"])
+    page.click("#previousBattle")
+    expect(page.locator("#message")).to_contain_text("Previous turn refused: The battle is already at the first turn of round 1")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Borin")
+    page.click("#nextBattle")
+    page.click("#nextBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 2")
+    page.click("#previousBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 1")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Orc")
+    open_actions(page, "Orc")
+    page.click("#previousBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Borin")
+    expect(page.locator("#battleRound")).to_have_text("Round 1")

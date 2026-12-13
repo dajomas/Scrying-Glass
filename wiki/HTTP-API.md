@@ -71,7 +71,7 @@ exact reference; this page is an overview.
 
 | Method | Path |
 |---|---|
-| POST | `/api/battle/start`, `/api/battle/next`, `/api/battle/end`, `/api/battle/reset-all` |
+| POST | `/api/battle/start`, `/api/battle/next`, `/api/battle/previous`, `/api/battle/end`, `/api/battle/reset-all` |
 | POST | `/api/battle/actions` |
 | POST | `/api/battle/undo` |
 

@@ -105,6 +105,7 @@ This is the index; substantive handover lives in numbered docs/handover sections
 82. [Campaign bundles larger than 25 MiB](docs/handover/810-campaign-bundle-size-limit.md) - bug report, no TODO ID, 2026-12-09 on `features/claude`: Export campaign bundle refused campaigns with more than 25 MiB of images and showed the raw JSON error. Bundle file limit 100 MiB for export and import; export errors appear in the Admin feedback. Delivered and verified 2026-12-09 (CI 48390914091, e2e 20261209T200309Z: 137 passed).
 83. [Campaign monster list and Markdown export](docs/handover/820-campaign-monster-list-export.md) - user request, no TODO ID, 2026-12-10 on `features/claude`: Campaign Setup buttons List campaign monsters (room, name, species, HP, AC, Show statblock per monster) and Export monsters (Markdown) with the statblocks; rooms are the battle setups. Delivered and verified 2026-12-10 (CI 48639154403, e2e 20261210T202507Z: 141 passed; live-tested by the user).
 84. [Miss in Battle actions](docs/handover/830-miss-action.md) - SG-TODO-038, 2026-12-13 on `features/claude`: Miss in the Action menu of target and reaction rows, log-only. CI and e2e pending.
+85. [Previous turn](docs/handover/840-previous-turn.md) - SG-TODO-036, 2026-12-13 on `features/claude`: Previous between Start battle and Next and in Battle actions; steps back in the current order, lowers the round at the start, leaves effects unchanged. CI and e2e pending.
 
 <a id="current-state---2026-11-11"></a>
 <a id="current-state---2026-11-12"></a>

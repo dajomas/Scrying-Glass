@@ -5,7 +5,8 @@
 ## Task and status
 
 SG-TODO-036 - proposed 2026-12-12 by the user: "Add a Previous button in both the Battle action
-modal and the top pane between Start battle and Next". Open; decisions taken 2026-12-13 (below), not started.
+modal and the top pane between Start battle and Next". Implemented 2026-12-13 ([handover 840](../handover/840-previous-turn.md)); open until CI, e2e and the
+user's live test confirm it.
 
 ## Current state
 
@@ -23,7 +24,7 @@ modal and the top pane between Start battle and Next". Open; decisions taken 202
 - Previous moves the turn back to the previous eligible participant, lowering the round when it
   passes the start of the order. It is disabled when no battle is running or at round 1 on the
   first participant.
-- Logged in the activity log and undoable like Next.
+- Undoable like Next; like Next it is not written to the activity log.
 
 ## Decisions (2026-12-13)
 

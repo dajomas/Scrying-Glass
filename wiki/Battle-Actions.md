@@ -51,6 +51,13 @@ page refreshes, so a refresh failure does not apply it again. If the connection 
 success is confirmed, check the activity log and HP before retrying; another browser tab does not
 know which rows were applied.
 
+### Next and Previous
+
+**Next** and **Previous** in the window close it without applying pending rows, move the turn
+forward or back (as the buttons in the top pane do; see [Initiative and turns](Initiative-and-Turns#turns-and-rounds))
+and open Battle actions for the creature that then has the turn. While Apply is running they do
+nothing.
+
 ### Start of turn
 
 **Start of turn damage and healing** applies damage and/or healing to the current creature, damage

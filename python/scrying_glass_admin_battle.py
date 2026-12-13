@@ -79,6 +79,13 @@ class AdminBattleMixin:
 
         return {"current": current}
 
+    async def battle_previous(self):
+        """SG-TODO-036: step the turn back; effects are left unchanged."""
+        current = self.context.retreat_turn()
+        self.context.save_active_campaign_characters()
+        await self.context.combatants_changed(monsters=True, characters=True)
+        return {"current": current}
+
     async def apply_battle_actions(self, payload: BattleActions) -> dict[str, Any]:
         """Apply battle actions."""
         actor = self.context.entity(payload.actor_id)

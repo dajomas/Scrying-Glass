@@ -52,6 +52,12 @@ creatures within the tied group. Start also makes a "Before battle" checkpoint.
 death saves; dead characters and monsters that are not standing get no further turns. A creature
 that dies during its own turn keeps that turn until Next.
 
+**Previous**, between Start battle and Next, gives the turn back to the eligible creature before
+the current one in the current order, skipping creatures that get no turns. Stepping back past the
+first creature lowers the round; on the first turn of round 1 Previous is refused. Previous does
+not change effects: effects that expired or were counted down by Next stay as they are (use Undo
+for a full rollback). Both Previous and Next are undo steps.
+
 The round starts at 1 and goes up each time the order wraps around. It is cleared by **End
 battle**, **Reset All**, or when no eligible creature is left. Turn and round survive a server
 restart; loading a saved setup does not bring back an old turn.

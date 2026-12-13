@@ -16,7 +16,7 @@ effect shows its name on the Client Display, never its notes, source or counters
 
 Timed effects count real turn boundaries of their anchor creature made with Next, not rounds:
 "End, 1" expires at the anchor's next turn end, "Start, 1" at its next turn start. Assigning a
-turn by hand does not count. An anchor that is inactive or skipped does not reach its boundaries,
+turn by hand or stepping back with Previous does not count, and Previous does not restore effects. An anchor that is inactive or skipped does not reach its boundaries,
 so such effects may need to be removed by hand.
 
 ## Concentration

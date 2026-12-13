@@ -12,7 +12,11 @@ future turns. A current turn can stay with a creature that died during it. Remem
 keep the next turn and the round boundary when the current participant disappears.
 
 The round starts at 1, increases when the order wraps and is cleared by End, Reset All or when no
-eligible participant remains. On start-up, the saved turn is restored only when it is still valid.
+eligible participant remains. Previous (`POST /api/battle/previous`) gives the turn to the
+participant before the current one in the current order (after the same clean-up and insertion of
+newly eligible participants as Next), lowers the round when it passes the start of the order and
+is refused on the first turn of round 1 or without a current turn. It does not expire, count or
+restore effects. On start-up, the saved turn is restored only when it is still valid.
 Joining requires a whole-number initiative (zero and negative are valid); clearing the initiative of
 a creature in battle is refused unless it is deactivated in the same change. Initiative rolls for
 monsters (`roll_monsters_with_order`) update the battle order atomically with the new values.
