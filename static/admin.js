@@ -2464,6 +2464,27 @@ function closeBattleActions() {
     battleActionRows.innerHTML = '';
 }
 
+// Unapplied input: a pending row with a target or reaction source chosen, or a start-of-turn value.
+function battleActionsDraftPending() {
+    const pending = [...battleActionRows.querySelectorAll('.battle-action-row')]
+        .filter(row => row.dataset.applied !== 'true')
+        .some(row => [...row.querySelectorAll('[data-action-target], [data-action-source]')].some(field => field.value));
+    const turn = ['#battleTurnDamage', '#battleTurnHealing']
+        .some(selector => String(document.querySelector(selector)?.value ?? '').trim() !== '');
+    return pending || turn;
+}
+
+// Ask before Close, Next or Previous discards unapplied input; true when nothing would be lost.
+function confirmBattleActionsDiscard(action) {
+    if (!battleActionsDraftPending()) return true;
+    return confirm(`Battle actions has input that was not applied. Discard it and ${action}?`);
+}
+
+function closeBattleActionsAfterConfirm() {
+    if (battleActionsApplying) return;
+    if (confirmBattleActionsDiscard('close the window')) closeBattleActions();
+}
+
 function actionAmountRequired(action) {
     return action === 'damage' || action === 'heal' || action === 'reduce-stat';
 }
@@ -2617,11 +2638,11 @@ document.querySelector('#addBattleActionTarget').onclick = () => {
 document.querySelector('#addBattleReaction').onclick = () => addBattleActionRow(true);
 document.querySelector('#addStatisticsReduction').onclick = addStatisticsReductionRow;
 
-document.querySelector('#closeBattleActions').onclick = closeBattleActions;
+document.querySelector('#closeBattleActions').onclick = closeBattleActionsAfterConfirm;
 
 battleActionModal.addEventListener('click', event => {
     if (event.target === battleActionModal) {
-        closeBattleActions();
+        closeBattleActionsAfterConfirm();
     }
 });
 

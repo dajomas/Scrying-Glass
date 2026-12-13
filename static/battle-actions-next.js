@@ -44,6 +44,9 @@
         async function next(fromModal, back = false) {
             if (moving || advancing || applying()) return;
             if (fromModal && modal.hidden) return;
+            // Ask before discarding unapplied rows or start-of-turn values in the window.
+            if (fromModal && typeof confirmBattleActionsDiscard === 'function' &&
+                !confirmBattleActionsDiscard(back ? 'move the turn back' : 'move to the next turn')) return;
             const spec = back
                 ? {region: 'global', operation: 'battle.previous', target: 'battle', label: 'Previous turn'}
                 : {region: 'global', operation: 'battle.next', target: 'battle', label: 'Next turn'};

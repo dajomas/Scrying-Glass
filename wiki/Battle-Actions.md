@@ -51,8 +51,10 @@ instead. Undo buttons are available while the window stays open, not after a res
 or Add reaction for more. An identical new row is a new action, not a duplicate. With no pending
 rows, Apply sends nothing.
 
-**Close**, or clicking outside the window, closes it without applying pending rows and without
-undoing applied ones. While Apply is running, the window cannot be closed or changed. Reopening
+**Close**, or clicking outside the window (or Escape), closes it without applying pending rows and
+without undoing applied ones. When the window holds input that was not applied (a pending row with
+a target or reaction source chosen, or a start-of-turn damage or healing value), Close, Next and
+Previous first ask whether to discard it; cancelling keeps the window and its input. While Apply is running, the window cannot be closed or changed. Reopening
 starts a fresh draft.
 
 A rejected batch stays editable for correction. A successful batch is marked applied before the
@@ -62,7 +64,8 @@ know which rows were applied.
 
 ### Next and Previous
 
-**Next** and **Previous** in the window close it without applying pending rows, move the turn
+**Next** and **Previous** in the window close it without applying pending rows (after the
+question above when there is unapplied input), move the turn
 forward or back (as the buttons in the top pane do; see [Initiative and turns](Initiative-and-Turns#turns-and-rounds))
 and open Battle actions for the creature that then has the turn. While Apply is running they do
 nothing.

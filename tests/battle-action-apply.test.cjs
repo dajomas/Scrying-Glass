@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '../static/admin.js'), 'utf8
 const start = source.indexOf('function activeBattleTargets()');
 const block = source.slice(start, source.indexOf("document.addEventListener('click', async event => {", start));
 function fixture() {
-    const ids = {}, requests = [], messages = [], receipts = [];
+    const ids = {}, requests = [], messages = [], receipts = [], confirms = [];
     const rows = {children: [], appendChild(x) {this.children.push(x);},
         querySelectorAll() {return this.children;},
         set innerHTML(value) {this.children = [];}};
@@ -61,6 +61,8 @@ function fixture() {
         }, load: async () => {if (ctx.refreshFail) throw new Error('Offline');},
     };
     ctx.scryingBattleRowUndo = {attach: (row, receipt) => receipts.push([row, receipt])};
+    ctx.confirmAnswer = true;
+    ctx.confirm = text => { confirms.push(text); return ctx.confirmAnswer; };
     installFeedback(ctx);
     vm.runInNewContext(block, ctx);
     const add = (reaction = false, amount = 3) => {
@@ -71,7 +73,7 @@ function fixture() {
         if (reaction) row.querySelector('[data-action-source]').value = 'm';
         return row;
     };
-    return {ctx, rows, modal, form, ids, requests, messages, receipts, add, apply, turn,
+    return {ctx, rows, modal, form, ids, requests, messages, receipts, confirms, add, apply, turn,
         submit: () => form.onsubmit({preventDefault() {}})};
 }
 (async () => {
@@ -95,7 +97,12 @@ function fixture() {
     await f.submit();
     assert.equal(f.requests.length, 2);
     assert.deepEqual(f.requests[1].actions.map(x => x.amount), [11, 5]);
-    f.add(); f.ids['#closeBattleActions'].onclick();
+    // Unapplied input asks before closing; declining keeps the window and its rows.
+    f.add(); f.ctx.confirmAnswer = false; f.ids['#closeBattleActions'].onclick();
+    assert.equal(f.modal.hidden, false); assert.equal(f.rows.children.length, 5);
+    assert.deepEqual(f.confirms, ['Battle actions has input that was not applied. Discard it and close the window?']);
+    f.modal.click({target: f.modal}); assert.equal(f.modal.hidden, false); assert.equal(f.confirms.length, 2);
+    f.ctx.confirmAnswer = true; f.ids['#closeBattleActions'].onclick();
     assert.equal(f.modal.hidden, true); assert.equal(f.rows.children.length, 0);
     assert.equal(f.requests.length, 2);
     f.ctx.openBattleActions('m');

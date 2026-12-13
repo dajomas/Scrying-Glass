@@ -132,7 +132,10 @@ class ActionStatisticsBrowserTests(unittest.TestCase):
         page.evaluate("latest.active_setup={name:'other'};latest.monsters[0].hp=55;scryingLairsRender(latest);")
         self.assert_summary(page, TARGET, '')
         self.assertEqual(page.locator(TARGET).input_value(), page.evaluate('statsMonster'))
-        page.locator('#closeBattleActions').click()
+        questions = []
+        page.once('dialog', lambda dialog: (questions.append(dialog.message), dialog.accept()))
+        page.locator('#closeBattleActions').click()  # the chosen target is unapplied input
+        self.assertEqual(questions, ['Battle actions has input that was not applied. Discard it and close the window?'])
         page.evaluate('openBattleActions(statsMonster)')
         self.pick(page, TARGET, 'statsMonster', 'AC 14 · HP 55 · HP MAX 20')
         page.locator('#battleActionRows [data-remove-action-row]').click()

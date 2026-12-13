@@ -257,3 +257,43 @@ def test_undo_one_applied_row(sessions):
     log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
     assert [e["note"] for e in log if e["action"] == "row-undone"] == [
         "Undo of Damage 4 to Orc from Borin; Orc: HP 11 → 15/15"]
+
+
+def test_unapplied_input_is_confirmed_before_close_next_and_previous(sessions):
+    """Close, Next and Previous in Battle actions ask before discarding input that was not applied."""
+    session, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),))
+    start_battle(page)
+    question = ("confirm", "Battle actions has input that was not applied. Discard it and {}?")
+    open_actions(page, "Borin")
+    page.click("#closeBattleActions")  # only the empty starting row: no question
+    expect(page.locator("#battleActionModal")).to_be_hidden()
+    assert session.dialogs == []
+
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=4)
+    session.decline_confirms = 1
+    page.click("#closeBattleActions")
+    expect(page.locator("#battleActionModal")).to_be_visible()
+    expect(action_row(page).locator("[data-action-amount]")).to_have_value("4")
+    session.decline_confirms = 1
+    page.click("#nextBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    assert session.dialogs == [(question[0], question[1].format("close the window")),
+                               (question[0], question[1].format("move to the next turn"))]
+    page.click("#nextBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Orc")
+    assert len(session.dialogs) == 3
+
+    page.fill("#battleTurnDamage", "2")
+    page.click("#previousBattleActions")
+    expect(page.locator("#battleActionTitle")).to_have_text("Battle actions: Borin")
+    assert session.dialogs[-1] == (question[0], question[1].format("move the turn back"))
+
+    fill_action(page, action_row(page), "Orc", amount=1)
+    apply_actions(page)
+    page.click("#closeBattleActions")  # everything applied: no question
+    expect(page.locator("#battleActionModal")).to_be_hidden()
+    assert len(session.dialogs) == 4
+    show_rosters(page)
+    expect(hp_cell(page, "monsters", "Orc")).to_have_text("14/15")
