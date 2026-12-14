@@ -1,13 +1,12 @@
 # 460 - Battle round in the activity log
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-042 - proposed 2026-12-13 by the user: "Previous is mainly if the next combatant is
 accidentally selected. So per round charts could be used if a round counter is added in the
-activity log". Implemented 2026-12-13 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)); open until CI,
-e2e and the user's live test confirm it.
+activity log". Completed 2026-12-14 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)): `a480478`; CI 49171874751; CSV byte-order-mark follow-up `5e7c6b5`, CI 49233824380; e2e 20261214T063325Z (155 passed at `b95d7ef`, the CI results commit after `a480478`) and e2e 20261214T080358Z (155 passed at `1537479`, after `5e7c6b5`), Chromium and Firefox; live-tested by the user 2026-12-14 (log entries and Excel CSV).
 
 ## Current state
 

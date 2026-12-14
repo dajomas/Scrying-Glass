@@ -1,6 +1,6 @@
 # 890 - Critical hits and the battle round in the activity log (SG-TODO-041, SG-TODO-042)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-041](../todo/450-log-critical-hits.md) · [Task SG-TODO-042](../todo/460-log-battle-round.md) · [880 - Discard confirmation](880-battle-actions-discard-confirmation.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-041](../history/450-log-critical-hits.md) · [Task SG-TODO-042](../history/460-log-battle-round.md) · [880 - Discard confirmation](880-battle-actions-discard-confirmation.md)
 
 Delivered 2026-12-13 on `features/claude` for SG-TODO-041 ("There is a critical hit checkmark in
 the Battle Actions modal, but it is not mentioned in the activity log") and SG-TODO-042 ("per round
@@ -63,4 +63,9 @@ Local: those unit tests (25), the two export `.cjs` tests and `e2e/test_campaign
 - e2e (Chromium only, Firefox not available locally): first run 77 passed, 1 failed
   (`test_damage_preview_with_temporary_hp`, not touched by this change); the re-run
   passed all 78.
-- CI and the user's full e2e run and live test pending.
+- CI 49171874751 on `a480478` green; CI 49233824380 on `5e7c6b5` (CSV byte-order mark) green.
+- e2e 20261214T063325Z (155 passed at `b95d7ef`, the CI results commit after `a480478`) and
+  e2e 20261214T080358Z (155 passed at `1537479`, after `5e7c6b5`), 0 failed, Chromium and Firefox.
+- Live-tested by the user 2026-12-14: critical hits, rounds and turn entries work; the arrow shows
+  correctly in Excel after the CSV fix.
+- Delivered and verified 2026-12-14.

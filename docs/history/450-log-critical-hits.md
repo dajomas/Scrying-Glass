@@ -1,12 +1,11 @@
 # 450 - Critical hits in the activity log
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-041 - proposed 2026-12-13 by the user: "There is a critical hit checkmark in the Battle
-Actions modal, but it is not mentioned in the activity log. (This should be added)". Implemented 2026-12-13 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)); open until CI,
-e2e and the user's live test confirm it.
+Actions modal, but it is not mentioned in the activity log. (This should be added)". Completed 2026-12-14 ([handover 890](../handover/890-log-critical-hits-and-rounds.md)): `a480478`; CI 49171874751; CSV byte-order-mark follow-up `5e7c6b5`, CI 49233824380; e2e 20261214T063325Z (155 passed at `b95d7ef`, the CI results commit after `a480478`) and e2e 20261214T080358Z (155 passed at `1537479`, after `5e7c6b5`), Chromium and Firefox; live-tested by the user 2026-12-14 (log entries and Excel CSV).
 
 ## Current state
 
