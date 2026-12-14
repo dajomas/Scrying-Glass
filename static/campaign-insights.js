@@ -46,24 +46,46 @@
         return node;
     }
 
-    function wrap(text, width, size) {
-        const limit = Math.max(8, Math.floor(width / (size * 0.53)));
+    /* Text is measured with a canvas in the card's own fonts, so long names fit their space. */
+    let measurer = null;
+    function measure(text, size, weight = 400, font = SANS) {
+        measurer ||= document.createElement('canvas').getContext('2d');
+        if (!measurer) return String(text).length * size * 0.55;
+        measurer.font = `${weight} ${size}px ${font}`;
+        return measurer.measureText(String(text)).width;
+    }
+
+    /* The text, shortened with an ellipsis when it is wider than `width`. */
+    function fit(text, width, size, weight = 400, font = SANS) {
+        let value = String(text);
+        if (measure(value, size, weight, font) <= width) return value;
+        while (value.length > 1 && measure(`${value}…`, size, weight, font) > width) value = value.slice(0, -1);
+        return `${value.trimEnd()}…`;
+    }
+
+    function wrap(text, width, size, weight = 400) {
         const lines = [];
         let line = '';
         for (const word of String(text).split(/\s+/).filter(Boolean)) {
-            if (line && (line + ' ' + word).length > limit) { lines.push(line); line = word; }
-            else line = line ? `${line} ${word}` : word;
+            const next = line ? `${line} ${word}` : word;
+            if (line && measure(next, size, weight) > width) { lines.push(line); line = word; }
+            else line = next;
         }
         if (line) lines.push(line);
-        return lines.length ? lines : [''];
+        return lines.length ? lines.map(value => fit(value, width, size, weight)) : [''];
     }
 
     class Card {
         constructor(label) { this.label = label; this.nodes = []; this.y = PAD; }
         add(node) { this.nodes.push(node); return node; }
-        text(x, y, value, {size = 18, weight = 400, color = C.text, anchor = 'start', font = SANS, spacing} = {}) {
-            return this.add(element('text', {x, y, fill: color, 'font-size': size, 'font-weight': weight, 'font-family': font,
-                'text-anchor': anchor, 'letter-spacing': spacing}, value));
+        /* With `max`, text wider than that many pixels is shortened; the full text stays in a tooltip. */
+        text(x, y, value, {size = 18, weight = 400, color = C.text, anchor = 'start', font = SANS, spacing, max} = {}) {
+            const full = String(value);
+            const shown = max ? fit(full, max, size, weight, font) : full;
+            const node = this.add(element('text', {x, y, fill: color, 'font-size': size, 'font-weight': weight, 'font-family': font,
+                'text-anchor': anchor, 'letter-spacing': spacing}, shown));
+            if (shown !== full) node.append(element('title', {}, full));
+            return node;
         }
         lines(x, value, width, {size = 18, color = C.text, weight = 400, gap = 1.4} = {}) {
             for (const line of wrap(value, width, size)) {
@@ -77,10 +99,10 @@
         }
         header(eyebrow, title, subtitle) {
             this.y += 14;
-            this.text(PAD, this.y, eyebrow.toUpperCase(), {size: 15, weight: 600, color: C.accent, spacing: 2});
+            this.text(PAD, this.y, eyebrow.toUpperCase(), {size: 15, weight: 600, color: C.accent, spacing: 2, max: (W - 2 * PAD) * 0.8});
             this.y += 54;
-            this.text(PAD, this.y, title, {size: 44, weight: 700, font: SERIF});
-            if (subtitle) { this.y += 34; this.text(PAD, this.y, subtitle, {size: 19, color: C.muted}); }
+            this.text(PAD, this.y, title, {size: 44, weight: 700, font: SERIF, max: W - 2 * PAD});
+            if (subtitle) { this.y += 34; this.text(PAD, this.y, subtitle, {size: 19, color: C.muted, max: W - 2 * PAD}); }
             this.y += 30;
         }
         section(title) {
@@ -93,8 +115,8 @@
             items.forEach((item, index) => {
                 const x = PAD + (index % columns) * (width + gap), y = this.y + Math.floor(index / columns) * (height + gap);
                 this.rect(x, y, width, height, C.panel, 14, C.line);
-                this.text(x + 22, y + 36, item.label, {size: 17, weight: 600, color: C.muted});
-                this.text(x + 22, y + 88, item.value, {size: item.value.length > 12 ? 30 : 44, weight: 700});
+                this.text(x + 22, y + 36, item.label, {size: 17, weight: 600, color: C.muted, max: width - 44});
+                this.text(x + 22, y + 88, item.value, {size: item.value.length > 12 ? 30 : 44, weight: 700, max: width - 44});
                 const notes = wrap(item.note || '', width - 44, 15).slice(0, 2);
                 notes.forEach((line, row) => this.text(x + 22, y + 116 + row * 19, line, {size: 15, color: C.muted}));
             });
@@ -118,7 +140,7 @@
                         const offset = (lines - all.length) * 20 + row * 20;
                         this.text(left ? x + 18 : x + width - 18, y + rowHeight * 0.62 + offset, line,
                             {size, weight: index === 0 && !column.plain && weight === 400 ? 600 : weight,
-                                color: values.colors?.[index] || color, anchor: left ? 'start' : 'end'});
+                                color: values.colors?.[index] || color, anchor: left ? 'start' : 'end', max: width - 20});
                     });
                     x += width;
                 });
@@ -140,9 +162,10 @@
             this.y += 30;
             let x = PAD;
             for (const item of items) {
+                if (x > PAD && x + 24 + measure(item.label, 16) > W - PAD) { this.y += 26; x = PAD; }
                 this.rect(x, this.y - 13, 16, 16, item.color, 4);
-                this.text(x + 24, this.y, item.label, {size: 16, color: C.muted});
-                x += 40 + item.label.length * 9;
+                this.text(x + 24, this.y, item.label, {size: 16, color: C.muted, max: W - 2 * PAD - 24});
+                x += 48 + measure(item.label, 16);
             }
         }
         empty(text) { this.y += 34; this.text(PAD, this.y, text, {size: 18, color: C.muted}); }
@@ -238,8 +261,8 @@
             const x = PAD + (index % 2) * (width + gap), y = card.y + Math.floor(index / 2) * (height + gap);
             card.rect(x, y, width, height, C.panel, 14, C.line);
             card.text(x + 26, y + 40, title.toUpperCase(), {size: 15, weight: 600, color: C.accent, spacing: 2});
-            card.text(x + 26, y + 88, hero || 'Nobody yet', {size: 34, weight: 700, font: SERIF, color: hero ? C.text : C.muted});
-            if (value) card.text(x + 26, y + 130, value, {size: 26, weight: 700});
+            card.text(x + 26, y + 88, hero || 'Nobody yet', {size: 34, weight: 700, font: SERIF, color: hero ? C.text : C.muted, max: width - 52});
+            if (value) card.text(x + 26, y + 130, value, {size: 26, weight: 700, max: width - 52});
             wrap(note || (hero ? '' : 'Not enough log entries for this award.'), width - 52, 16).slice(0, 3)
                 .forEach((line, row) => card.text(x + 26, y + 166 + row * 21, line, {size: 16, color: C.muted}));
         });
@@ -252,11 +275,13 @@
         const card = new Card('Party performance');
         card.header(`${data.campaign_name || ''} · ${session ? `${sessionLabel(session)} · ${dateLabel(session)}` : sessionsSpan(data.sessions)}`,
             'Party performance');
+        // Data columns take 800 of the 1104 px; the hero column gets what its longest name needs, up to the rest.
+        const nameWidth = Math.min(W - 2 * PAD - 800, Math.max(150, ...rows.map(row => measure(row.name, 17, 600) + 40)));
         if (!rows.length) card.empty('No heroes in this campaign yet.');
         else card.table([
-            {label: 'Hero', width: 150, align: 'left'}, {label: 'Damage\ndealt', width: 110}, {label: 'Damage\ntaken', width: 110},
-            {label: 'Healing\ngiven', width: 110}, {label: 'Hit rate', width: 140}, {label: 'Critical\nhits', width: 100},
-            {label: 'Foes\ndefeated', width: 110}, {label: 'Times\ndowned', width: 100}, {label: 'Death saves\n✓ / ✗', width: 120},
+            {label: 'Hero', width: nameWidth, align: 'left'}, {label: 'Damage\ndealt', width: 95}, {label: 'Damage\ntaken', width: 95},
+            {label: 'Healing\ngiven', width: 95}, {label: 'Hit rate', width: 120}, {label: 'Critical\nhits', width: 85},
+            {label: 'Foes\ndefeated', width: 100}, {label: 'Times\ndowned', width: 90}, {label: 'Death\nsaves ✓ / ✗', width: 120},
         ], rows.map(row => Object.assign([row.name, number(row.dealt), number(row.taken), number(row.healing),
             row.attacks ? `${percent(row.hit_rate)} ${row.hits}/${row.attacks}` : '–', number(row.critical), number(row.foes),
             number(row.downed), row.death_saves[0] || row.death_saves[1] ? `${row.death_saves[0]} / ${row.death_saves[1]}` : '– / –'],
@@ -283,12 +308,13 @@
         if (attackers.length) {
             card.section('Hits and misses');
             const most = Math.max(...attackers.map(row => row.attacks));
+            const label = Math.min(320, Math.max(150, ...attackers.map(row => measure(row.name, 17, 600) + 24)));
             for (const row of attackers) {
                 card.y += 18;
-                card.text(PAD, card.y + 20, row.name, {size: 17, weight: 600});
-                const width = W - 2 * PAD - 520, hits = width * row.hits / most, misses = width * row.misses / most;
-                card.rect(PAD + 170, card.y + 4, hits, 22, C.hit, 4);
-                card.rect(PAD + 170 + hits, card.y + 4, misses, 22, C.miss, 4);
+                card.text(PAD, card.y + 20, row.name, {size: 17, weight: 600, max: label - 24});
+                const width = W - 2 * PAD - label - 350, hits = width * row.hits / most, misses = width * row.misses / most;
+                card.rect(PAD + label, card.y + 4, hits, 22, C.hit, 4);
+                card.rect(PAD + label + hits, card.y + 4, misses, 22, C.miss, 4);
                 card.text(W - PAD, card.y + 20, `${plural(row.hits, 'hit')}${row.critical ? ` (${number(row.critical)} critical)` : ''} · ${row.misses} miss${row.misses === 1 ? '' : 'es'}`,
                     {size: 16, color: C.muted, anchor: 'end'});
                 card.y += 26;
@@ -332,14 +358,15 @@
             for (const moment of report.moments) {
                 card.y += 30;
                 card.text(PAD, card.y, moment.round ? `Round ${moment.round}` : '–', {size: 16, weight: 600, color: C.accent});
-                card.text(PAD + 120, card.y, moment.text, {size: 18});
+                card.text(PAD + 120, card.y, moment.text, {size: 18, max: W - 2 * PAD - 120});
             }
             if (report.more_moments) { card.y += 28; card.text(PAD + 120, card.y, `…and ${number(report.more_moments)} more`, {size: 16, color: C.muted}); }
         }
         if (report.who_hit_whom.length) {
             card.section('Who hit whom');
             const kinds = report.kinds.slice(0, 6), more = report.kinds.length > 6;
-            card.table([{label: 'Hero → foe', width: 180, align: 'left'}, ...kinds.map(kind => ({label: kind.length > 14 ? `${kind.slice(0, 13)}…` : kind, width: 120})),
+            const heroWidth = Math.min(300, Math.max(180, ...report.who_hit_whom.map(row => measure(row.hero, 17, 600) + 40)));
+            card.table([{label: 'Hero → foe', width: heroWidth, align: 'left'}, ...kinds.map(kind => ({label: kind.length > 14 ? `${kind.slice(0, 13)}…` : kind, width: 120})),
                 ...(more ? [{label: 'Others', width: 110}] : []), {label: 'Total', width: 110}],
             report.who_hit_whom.map(row => Object.assign([row.hero, ...row.damage.slice(0, 6).map(value => value ? number(value) : '–'),
                 ...(more ? [number(row.damage.slice(6).reduce((sum, value) => sum + value, 0))] : []), number(row.total)],
@@ -370,7 +397,7 @@
             const highest = Math.max(1, ...foes.sessions.map(session => session.xp));
             for (const session of foes.sessions) {
                 card.y += 14;
-                card.text(PAD, card.y + 20, `${sessionLabel(session.session)} · ${dateLabel(session.session)}`, {size: 16, weight: 600});
+                card.text(PAD, card.y + 20, `${sessionLabel(session.session)} · ${dateLabel(session.session)}`, {size: 16, weight: 600, max: 290});
                 card.rect(PAD + 300, card.y + 4, Math.max(3, (W - 2 * PAD - 560) * session.xp / highest), 22, C.accent, 4);
                 card.text(W - PAD, card.y + 20, `${number(session.xp)} XP · ${plural(session.defeated, 'foe')}`, {size: 16, color: C.muted, anchor: 'end'});
                 card.y += 26;

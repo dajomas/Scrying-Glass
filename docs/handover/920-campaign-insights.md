@@ -41,6 +41,17 @@ Defaults chosen during implementation (not asked; can be changed):
 - The party table shows names only: characters have no class field (the mock-up showed one).
 - Viewers see the same data as the owner, including the names of the monsters fought and their XP.
 
+## Follow-up: long names (2026-12-14)
+
+The user's live test showed `Dwayne "the stalk" Johanson` running into the next column of the party
+table and under the bar in Hits and misses. Card text is now measured with a canvas in the card's
+fonts: the party table's hero column and the Hits and misses label column grow to the longest name
+(the table's data columns keep 800 of the 1,104 px), as does Who hit whom's hero column; wrapped
+text breaks on measured width; and text that still does not fit (table cells, award winners, tile
+values, titles, key moments, legends) ends in "…" with the full text as an SVG tooltip. Legends wrap
+to a new line. `campaign-insights.js` v3. Test: `test_long_names_fit` (no overlapping text in a party
+table row; a long award name is shortened with its full name in the tooltip); it fails on `e8cfc5e`.
+
 ## Tests
 
 - `tests/test_campaign_insights.py` (new, 10): a two-session campaign with real SQLite storage checks

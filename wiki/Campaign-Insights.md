@@ -10,7 +10,8 @@ a card that can be downloaded as a PNG image to share.
   same downloads. See [Client Display](Client-Display#campaign-insights).
 
 The page has five tabs. **Download PNG** saves the card shown as `<campaign>-<view>.png`, at twice
-the card's size.
+the card's size. Columns widen for long names; a name that is still too long is shortened with "…"
+(hover it on the page to see it in full).
 
 ## Counting rules
 

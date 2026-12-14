@@ -42,7 +42,7 @@ class InsightsPageTests(unittest.TestCase):
 
     def open(self, portal='admin', status=200, body=None):
         html = (ROOT / 'templates/insights.html').read_text(encoding='utf-8')
-        html = html.replace('<script src="/static/campaign-insights.js?v=2" defer></script>', '')
+        html = html.replace('<script src="/static/campaign-insights.js?v=3" defer></script>', '')
         html = html.replace('data-portal="admin"', f'data-portal="{portal}"')
         context = self.browser.new_context(accept_downloads=True)
         self.addCleanup(context.close)
@@ -155,6 +155,28 @@ class InsightsPageTests(unittest.TestCase):
         self.assertTrue(page.locator('#encounterEmpty').is_visible())
         page.click('#foesTab')
         self.assertIn('No foes defeated yet.', self.card_text(page, 'foes'))
+
+    def test_long_names_fit(self):
+        long = json.loads(json.dumps(self.data).replace('Borin', 'Dwayne \\"the stalk\\" Johanson')
+                          .replace('Ilse', 'Johannes de Doper van Oud-Beijerland'))
+        page = self.open(body=long)
+        page.wait_for_selector('#recapCard svg')
+        page.click('#partyTab')
+        # Every table cell stays left of the next column: no text box overlaps another in its row.
+        overlaps = page.evaluate('''() => {
+            const texts = [...document.querySelectorAll('#partyCard svg text')].map(node => node.getBBox());
+            let count = 0;
+            for (const a of texts) for (const b of texts)
+                if (a !== b && Math.abs(a.y - b.y) < 4 && a.x < b.x && a.x + a.width > b.x + 1) count += 1;
+            return count;
+        }''')
+        self.assertEqual(overlaps, 0)
+        text = self.card_text(page, 'party')
+        self.assertIn('Dwayne "the stalk" Johanson', text)  # fits in full
+        page.click('#awardsTab')
+        shortened = page.locator('#awardsCard svg text', has_text='Johannes de Doper van').first
+        self.assertTrue(shortened.evaluate("node => node.firstChild.textContent.endsWith('…')"))
+        self.assertEqual(shortened.locator('title').text_content(), 'Johannes de Doper van Oud-Beijerland')
 
 
 class ClientInsightsLinkTests(unittest.TestCase):
