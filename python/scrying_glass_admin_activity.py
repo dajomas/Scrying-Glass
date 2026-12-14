@@ -85,7 +85,8 @@ class AdminActivityMixin:
             })
 
         return self.context.Response(
-            content=output.getvalue(),
+            # BOM: lets Excel read the UTF-8 file correctly (arrows, accents).
+            content="\ufeff" + output.getvalue(),
             media_type="text/csv; charset=utf-8",
             headers={
                 "Content-Disposition":
@@ -97,7 +98,7 @@ class AdminActivityMixin:
         """SG-TODO-040: the activity logs of every setup of a campaign as one CSV with a Setup column."""
         from .scrying_glass_campaign_activity import csv_text, file_name
         ident = self.context.require_campaign(campaign_id)
-        return self.context.Response(content=csv_text(self.context, ident), media_type="text/csv; charset=utf-8",
+        return self.context.Response(content="\ufeff" + csv_text(self.context, ident), media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "csv")}"'})
 
     async def export_campaign_activity_log_json(self, campaign_id: str) -> Response:

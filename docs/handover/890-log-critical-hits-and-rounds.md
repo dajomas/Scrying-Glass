@@ -40,6 +40,18 @@ empty round.
 - e2e `test_combat.py::test_log_records_rounds_turns_and_critical_hits`: a critical damage row, Next
   over the round, Previous and End battle in a real browser; the entries and the Admin marker.
 
+## Follow-up: CSV encoding (2026-12-14)
+
+The user's live test showed `HP 14 â†’ 6/23` in the CSV opened in a spreadsheet, while the
+Admin log showed the arrow. The file was correct UTF-8, but without a byte-order mark Excel
+reads a CSV as Windows-1252. Both CSV exports (`/api/activity-log.csv` and
+`/api/campaigns/{campaign_id}/activity-logs.csv`) now start with a UTF-8 BOM. The bug existed
+before this change; it showed because the note text holds the arrow. Tests: the two unit
+tests reading the setup CSV and `test_campaign_activity` assert the BOM;
+`e2e/test_campaigns.py` checks the downloaded bytes and reads the file as `utf-8-sig`.
+Local: those unit tests (25), the two export `.cjs` tests and `e2e/test_campaigns.py`
+(10, Chromium) pass.
+
 ## Evidence
 
 - Local, 2026-12-13: all `tests/*.js` and `tests/*.cjs` pass. Python suite: 2441 tests;

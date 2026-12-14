@@ -96,6 +96,7 @@ class CampaignActivityAccessTests(unittest.TestCase):
         response = self.call('alice', f'/api/campaigns/{self.a}/activity-logs.csv',
                              handler.export_campaign_activity_log_csv, self.a)
         self.assertEqual(response.media_type, 'text/csv; charset=utf-8')
+        self.assertTrue(response.content.startswith('\ufeff'))  # Excel reads the file as UTF-8
         self.assertRegex(response.headers['Content-Disposition'], r'^attachment; filename="[a-z0-9-]+-activity-logs\.csv"$')
         with self.assertRaises(ownership_tests.HTTPError) as raised:
             self.call('alice', f'/api/campaigns/{self.b}/activity-logs.json', handler.export_campaign_activity_log_json, self.b)

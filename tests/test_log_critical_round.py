@@ -98,7 +98,9 @@ class LogCriticalRoundTests(unittest.TestCase):
         self.c.Response = lambda **kwargs: types.SimpleNamespace(**kwargs)
         self.c.io, self.c.csv = io, csv
         handler = AdminActivityMixin(); handler.context = self.c
-        rows = list(csv.DictReader(io.StringIO(asyncio.run(handler.export_activity_log_csv()).content)))
+        content = asyncio.run(handler.export_activity_log_csv()).content
+        self.assertTrue(content.startswith('\ufeff'))  # Excel reads the file as UTF-8
+        rows = list(csv.DictReader(io.StringIO(content.removeprefix('\ufeff'))))
         self.assertEqual(list(rows[0])[:3], ['id', 'timestamp', 'round'])
         damage = [r for r in rows if r['action'] == 'damage'][-1]
         self.assertEqual((damage['round'], damage['critical']), ('1', 'True'))
