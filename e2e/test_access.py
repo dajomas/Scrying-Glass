@@ -147,4 +147,10 @@ def test_admin_shows_campaign_insights_on_the_display(sessions, server):
     dm.click("#insightsHide")
     expect(dm.locator("#insightsDisplayState")).to_have_text("Nothing is shown on the display.")
     expect(overlay).to_be_hidden()
+    dm.click("#foesTab")
+    dm.click("#foesShow")
+    expect(overlay).to_be_visible()
+    dm.keyboard.press("Escape")  # closing the modal also hides the card
+    expect(dm.locator("#campaignInsightsModal")).to_be_hidden()
+    expect(overlay).to_be_hidden()
     assert viewer.evaluate("fetch('/insights').then(r => r.status)") == 404  # no players' insights page

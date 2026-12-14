@@ -52,6 +52,34 @@ def test_errors_stay_until_dismissed(sessions):
     expect(error).to_have_count(0)
 
 
+def test_messages_float_over_the_top_without_moving_the_page(sessions):
+    """Messages are a 50% overlay at the top: the page does not move and clicks pass through."""
+    _, page = admin(sessions)
+    open_workflow(page, "campaign")
+    button = page.locator("#openCampaignInsights")
+    before = button.bounding_box()
+    page.click("#startBattle")
+    error = page.locator("#message")
+    expect(error).to_contain_text("Activate at least one turn-eligible participant")
+    page.click("#saveCampaignIdle")
+    campaign = page.locator("#campaignNotification")
+    expect(campaign).to_contain_text("Error: Enter a background, choose a color or upload an image first.")
+    expect(campaign.get_by_role("button", name="Dismiss")).to_be_visible()
+    page.wait_for_timeout(200)  # the overlay stacks visible messages on the next frame
+    assert button.bounding_box() == before  # nothing below the messages moved
+    style = error.evaluate("node => { const s = getComputedStyle(node); return [s.position, s.backgroundColor, s.pointerEvents]; }")
+    assert style == ["fixed", "rgba(12, 17, 30, 0.5)", "none"]
+    first, second = error.bounding_box(), campaign.bounding_box()
+    assert first["y"] < 40 and second["y"] >= first["y"] + first["height"]  # stacked, not overlapping
+    # A click on the message text reaches the page below it.
+    hit = page.evaluate("""([x, y]) => document.elementFromPoint(x, y)?.closest('.sg-feedback-region') === null""",
+                        [first["x"] + 20, first["y"] + first["height"] / 2])
+    assert hit
+    campaign.get_by_role("button", name="Dismiss").click()
+    expect(campaign).to_be_hidden()
+    assert button.bounding_box() == before
+
+
 def test_field_error_link_clears_on_dismiss(sessions):
     """A field-linked error marks its field invalid until the error is dismissed."""
     _, page = admin(sessions)

@@ -68,6 +68,21 @@ values, titles, key moments, legends) ends in "…" with the full text as an SVG
 to a new line. `campaign-insights.js` v3. Test: `test_long_names_fit` (no overlapping text in a party
 table row; a long award name is shortened with its full name in the tooltip); it fails on `e8cfc5e`.
 
+## Follow-up: closing hides the card; Party performance charts (2026-12-14)
+
+- The user asked that closing the modal also closes the card on the displays: `close()` now calls
+  Hide on display when a card is shown. Escape is handled on the document while the modal is open
+  (focus can leave the modal while a card uploads, so a listener on the modal missed it).
+- From the user's mock-up rounds: Damage dealt per session and Hits and misses sit side by side, half
+  width each, with one legend (hero colours, then Critical hits, Hits, Misses). Hits and misses has one
+  unnamed bar per hero with attacks, in the hero's colour: critical hits as vertical stripes at the
+  left, then the other hits solid, then the misses cross-hatched; counts on the right as
+  "hits (critical) / misses". With one session chosen it is alone at full width. Patterns come from
+  one `pattern()` helper with ids `party-<kind>-<n>`. `campaign-insights.js` v7.
+- Tests: `test_closing_the_modal_hides_the_card`, `test_party_charts_side_by_side` (one row, right
+  half, values, pattern order, legend order, single session), and the e2e display test closes the
+  modal with Escape and checks the display.
+
 ## Tests
 
 - `tests/test_campaign_insights.py` (18): a two-session campaign with real SQLite storage checks
@@ -99,4 +114,7 @@ table row; a long award name is shortened with its full name in the tooltip); it
   comment pointing to the module's rule) instead of a relative import. The modal and a viewer's
   display were checked on screenshots: the card was first cropped on a 1280x720 display and is now
   scaled to fit (`max-height: 96vh`); the modal was first 700 px wide and now uses up to 78rem.
-- CI, the user's e2e run and live test pending.
+- e2e 20261214T201400Z by the user: 159 passed, 0 failed, Chromium and Firefox, at `84b10aa`.
+- Local, 2026-12-14 (follow-up: closing hides the card, party charts): see handover 930's local
+  evidence (same run); the insights browser tests (13) and both insights e2e tests pass.
+- CI, the user's e2e run and live test of the follow-up pending.

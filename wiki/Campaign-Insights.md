@@ -9,7 +9,7 @@ page. Only the campaign's owner (and superadmins) can open them.
 The modal has five tabs. Each has:
 
 - **Show on display:** the card fills every [Client Display](Client-Display#campaign-insights) of
-  this campaign until **Hide on display**, during a battle or not. Showing another card replaces it.
+  this campaign until **Hide on display** or until the modal is closed, during a battle or not. Showing another card replaces it.
   The top of the modal says which card is shown.
 - **Download PNG:** saves the card as `<campaign>-<view>.png`, at twice the card's size.
 
@@ -56,8 +56,14 @@ An award nobody earned shows "Nobody yet".
 
 For one session or all sessions, a row per hero: damage dealt and taken, healing given, hit rate
 (hits/attacks), critical hits, foes defeated, times downed and death saves (successes / failures).
-For all sessions it adds a chart of each hero's damage per session. **Hits and misses** shows each
-hero's attacks as a bar: hits in blue, misses in orange.
+Below the table, two charts sit side by side with one legend (the heroes' colours and the bar
+patterns):
+
+- **Damage dealt per session** (all sessions only): each hero's damage per session.
+- **Hits and misses:** one bar per hero who attacked, in the hero's colour and legend order:
+  critical hits (vertical stripes) first, then the other hits (solid), then the misses
+  (cross-hatched). The counts are on the right as hits (critical) / misses. For a single session it
+  uses the full width.
 
 ## Encounter report
 

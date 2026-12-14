@@ -110,6 +110,31 @@ class InsightsPageTests(unittest.TestCase):
         page.select_option('#partySession', '2026-12-11')
         self.assertNotIn('Damage dealt per session', self.card_text(page, 'party'))
 
+    def test_party_charts_side_by_side(self):
+        page = self.open()
+        page.wait_for_selector('#recapCard svg')
+        page.click('#partyTab')
+        info = page.evaluate("""() => {
+            const svg = document.querySelector('#partyCard svg');
+            const texts = [...svg.querySelectorAll('text')];
+            const title = name => { const box = texts.find(node => node.textContent === name).getBBox(); return {x: box.x, y: box.y}; };
+            const fills = [...svg.querySelectorAll('rect[fill^="url(#party-"]')].map(node => node.getAttribute('fill'));
+            const keys = texts.filter(node => ['Critical hits', 'Hits', 'Misses'].includes(node.textContent))
+                .map(node => [node.textContent, Math.round(node.getBBox().x)]);
+            return {sessions: title('Damage dealt per session'), hits: title('Hits and misses'), fills, keys,
+                    values: texts.filter(node => node.getAttribute('font-size') === '16' && / \\/ \\d+$/.test(node.textContent))
+                        .map(node => node.textContent)};
+        }""")
+        self.assertAlmostEqual(info['sessions']['y'], info['hits']['y'], delta=1)  # one row, two charts
+        self.assertGreater(info['hits']['x'], 550)                                   # right half
+        self.assertEqual(info['values'], ['4 (1 crit) / 0', '3 (1 crit) / 3'])     # Borin, Ilse (Cara has no attacks)
+        self.assertEqual(info['fills'][:3], ['url(#party-critical-0)', 'url(#party-critical-1)', 'url(#party-miss-1)'])
+        self.assertEqual([name for name, _ in sorted(info['keys'], key=lambda key: key[1])], ['Critical hits', 'Hits', 'Misses'])
+        page.select_option('#partySession', '2026-12-11')  # one session: Hits and misses alone, full width
+        text = self.card_text(page, 'party')
+        self.assertNotIn('Damage dealt per session', text)
+        self.assertIn('Hits and misses', text)
+
     def test_encounter_choice(self):
         page = self.open()
         page.wait_for_selector('#recapCard svg')
@@ -156,6 +181,15 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Nothing is shown on the display.')
         self.assertFalse(page.locator('#insightsHide').is_visible())
 
+    def test_closing_the_modal_hides_the_card(self):
+        page = self.open()
+        page.wait_for_selector('#recapCard svg')
+        page.click('#recapShow')
+        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('is shown')")
+        page.click('#closeCampaignInsights')
+        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('again')")
+        self.assertEqual(self.requests[-1][:2], ('DELETE', 'http://insights.test/api/campaigns/1/display-insight'))
+
     def test_close_and_reopen(self):
         page = self.open()
         page.wait_for_selector('#recapCard svg')
@@ -166,6 +200,7 @@ class InsightsPageTests(unittest.TestCase):
         page.wait_for_selector('#recapCard svg')
         page.click('#closeCampaignInsights')
         self.assertFalse(page.locator('#campaignInsightsModal').is_visible())
+        self.assertNotIn('DELETE', [method for method, _, _ in self.requests])  # nothing was shown
 
     def test_no_active_campaign(self):
         page = self.open(campaign=None)

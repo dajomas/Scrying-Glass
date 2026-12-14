@@ -1,7 +1,8 @@
 /* SG-TODO-043/044: Campaign insights, a modal on the Admin page opened from Campaign Setup.
  * Five views drawn as SVG cards (campaign recap, session awards, party performance, encounter
  * report, foes defeated and XP). Each card downloads as a PNG, and Show on display uploads that
- * same PNG so every Client Display of the campaign shows it full screen until Hide on display.
+ * same PNG so every Client Display of the campaign shows it full screen until Hide on display or
+ * until the modal is closed.
  * Data: /api/campaigns/<id>/insights (campaign owner). All text goes in via textContent.
  */
 (() => {
@@ -182,6 +183,24 @@
         }
     }
 
+    /* Bar fill patterns in a colour: 'critical' vertical stripes, 'miss' cross-hatching. Returns the id. */
+    function pattern(defs, kind, key, color) {
+        const id = `party-${kind}-${key}`;
+        if (kind === 'critical') {
+            const node = element('pattern', {id, width: 7, height: 8, patternUnits: 'userSpaceOnUse'});
+            node.append(element('rect', {width: 7, height: 8, fill: color}),
+                element('rect', {x: 4, width: 3, height: 8, fill: C.bg, 'fill-opacity': 0.55}));
+            defs.append(node);
+        } else {
+            const node = element('pattern', {id, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+            node.append(element('rect', {width: 8, height: 8, fill: color, 'fill-opacity': 0.2}),
+                element('rect', {width: 2, height: 8, fill: color, 'fill-opacity': 0.9}),
+                element('rect', {width: 8, height: 2, fill: color, 'fill-opacity': 0.9}));
+            defs.append(node);
+        }
+        return id;
+    }
+
     /* A round upper bound for a chart axis: 10, 20, 25, 50, 100, 200, 250, 500, … */
     function niceMax(value) {
         const power = 10 ** Math.floor(Math.log10(Math.max(1, value)));
@@ -252,7 +271,7 @@
             ['Field medic', medic?.hero, medic && `${number(medic.healing)} HP healed`,
                 medic && (medic.raised ? `Brought ${plural(medic.raised, 'ally')} back on their feet.`.replace('allys', 'allies') : 'Kept the party standing.')],
             ['Sharpshooter', shooter?.hero, shooter && `${percent(shooter.hit_rate)} hit rate`,
-                shooter && `${plural(shooter.hits, 'hit')} out of ${plural(shooter.attacks, 'attack')}, misses counted from Miss rows.`],
+                shooter && `${plural(shooter.hits, 'hit')} out of ${plural(shooter.attacks, 'attack')}, misses counted from the Miss action.`],
             ['Cursed dice', cursed?.hero, cursed && `${number(cursed.misses)} misses in a row`,
                 cursed && 'The longest unbroken run of misses.'],
         ];
@@ -286,43 +305,71 @@
             row.attacks ? `${percent(row.hit_rate)} ${row.hits}/${row.attacks}` : '–', number(row.critical), number(row.foes),
             number(row.downed), row.death_saves[0] || row.death_saves[1] ? `${row.death_saves[0]} / ${row.death_saves[1]}` : '– / –'],
         {colors: [heroColor(row.id)]})));
-        if (!session && data.sessions.length) {
-            card.section('Damage dealt per session');
-            const top = card.y + 16, height = 220, heroes = data.party;
-            const values = data.sessions.map(day => (data.per_session[day]?.party || []).map(row => row.dealt));
-            const max = niceMax(Math.max(10, ...values.flat()));
-            axis(card, top, height, max);
-            const slot = (W - 2 * PAD - 70) / data.sessions.length, bar = Math.min(28, (slot - 16) / Math.max(1, heroes.length));
-            data.sessions.forEach((day, index) => {
-                const start = PAD + 70 + index * slot + (slot - bar * heroes.length) / 2;
-                (data.per_session[day]?.party || []).forEach((row, hero) => {
-                    const value = height * row.dealt / max;
-                    card.rect(start + hero * bar, top + height - value, bar - 3, value, heroColor(row.id), 3);
-                });
-                card.text(PAD + 70 + index * slot + slot / 2, top + height + 24, `S${index + 1}`, {size: 15, color: C.muted, anchor: 'middle'});
-            });
-            card.y = top + height + 24;
-            card.legend(heroes.map(row => ({color: heroColor(row.id), label: row.name})));
-        }
+        /* Damage dealt per session (all sessions only) and Hits and misses side by side, half width each,
+         * with one legend: the heroes' colours and the bar patterns. Hits and misses has one bar per
+         * hero with attacks, in legend order: critical hits (vertical stripes), other hits (solid),
+         * misses (cross-hatched), each in the hero's colour; the counts are on the right. */
         const attackers = rows.filter(row => row.attacks);
-        if (attackers.length) {
-            card.section('Hits and misses');
-            const most = Math.max(...attackers.map(row => row.attacks));
-            const label = Math.min(320, Math.max(150, ...attackers.map(row => measure(row.name, 17, 600) + 24)));
-            for (const row of attackers) {
-                card.y += 18;
-                card.text(PAD, card.y + 20, row.name, {size: 17, weight: 600, max: label - 24});
-                const width = W - 2 * PAD - label - 350, hits = width * row.hits / most, misses = width * row.misses / most;
-                card.rect(PAD + label, card.y + 4, hits, 22, C.hit, 4);
-                card.rect(PAD + label + hits, card.y + 4, misses, 22, C.miss, 4);
-                card.text(W - PAD, card.y + 20, `${plural(row.hits, 'hit')}${row.critical ? ` (${number(row.critical)} critical)` : ''} · ${row.misses} miss${row.misses === 1 ? '' : 'es'}`,
-                    {size: 16, color: C.muted, anchor: 'end'});
-                card.y += 26;
+        const showSessions = !session && data.sessions.length > 0;
+        if (showSessions || attackers.length) {
+            const defs = card.add(element('defs'));
+            const half = (W - 2 * PAD - 40) / 2, left = PAD, right = PAD + half + 40;
+            card.y += 56;
+            const titleY = card.y, top = titleY + 26, height = 220;
+            if (showSessions) card.text(left, titleY, 'Damage dealt per session', {size: 22, weight: 700, color: C.accent, font: SERIF});
+            if (attackers.length) card.text(showSessions ? right : left, titleY, 'Hits and misses', {size: 22, weight: 700, color: C.accent, font: SERIF});
+            if (showSessions) {
+                const values = data.sessions.map(day => (data.per_session[day]?.party || []).map(row => row.dealt));
+                const max = niceMax(Math.max(10, ...values.flat()));
+                for (let index = 0; index <= 5; index += 1) {
+                    const y = top + height - height * index / 5;
+                    card.add(element('line', {x1: left + 44, x2: left + half, y1: y, y2: y, stroke: C.line}));
+                    card.text(left + 36, y + 5, number(Math.round(max * index / 5)), {size: 13, color: C.muted, anchor: 'end'});
+                }
+                const heroes = data.party;
+                const slot = (half - 54) / data.sessions.length, bar = Math.min(22, (slot - 14) / Math.max(1, heroes.length));
+                data.sessions.forEach((day, index) => {
+                    const start = left + 54 + index * slot + (slot - bar * heroes.length) / 2;
+                    (data.per_session[day]?.party || []).forEach((row, hero) => {
+                        const value = height * row.dealt / max;
+                        card.rect(start + hero * bar, top + height - value, bar - 3, value, heroColor(row.id), 3);
+                    });
+                    card.text(left + 54 + index * slot + slot / 2, top + height + 22, `S${index + 1}`, {size: 14, color: C.muted, anchor: 'middle'});
+                });
             }
-            card.y += 18;
-            card.lines(PAD, 'Bar length is the number of attacks. Blue: hits (Damage rows), orange: Miss rows.', W - 2 * PAD, {size: 15, color: C.muted});
+            if (attackers.length) {
+                const x0 = showSessions ? right : left, width = showSessions ? half : W - 2 * PAD;
+                const most = Math.max(...attackers.map(row => row.attacks));
+                const barWidth = width - 162;
+                const step = Math.min(56, (height + 22) / attackers.length), barHeight = Math.min(28, step - 14);
+                attackers.forEach((row, index) => {
+                    const color = heroColor(row.id), y = top + 6 + index * step;
+                    const crits = barWidth * row.critical / most, plain = barWidth * (row.hits - row.critical) / most;
+                    const misses = barWidth * row.misses / most;
+                    if (crits) card.add(element('rect', {x: x0, y, width: crits, height: barHeight, rx: 4,
+                        fill: `url(#${pattern(defs, 'critical', index, color)})`, stroke: color, 'stroke-width': 1}));
+                    if (plain) card.rect(x0 + crits, y, plain, barHeight, color, 4);
+                    if (misses) card.add(element('rect', {x: x0 + crits + plain, y, width: misses, height: barHeight, rx: 4,
+                        fill: `url(#${pattern(defs, 'miss', index, color)})`, stroke: color, 'stroke-width': 1}));
+                    card.text(x0 + width, y + barHeight * 0.7, `${row.hits}${row.critical ? ` (${row.critical} crit)` : ''} / ${row.misses}`,
+                        {size: 16, color: C.text, anchor: 'end', weight: 600});
+                });
+                card.text(x0 + width, top + height + 22, 'hits (critical) / misses', {size: 13, color: C.muted, anchor: 'end'});
+            }
+            card.y = top + height + 22;
+            card.legend(data.party.map(row => ({color: heroColor(row.id), label: row.name})));
+            card.y += 26;
+            const keys = [['critical', 'Critical hits'], [null, 'Hits'], ['miss', 'Misses']];
+            let x = PAD;
+            for (const [kind, label] of keys) {
+                card.add(element('rect', {x, y: card.y - 13, width: 16, height: 16, rx: 3, stroke: C.muted,
+                    fill: kind ? `url(#${pattern(defs, kind, 'key', C.muted)})` : C.muted}));
+                card.text(x + 24, card.y, label, {size: 16, color: C.muted});
+                x += 48 + measure(label, 16);
+            }
         }
-        return card.finish(rows.map(row => `${row.name}: ${number(row.dealt)} damage dealt, hit rate ${percent(row.hit_rate)}`).join('; ') || 'No heroes.');
+        return card.finish(rows.map(row => `${row.name}: ${number(row.dealt)} damage dealt, ${row.hits} hits ` +
+            `(${row.critical} critical), ${row.misses} misses`).join('; ') || 'No heroes.');
     }
 
     function encounterCard(report) {
@@ -460,7 +507,9 @@
     }
 
     /* What the Client Display shows now: {image, title} or null. */
+    let shown = null;
     function displayed(insight) {
+        shown = insight || null;
         $('insightsDisplayState').textContent = insight
             ? `Shown on the display: ${insight.title}.` : 'Nothing is shown on the display.';
         $('insightsHide').hidden = !insight;
@@ -560,9 +609,11 @@
 
     let opener = null;
 
+    /* Closing the modal also takes a shown card off the displays. */
     function close() {
         $('campaignInsightsModal').hidden = true;
         opener?.focus?.();
+        if (shown && data) hideOnDisplay();
     }
 
     async function open(campaign) {
@@ -604,8 +655,9 @@
         if (!button || !$('campaignInsightsModal')) return;
         button.addEventListener('click', () => open(typeof activeCampaign === 'function' ? activeCampaign() : null));
         $('closeCampaignInsights').addEventListener('click', close);
-        $('campaignInsightsModal').addEventListener('keydown', event => {
-            if (event.key === 'Escape') { event.preventDefault(); close(); }
+        // On the document: focus can leave the modal (a button is disabled while a card uploads).
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !$('campaignInsightsModal').hidden) { event.preventDefault(); close(); }
         });
         for (const view of VIEWS) {
             $(`${view}Tab`).addEventListener('click', () => show(view));
