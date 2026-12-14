@@ -239,6 +239,17 @@ class LairOwnerBundleTests(unittest.TestCase):
         imported = {m['id']: m.get('owns_lair') for m in self.c.STORAGE.load_setup(result['campaign_id'], 'default')['monsters']}
         self.assertEqual((imported['dragon'], imported['m']), (True, None))
 
+    def test_a_card_shown_on_the_display_is_not_exported(self):
+        """SG-TODO-043: the Campaign insights card on the displays is temporary."""
+        data = self.c.read_campaigns()
+        meta = data['campaigns'][str(self.c.active_campaign())]
+        meta.update(display_insight='/media/' + 'd' * 32 + '.png', display_insight_title='Campaign recap')
+        self.c.write_campaigns(data)
+        with zipfile.ZipFile(io.BytesIO(self.f.export_bundle())) as archive:
+            campaign = json.loads(archive.read('campaign.json'))['campaign']
+        self.assertNotIn('display_insight', campaign)
+        self.assertNotIn('display_insight_title', campaign)
+
 
 if __name__ == '__main__':
     unittest.main()

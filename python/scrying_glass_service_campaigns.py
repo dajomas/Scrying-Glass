@@ -1,6 +1,7 @@
 """Campaigns services using the live server context."""
 
 from __future__ import annotations
+from .scrying_glass_campaign_display_insight import get as display_insight
 from typing import Any, Literal
 from pathlib import Path
 
@@ -105,6 +106,7 @@ class CampaignsService:
                 'setups': setups,
                 'last_setup': meta.get('last_setup') if meta.get('last_setup') in setups else None,
                 'idle_background': meta.get('idle_background'),  # SG-TODO-039
+                'display_insight': display_insight(meta),  # SG-TODO-043: card shown on the displays
             })
         items.sort(key=lambda x: str(x['name']).casefold())
         from .scrying_glass_campaign_ownership import campaign_payload

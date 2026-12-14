@@ -40,16 +40,5 @@ class AdminPagesMixin:
             return self.context.HTMLResponse(self.context.ADMIN_HTML)
         return self.context.RedirectResponse("/login", 303)
 
-    async def campaign_insights_page(self, request: FastAPIRequest):
-        """SG-TODO-043/044: the Campaign insights page; the data API checks campaign ownership."""
-        session = self.context.auth_session(
-            request.cookies.get(self.context.ADMIN_SESSION_COOKIE, "")
-        )
-        if not session or session["role"] not in {"admin", "superadmin"}:
-            return self.context.RedirectResponse("/login", 303)
-        from pathlib import Path
-        page = Path(__file__).resolve().parent.parent / "templates/insights.html"
-        return self.context.HTMLResponse(page.read_text(encoding="utf-8"))
-
     def admin_get_state(self):
         return self.context.public_state()

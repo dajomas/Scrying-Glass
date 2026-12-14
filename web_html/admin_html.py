@@ -28,6 +28,7 @@ _PARTS = (
     '130_monster_help_modal.html',
     '140_campaign_modal.html',
     '150_campaign_setup_modal.html',
+    '155_campaign_insights_modal.html',
     '160_campaign_delete_modal.html',
     '170_csv_import_modal.html',
     '180_battle_action_modal.html',

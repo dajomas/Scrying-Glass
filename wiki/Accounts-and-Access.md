@@ -64,9 +64,6 @@ The editor follows the selected campaign, even when it is not the active one.
 Ownership and viewer grants are independent: reassigning a campaign keeps its grants. Admins
 can only edit grants of campaigns they own.
 
-A viewer grant also gives read access to the campaign's [Campaign insights](Campaign-Insights),
-including the names of the monsters fought and their XP.
-
 On the Client Display:
 
 - A client without grants sees an access message.

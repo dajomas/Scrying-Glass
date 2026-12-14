@@ -1,4 +1,5 @@
-"""SG-TODO-043: Campaign insights from the activity logs (recap, awards, party, encounters, viewers)."""
+"""SG-TODO-043: Campaign insights from the activity logs (recap, awards, party, encounters) and the
+card shown on the Client Display."""
 import types
 import unittest
 
@@ -163,46 +164,129 @@ class HTTPError(Exception):
         self.status_code = status_code
 
 
-class ClientInsightsTests(unittest.TestCase):
-    """The Client portal endpoint serves only campaigns the signed-in user may view."""
+class DisplayInsightTests(InsightsFixture, unittest.TestCase):
+    """Show on display stores the card on the campaign; every display of the campaign shows it."""
 
-    def handler(self, choices, session={'username': 'pat', 'role': 'client'}):
-        from python import scrying_glass_api_client as client
-        from python import scrying_glass_campaign_viewers as viewer_module
-        calls = []
-        context = types.SimpleNamespace(HTTPException=HTTPError, CLIENT_SESSION_COOKIE='client',
-                                        auth_session=lambda token: session if token == 'ok' else None)
-        access = types.SimpleNamespace(campaign=lambda ident: {'id': ident, 'name': 'X'}, choices=lambda s: choices)
-        original = viewer_module.viewers
-        viewer_module.viewers = lambda ctx: access
-        self.addCleanup(setattr, viewer_module, 'viewers', original)
-        import python.scrying_glass_campaign_insights as insights_module
-        original_insights = insights_module.insights
-        insights_module.insights = lambda ctx, campaign: calls.append(campaign) or {'campaign_id': campaign}
-        self.addCleanup(setattr, insights_module, 'insights', original_insights)
-        api = client.ClientAPI.__new__(client.ClientAPI)
-        api.context = context
-        return api, calls
+    def setUp(self):
+        super().setUp()
+        import tempfile
+        from pathlib import Path
+        self.uploads = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__('shutil').rmtree, self.uploads, True)
+        self.c.UPLOAD_DIR = self.uploads
 
-    def request(self, token='ok'):
-        return types.SimpleNamespace(cookies={'client': token})
+    def image(self):
+        import uuid
+        name = f'{uuid.uuid4().hex}.png'
+        (self.uploads / name).write_bytes(b'\x89PNG\r\n\x1a\n')
+        return f'/media/{name}'
 
-    def test_viewer_with_access(self):
-        api, calls = self.handler([{'id': '7', 'name': 'X'}])
-        self.assertEqual(api.client_campaign_insights('7', self.request()), {'campaign_id': '7'})
-        self.assertEqual(calls, ['7'])
+    def test_show_replace_and_hide(self):
+        from python import scrying_glass_campaign_display_insight as shown
+        first, second = self.image(), self.image()
+        self.assertEqual(shown.put(self.c, self.campaign, first, 'Campaign recap'), {'image': first, 'title': 'Campaign recap'})
+        self.assertEqual(shown.put(self.c, self.campaign, second, 'Something else')['title'], 'Campaign insights')
+        self.assertFalse((self.uploads / first[7:]).exists())  # replaced card's file removed
+        meta = self.c.read_campaigns()['campaigns'][str(self.campaign)]
+        self.assertEqual(shown.get(meta)['image'], second)
+        shown.clear(self.c, self.campaign)
+        self.assertIsNone(shown.get(self.c.read_campaigns()['campaigns'][str(self.campaign)]))
+        self.assertFalse((self.uploads / second[7:]).exists())
 
-    def test_viewer_without_access(self):
-        api, calls = self.handler([{'id': '8', 'name': 'Y'}])
+    def test_only_own_png_uploads(self):
+        from python import scrying_glass_campaign_display_insight as shown
+        for image in ('/media/x.png', 'https://example.test/a.png', '/media/' + 'a' * 32 + '.jpg', None):
+            with self.assertRaises(self.c.HTTPException) as raised:
+                shown.put(self.c, self.campaign, image, 'Campaign recap')
+            self.assertEqual(raised.exception.status_code, 422)
+        self.assertIsNone(shown.get({'display_insight': 'url("/media/x.png")'}))
+
+    def test_live_display_shows_it_during_a_battle(self):
+        from python import scrying_glass_campaign_display_insight as shown
+        image = self.image()
+        shown.put(self.c, self.campaign, image, 'Party performance')
+        self.c.STATE['battle_round'] = 3
+        self.assertEqual(self.c.display_state()['display']['insight'], {'image': image, 'title': 'Party performance'})
+        shown.clear(self.c, self.campaign)
+        self.assertNotIn('insight', self.c.display_state()['display'])
+
+    def test_viewer_of_a_saved_campaign_sees_it(self):
+        from python import scrying_glass_campaign_display_insight as shown
+        from python.scrying_glass_campaign_viewers import viewers
+        other = self.c.STORAGE.create_campaign('Elsewhere', '', 'now')
+        image = self.image()
+        shown.put(self.c, other, image, 'Encounter report')
+        access = viewers(self.c)
+        original = access.choices
+        try:
+            type(access).choices = lambda self, session: [{'id': str(other), 'name': 'Elsewhere'}]
+            self.c.auth_session = lambda token: {'username': 'pat', 'role': 'client'}
+            state = access.state('token', str(other))
+        finally:
+            type(access).choices = original.__func__ if hasattr(original, '__func__') else original
+        self.assertEqual(state['viewer_source'], 'saved')
+        self.assertEqual(state['display']['insight'], {'image': image, 'title': 'Encounter report'})
+
+    def test_campaign_list_reports_the_shown_card(self):
+        from python import scrying_glass_campaign_display_insight as shown
+        image = self.image()
+        shown.put(self.c, self.campaign, image, 'Campaign recap')
+        row = next(item for item in self.c.campaigns_payload()['campaigns'] if item['id'] == str(self.campaign))
+        self.assertEqual(row['display_insight'], {'image': image, 'title': 'Campaign recap'})
+
+
+class DisplayInsightEndpointTests(unittest.TestCase):
+    def setUp(self):
+        from python.scrying_glass_admin_campaigns import AdminCampaignsMixin
+        self.saved, self.changed = [], []
+        self.meta = {'name': 'A'}
+        async def changed():
+            self.changed.append(True)
+        self.c = types.SimpleNamespace(
+            HTTPException=HTTPError, require_campaign=lambda ident: ident, changed=changed,
+            save_image=lambda upload: self.saved.append(upload.filename) or '/media/' + 'c' * 32 + '.png',
+            read_campaigns=lambda: {'campaigns': {'1': self.meta}}, write_campaigns=lambda data: None,
+            UPLOAD_DIR=__import__('pathlib').Path('/nonexistent'))
+        self.handler = AdminCampaignsMixin()
+        self.handler.context = self.c
+
+    def upload(self, name):
+        return types.SimpleNamespace(filename=name)
+
+    def test_show_and_hide(self):
+        import asyncio
+        result = asyncio.run(self.handler.show_campaign_insight('1', self.upload('card.png'), 'Foes defeated and XP'))
+        self.assertEqual(result['display_insight'], {'image': '/media/' + 'c' * 32 + '.png', 'title': 'Foes defeated and XP'})
+        self.assertEqual(self.saved, ['card.png'])
+        result = asyncio.run(self.handler.hide_campaign_insight('1'))
+        self.assertIsNone(result['display_insight'])
+        self.assertEqual(len(self.changed), 2)  # displays are told both times
+
+    def test_only_png(self):
+        import asyncio
         with self.assertRaises(HTTPError) as raised:
-            api.client_campaign_insights('7', self.request())
-        self.assertEqual((raised.exception.status_code, calls), (403, []))
+            asyncio.run(self.handler.show_campaign_insight('1', self.upload('card.jpg'), 'Campaign recap'))
+        self.assertEqual((raised.exception.status_code, self.saved), (422, []))
 
-    def test_signed_out(self):
-        api, calls = self.handler([{'id': '7', 'name': 'X'}])
-        with self.assertRaises(HTTPError) as raised:
-            api.client_campaign_insights('7', self.request('expired'))
-        self.assertEqual(raised.exception.status_code, 401)
+
+class DisplayInsightAccessTests(unittest.TestCase):
+    setUp = ownership_tests.OwnershipTests.setUp
+    tearDown = ownership_tests.OwnershipTests.tearDown
+    request = ownership_tests.OwnershipTests.request
+    call = ownership_tests.OwnershipTests.call
+    grant = ownership_tests.OwnershipTests.grant
+
+    def test_only_the_owner_can_hide(self):
+        from python.scrying_glass_admin_campaigns import AdminCampaignsMixin
+        self.grant(self.a, 'alice'); self.grant(self.b, 'bob')
+        handler = AdminCampaignsMixin(); handler.context = self.c
+        async def changed():
+            return None
+        self.c.changed = changed
+        self.assertIsNone(self.call('alice', f'/api/campaigns/{self.a}/display-insight', handler.hide_campaign_insight, self.a)['display_insight'])
+        with self.assertRaises(ownership_tests.HTTPError) as raised:
+            self.call('alice', f'/api/campaigns/{self.b}/display-insight', handler.hide_campaign_insight, self.b)
+        self.assertEqual(raised.exception.status_code, 403)
 
 
 if __name__ == '__main__':

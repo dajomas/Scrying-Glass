@@ -1,8 +1,8 @@
-/* SG-TODO-043/044: Campaign insights. Five views drawn as SVG cards (campaign recap, session awards,
- * party performance, encounter report, foes defeated and XP); each card downloads as a PNG.
- * The same page serves the Admin listener (campaign owner, /api/campaigns/<id>/insights) and the
- * Client portal (viewer access, /api/insights/<id>), chosen by <body data-portal>.
- * All text goes in via textContent; nothing from the data is parsed as markup.
+/* SG-TODO-043/044: Campaign insights, a modal on the Admin page opened from Campaign Setup.
+ * Five views drawn as SVG cards (campaign recap, session awards, party performance, encounter
+ * report, foes defeated and XP). Each card downloads as a PNG, and Show on display uploads that
+ * same PNG so every Client Display of the campaign shows it full screen until Hide on display.
+ * Data: /api/campaigns/<id>/insights (campaign owner). All text goes in via textContent.
  */
 (() => {
     'use strict';
@@ -454,22 +454,33 @@
         options($('partySession'), sessions);
         options($('encounterSetup'), data.encounters.map((report, index) => [String(index),
             `${setupLabel(report.setup)} · ${sessionsSpan(report.sessions)}`]));
+        displayed(data.display_insight);
         $('insightsViews').hidden = false;
         show(VIEWS.find(view => $(`${view}Tab`).getAttribute('aria-selected') === 'true') || 'recap');
     }
+
+    /* What the Client Display shows now: {image, title} or null. */
+    function displayed(insight) {
+        $('insightsDisplayState').textContent = insight
+            ? `Shown on the display: ${insight.title}.` : 'Nothing is shown on the display.';
+        $('insightsHide').hidden = !insight;
+    }
+
+    const TITLES = {recap: 'Campaign recap', awards: 'Session awards', party: 'Party performance',
+        encounter: 'Encounter report', foes: 'Foes defeated and XP'};
 
     function filename(view) {
         const slug = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         return `${slug(data.campaign_name) || 'campaign'}-${view}.png`;
     }
 
-    async function download(view) {
+    /* The card as a PNG blob at twice its size: the SVG drawn on a canvas. */
+    async function png(view) {
         const svg = $(`${view}Card`)?.querySelector('svg');
-        if (!svg) return;
-        const status = $('insightsStatus');
+        if (!svg) throw new Error('there is no card to show');
+        const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}));
         try {
-            const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
-            const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}));
             const image = new Image();
             await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
             const canvas = document.createElement('canvas');
@@ -478,9 +489,18 @@
             const context = canvas.getContext('2d');
             context.scale(2, 2);
             context.drawImage(image, 0, 0, width, height);
-            URL.revokeObjectURL(url);
             const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
             if (!blob) throw new Error('the browser could not create the image');
+            return blob;
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    async function download(view) {
+        const status = $('insightsStatus');
+        try {
+            const blob = await png(view);
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = filename(view);
@@ -494,29 +514,76 @@
         }
     }
 
-    async function load() {
-        const campaign = new URLSearchParams(location.search).get('campaign');
-        const status = $('insightsStatus');
-        const client = document.body.dataset.portal === 'client';
-        $('insightsBack').href = client ? '/display' : '/';
-        $('insightsBack').textContent = client ? 'Back to the display' : 'Back to the Admin page';
-        for (const view of VIEWS) {
-            $(`${view}Tab`).addEventListener('click', () => show(view));
-            $(`${view}Download`).addEventListener('click', () => download(view));
+    async function request(method, body) {
+        let response;
+        try {
+            response = await fetch(`/api/campaigns/${encodeURIComponent(data.campaign_id)}/display-insight`,
+                {method, body, credentials: 'same-origin'});
+        } catch {
+            throw new Error('Connection to the server was lost.');
         }
-        $('awardsSession').addEventListener('change', () => draw('awards'));
-        $('partySession').addEventListener('change', () => draw('party'));
-        $('encounterSetup').addEventListener('change', () => draw('encounter'));
-        if (!campaign) {
-            status.textContent = client ? 'No campaign chosen. Open Campaign insights from the display.'
-                : 'No campaign chosen. Open Campaign insights from Campaign Setup.';
+        let payload = null;
+        try { payload = await response.json(); } catch { payload = null; }
+        if (!response.ok) throw new Error(typeof payload?.detail === 'string' ? payload.detail : `Request failed (${response.status})`);
+        return payload;
+    }
+
+    async function showOnDisplay(view) {
+        const status = $('insightsStatus'), button = $(`${view}Show`);
+        button.disabled = true;
+        try {
+            const form = new FormData();
+            form.append('image', await png(view), filename(view));
+            form.append('title', TITLES[view]);
+            const payload = await request('POST', form);
+            displayed(payload.display_insight);
+            status.textContent = `${TITLES[view]} is shown on the display.`;
+        } catch (error) {
+            status.textContent = `The card could not be shown on the display: ${error?.message || 'unknown error'}`;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function hideOnDisplay() {
+        const status = $('insightsStatus'), button = $('insightsHide');
+        button.disabled = true;
+        try {
+            displayed((await request('DELETE')).display_insight);
+            status.textContent = 'The display shows the campaign again.';
+        } catch (error) {
+            status.textContent = `The card could not be hidden: ${error?.message || 'unknown error'}`;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    let opener = null;
+
+    function close() {
+        $('campaignInsightsModal').hidden = true;
+        opener?.focus?.();
+    }
+
+    async function open(campaign) {
+        const status = $('insightsStatus');
+        opener = document.activeElement;
+        data = null;
+        $('insightsViews').hidden = true;
+        $('insightsCampaign').textContent = campaign?.name || '';
+        displayed(null);
+        $('campaignInsightsModal').hidden = false;
+        $('closeCampaignInsights').focus();
+        if (!campaign?.id) {
+            status.textContent = 'There is no active campaign.';
             return;
         }
+        status.textContent = 'Loading…';
         try {
             let response;
             try {
-                response = await fetch(client ? `/api/insights/${encodeURIComponent(campaign)}`
-                    : `/api/campaigns/${encodeURIComponent(campaign)}/insights`, {credentials: 'same-origin', cache: 'no-store'});
+                response = await fetch(`/api/campaigns/${encodeURIComponent(campaign.id)}/insights`,
+                    {credentials: 'same-origin', cache: 'no-store'});
             } catch {
                 throw new Error('Connection to the server was lost.');
             }
@@ -532,8 +599,27 @@
         }
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
-    else load();
-    window.scryingCampaignInsights = {render, load, show, download, sessionLabel, dateLabel, wrap,
-        cards: {recapCard, awardsCard, partyCard, encounterCard, foesCard}};
+    function start() {
+        const button = $('openCampaignInsights');
+        if (!button || !$('campaignInsightsModal')) return;
+        button.addEventListener('click', () => open(typeof activeCampaign === 'function' ? activeCampaign() : null));
+        $('closeCampaignInsights').addEventListener('click', close);
+        $('campaignInsightsModal').addEventListener('keydown', event => {
+            if (event.key === 'Escape') { event.preventDefault(); close(); }
+        });
+        for (const view of VIEWS) {
+            $(`${view}Tab`).addEventListener('click', () => show(view));
+            $(`${view}Download`).addEventListener('click', () => download(view));
+            $(`${view}Show`).addEventListener('click', () => showOnDisplay(view));
+        }
+        $('insightsHide').addEventListener('click', hideOnDisplay);
+        $('awardsSession').addEventListener('change', () => draw('awards'));
+        $('partySession').addEventListener('change', () => draw('party'));
+        $('encounterSetup').addEventListener('change', () => draw('encounter'));
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+    window.scryingCampaignInsights = {open, close, render, show, download, showOnDisplay, hideOnDisplay, png,
+        sessionLabel, dateLabel, wrap, cards: {recapCard, awardsCard, partyCard, encounterCard, foesCard}};
 })();

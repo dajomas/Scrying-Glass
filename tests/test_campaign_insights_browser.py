@@ -1,10 +1,13 @@
-"""SG-TODO-043: the Campaign insights page in a browser (views, controls, PNG download, Client portal).
+"""SG-TODO-043: the Campaign insights modal in a browser (views, controls, PNG download, Show and
+Hide on display) and the card on the Client Display.
 
-Requires Playwright and its Chromium browser. The page is served from a stub origin; the data is the
-real insights of the two-session campaign in test_campaign_insights.
+Requires Playwright and its Chromium browser. The modal is served from a stub origin; the data is
+the real insights of the two-session campaign in test_campaign_insights.
 """
 import json
+import struct
 import unittest
+import zlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -40,27 +43,35 @@ class InsightsPageTests(unittest.TestCase):
         cls.browser.close()
         cls.p.stop()
 
-    def open(self, portal='admin', status=200, body=None):
-        html = (ROOT / 'templates/insights.html').read_text(encoding='utf-8')
-        html = html.replace('<script src="/static/campaign-insights.js?v=3" defer></script>', '')
-        html = html.replace('data-portal="admin"', f'data-portal="{portal}"')
+    def open(self, status=200, body=None, campaign={'id': '1', 'name': 'Ashen Vale'}):
+        modal = (ROOT / 'templates/admin/155_campaign_insights_modal.html').read_text(encoding='utf-8')
+        html = ('<!doctype html><html><body><button id="openCampaignInsights" type="button">Campaign insights</button>'
+                + modal + '</body></html>')
         context = self.browser.new_context(accept_downloads=True)
         self.addCleanup(context.close)
         page = context.new_page()
         self.requests = []
 
         def serve(route):
-            url = route.request.url
-            if url.startswith('http://insights.test/insights'):
+            request = route.request
+            if request.url == 'http://insights.test/':
                 return route.fulfill(body=html, content_type='text/html')
-            if '/api/' in url:
-                self.requests.append(url)
+            if '/display-insight' in request.url:
+                self.requests.append((request.method, request.url, request.post_data_buffer))
+                shown = ({'image': '/media/' + 'a' * 32 + '.png', 'title': 'Party performance'}
+                         if request.method == 'POST' else None)
+                return route.fulfill(content_type='application/json',
+                                     body=json.dumps({'campaign_id': '1', 'display_insight': shown}))
+            if '/api/' in request.url:
+                self.requests.append((request.method, request.url, None))
                 return route.fulfill(status=status, content_type='application/json',
                                      body=json.dumps(self.data if body is None else body))
             return route.fulfill(status=404, body='')
         page.route('**/*', serve)
-        page.goto('http://insights.test/insights?campaign=1')
+        page.goto('http://insights.test/')
+        page.evaluate('campaign => { window.activeCampaign = () => campaign; }', campaign)
         page.add_script_tag(content=(ROOT / 'static/campaign-insights.js').read_text(encoding='utf-8'))
+        page.click('#openCampaignInsights')
         return page
 
     def card_text(self, page, view):
@@ -69,13 +80,14 @@ class InsightsPageTests(unittest.TestCase):
     def test_recap_is_the_first_view(self):
         page = self.open()
         page.wait_for_selector('#recapCard svg')
-        self.assertEqual(self.requests, ['http://insights.test/api/campaigns/1/insights'])
+        self.assertEqual(self.requests, [('GET', 'http://insights.test/api/campaigns/1/insights', None)])
+        self.assertTrue(page.locator('#campaignInsightsModal').is_visible())
         text = self.card_text(page, 'recap')
         for part in ('Ashen Vale', 'Sessions 1–2 · 2 encounters · 3 heroes', '128', '1,300 XP earned', '70%',
                      '7 hits (2 critical) · 3 misses', 'Borin → Ogre', 'Cara held on at 0 HP with one failed death save'):
             self.assertIn(part, text)
         self.assertEqual(page.locator('#recapTab').get_attribute('aria-selected'), 'true')
-        self.assertEqual(page.locator('#insightsBack').get_attribute('href'), '/')
+        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Nothing is shown on the display.')
         self.assertTrue(page.locator('#recapCard svg').get_attribute('aria-label').startswith('Campaign recap. 128 damage dealt'))
 
     def test_tabs_and_session_choice(self):
@@ -125,18 +137,46 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(width, 2400)  # twice the 1200-pixel card
         self.assertEqual(page.locator('#insightsStatus').text_content(), 'Downloaded ashen-vale-foes.png.')
 
-    def test_client_portal(self):
-        page = self.open(portal='client')
+    def test_show_and_hide_on_display(self):
+        page = self.open()
         page.wait_for_selector('#recapCard svg')
-        self.assertEqual(self.requests, ['http://insights.test/api/insights/1'])
-        self.assertEqual(page.locator('#insightsBack').get_attribute('href'), '/display')
-        self.assertEqual(page.locator('#insightsBack').text_content(), 'Back to the display')
+        page.click('#partyTab')
+        page.click('#partyShow')
+        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('is shown')")
+        method, url, body = self.requests[-1]
+        self.assertEqual((method, url), ('POST', 'http://insights.test/api/campaigns/1/display-insight'))
+        self.assertIn(b'filename="ashen-vale-party.png"', body)
+        self.assertIn(b'\x89PNG\r\n\x1a\n', body)
+        self.assertIn(b'Party performance', body)
+        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Shown on the display: Party performance.')
+        self.assertTrue(page.locator('#insightsHide').is_visible())
+        page.click('#insightsHide')
+        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('again')")
+        self.assertEqual(self.requests[-1][:2], ('DELETE', 'http://insights.test/api/campaigns/1/display-insight'))
+        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Nothing is shown on the display.')
+        self.assertFalse(page.locator('#insightsHide').is_visible())
+
+    def test_close_and_reopen(self):
+        page = self.open()
+        page.wait_for_selector('#recapCard svg')
+        page.keyboard.press('Escape')
+        self.assertFalse(page.locator('#campaignInsightsModal').is_visible())
+        self.assertEqual(page.evaluate('document.activeElement.id'), 'openCampaignInsights')
+        page.click('#openCampaignInsights')
+        page.wait_for_selector('#recapCard svg')
+        page.click('#closeCampaignInsights')
+        self.assertFalse(page.locator('#campaignInsightsModal').is_visible())
+
+    def test_no_active_campaign(self):
+        page = self.open(campaign=None)
+        self.assertEqual(page.locator('#insightsStatus').text_content(), 'There is no active campaign.')
+        self.assertEqual(self.requests, [])
 
     def test_refusal_is_shown(self):
-        page = self.open(portal='client', status=403, body={'detail': 'You do not have viewer access to this campaign'})
+        page = self.open(status=403, body={'detail': 'This campaign is not assigned to you'})
         page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('could not')")
         self.assertEqual(page.locator('#insightsStatus').text_content(),
-                         'Campaign insights could not be loaded: You do not have viewer access to this campaign')
+                         'Campaign insights could not be loaded: This campaign is not assigned to you')
         self.assertFalse(page.locator('#insightsViews').is_visible())
 
     def test_empty_campaign(self):
@@ -179,22 +219,49 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(shortened.locator('title').text_content(), 'Johannes de Doper van Oud-Beijerland')
 
 
-class ClientInsightsLinkTests(unittest.TestCase):
-    """The Client portal toolbar links to the insights of the selected campaign."""
+def png(width, height):
+    """A plain grey PNG of the given size."""
+    chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    rows = b''.join(b'\x00' + b'\x80' * width for _ in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
-    def test_link_follows_the_selected_campaign(self):
+
+class DisplayInsightTests(unittest.TestCase):
+    """The Client Display shows the card the Admin chose, full screen, until it is hidden."""
+
+    def test_overlay_follows_the_state(self):
+        html = (ROOT / 'web_html/client_html.py').read_text(encoding='utf-8')
+        overlay = html[html.index('<div id="displayInsight"'):html.index('</div>', html.index('<div id="displayInsight"')) + 6]
+        css = (ROOT / 'static/display-insight.css').read_text(encoding='utf-8')
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page()
-            page.set_content('<button id="clientCampaign">Campaign</button>'
-                             '<a id="clientInsights" href="/insights" hidden>Campaign insights</a>')
-            page.add_script_tag(content=(ROOT / 'static/viewer-campaigns.js').read_text(encoding='utf-8'))
-            render = 'state=>window.renderViewerCampaignSelection(state)'
-            page.evaluate(render, {'viewer_campaigns': [{'id': '7', 'name': 'A'}], 'campaign': {'id': '7', 'name': 'A'}})
-            self.assertTrue(page.locator('#clientInsights').is_visible())
-            self.assertEqual(page.locator('#clientInsights').get_attribute('href'), '/insights?campaign=7')
-            page.evaluate(render, {'viewer_campaigns': [], 'campaign': None})
-            self.assertFalse(page.locator('#clientInsights').is_visible())
+            tall = png(1200, 2400)  # a card taller than the screen
+            page.route('**/*', lambda route: route.fulfill(body=tall, content_type='image/png')
+                       if '/media/' in route.request.url else route.fulfill(body='<!doctype html>', content_type='text/html'))
+            page.goto('http://display.test/')
+            page.set_content(f'<style>{css}</style><main>battle</main>{overlay}')
+            page.add_script_tag(content=(ROOT / 'static/display-insight.js').read_text(encoding='utf-8'))
+            render = 'state => window.renderDisplayInsight(state)'
+            image = '/media/' + 'b' * 32 + '.png'
+            page.evaluate(render, {'display': {'insight': {'image': image, 'title': 'Campaign recap'}}})
+            self.assertTrue(page.locator('#displayInsight').is_visible())
+            self.assertEqual(page.locator('#displayInsightImage').get_attribute('src'), image)
+            self.assertEqual(page.locator('#displayInsightImage').get_attribute('alt'), 'Campaign insights: Campaign recap')
+            box = page.locator('#displayInsight').bounding_box()
+            viewport = page.viewport_size
+            self.assertEqual((box['width'], box['height']), (viewport['width'], viewport['height']))
+            page.wait_for_function("document.getElementById('displayInsightImage').complete")
+            picture = page.locator('#displayInsightImage').bounding_box()
+            self.assertGreater(picture['height'], 0)
+            self.assertLessEqual(picture['y'] + picture['height'], viewport['height'])  # never cropped
+            self.assertLessEqual(picture['x'] + picture['width'], viewport['width'])
+            page.evaluate(render, {'display': {'insight': {'image': 'https://example.test/x.png', 'title': 'X'}}})
+            self.assertFalse(page.locator('#displayInsight').is_visible())  # only the campaign's own PNGs
+            page.evaluate(render, {'display': {}})
+            self.assertFalse(page.locator('#displayInsight').is_visible())
+            self.assertIsNone(page.locator('#displayInsightImage').get_attribute('src'))
             browser.close()
 
 

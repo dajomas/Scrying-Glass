@@ -1,7 +1,6 @@
 (() => {
     'use strict';
     const heading=document.getElementById('clientCampaign');
-    const insights=document.getElementById('clientInsights');  // SG-TODO-043: insights of the selected campaign
     const dialog=document.createElement('dialog');dialog.id='viewerCampaignDialog';
     dialog.setAttribute('aria-labelledby','viewerCampaignTitle');
     const title=document.createElement('h2');title.id='viewerCampaignTitle';title.textContent='Select campaign';
@@ -25,7 +24,6 @@
             if(!selected)heading.textContent=choices.length?'Select campaign':'No campaign access';
         }
         notice.textContent=state.viewer_access_message||'';
-        if(insights){insights.hidden=!selected;insights.href=selected?'/insights?campaign='+encodeURIComponent(selected):'/insights';}
         if(!choices.length&&heading)heading.textContent=notice.textContent||'No campaign access';
         const signature=JSON.stringify([choices,selected]);
         if(list.dataset.signature!==signature){

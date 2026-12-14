@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 from playwright.sync_api import expect
 
 from conftest import ACCOUNTS
-from helpers import grant_viewer
+from helpers import grant_viewer, open_workflow
 
 
 def status(url):
@@ -127,19 +127,24 @@ def test_viewer_access_grant_and_revoke(sessions, server):
     expect(campaign).not_to_contain_text("Default", timeout=10000)
 
 
-def test_viewer_sees_campaign_insights(sessions, server):
-    """A player with viewer access opens Campaign insights from the display (SG-TODO-043)."""
+def test_admin_shows_campaign_insights_on_the_display(sessions, server):
+    """The Admin shows an insights card full screen on the Client Display and hides it (SG-TODO-043)."""
     dm = sessions("dm").login("admin")
     grant_viewer(dm, ACCOUNTS["client"][0])
     viewer = sessions("viewer").login("client", portal="client")
-    link = viewer.locator("#clientInsights")
-    expect(link).to_be_visible()
-    expect(link).to_have_attribute("href", re.compile(r"^/insights\?campaign=\d+$"))
-    with viewer.context.expect_page() as opened:
-        link.click()
-    insights = opened.value
-    expect(insights.locator("#recapCard svg")).to_be_visible()
-    expect(insights.locator("#insightsBack")).to_have_attribute("href", "/display")
-    other = viewer.evaluate("fetch('/api/insights/999999').then(r => r.status)")
-    assert other in (403, 404)
-    insights.close()
+    overlay = viewer.locator("#displayInsight")
+    expect(overlay).to_be_hidden()
+    open_workflow(dm, "campaign")
+    dm.click("#openCampaignInsights")
+    expect(dm.locator("#recapCard svg")).to_be_visible()
+    dm.click("#recapShow")
+    expect(dm.locator("#insightsDisplayState")).to_have_text("Shown on the display: Campaign recap.")
+    expect(overlay).to_be_visible()
+    image = viewer.locator("#displayInsightImage")
+    expect(image).to_have_attribute("src", re.compile(r"^/media/[0-9a-f]{32}\.png$"))
+    expect(image).to_have_attribute("alt", "Campaign insights: Campaign recap")
+    assert viewer.evaluate("document.getElementById('displayInsightImage').naturalWidth") == 2400
+    dm.click("#insightsHide")
+    expect(dm.locator("#insightsDisplayState")).to_have_text("Nothing is shown on the display.")
+    expect(overlay).to_be_hidden()
+    assert viewer.evaluate("fetch('/insights').then(r => r.status)") == 404  # no players' insights page

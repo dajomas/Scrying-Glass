@@ -1,17 +1,20 @@
 # Campaign insights
 
 Campaign insights are reports built from the activity logs of all setups of a campaign. Each view is
-a card that can be downloaded as a PNG image to share.
+a card that can be downloaded as a PNG image or shown to the players on the Client Display.
 
-- **Admin page:** **Campaign insights** in Campaign Setup opens `/insights?campaign=<id>` for the
-  active campaign in a new tab. Only the campaign's owner (and superadmins) can open it.
-- **Client portal:** players with viewer access to the campaign (and its owner) get a
-  **Campaign insights** link in the display toolbar. It opens the same views, read-only, with the
-  same downloads. See [Client Display](Client-Display#campaign-insights).
+**Campaign insights** in Campaign Setup opens them for the active campaign in a modal on the Admin
+page. Only the campaign's owner (and superadmins) can open them.
 
-The page has five tabs. **Download PNG** saves the card shown as `<campaign>-<view>.png`, at twice
-the card's size. Columns widen for long names; a name that is still too long is shortened with "…"
-(hover it on the page to see it in full).
+The modal has five tabs. Each has:
+
+- **Show on display:** the card fills every [Client Display](Client-Display#campaign-insights) of
+  this campaign until **Hide on display**, during a battle or not. Showing another card replaces it.
+  The top of the modal says which card is shown.
+- **Download PNG:** saves the card as `<campaign>-<view>.png`, at twice the card's size.
+
+Players see only the card's image; there is no insights page for them. Columns widen for long names;
+a name that is still too long is shortened with "…" (hover it in the modal to see it in full).
 
 ## Counting rules
 

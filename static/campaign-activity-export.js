@@ -1,7 +1,6 @@
 /* SG-TODO-040: Campaign Setup - export the activity logs of every setup of the active campaign in
  * one CSV or JSON file (with a Setup column). Downloads through fetch so a refusal is shown in the
  * Campaign Setup notification instead of replacing the page.
- * SG-TODO-044: Campaign insights opens the insights page of the active campaign in a new tab.
  */
 (() => {
     'use strict';
@@ -57,17 +56,7 @@
         }
     }
 
-    function openInsights() {
-        const campaign = typeof activeCampaign === 'function' ? activeCampaign() : null;
-        if (!campaign) {
-            $('campaignNotification').textContent = 'Campaign insights: there is no active campaign.';
-            return;
-        }
-        window.open(`/insights?campaign=${encodeURIComponent(campaign.id)}`, '_blank', 'noopener');
-    }
-
     function start() {
-        $('openCampaignInsights')?.addEventListener('click', openInsights);
         for (const [id, format] of [['exportCampaignLogsCsv', 'csv'], ['exportCampaignLogsJson', 'json']]) {
             const button = $(id);
             if (button) button.addEventListener('click', () => download(format, button));
@@ -75,5 +64,5 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
-    window.scryingCampaignActivityExport = {download, openInsights};
+    window.scryingCampaignActivityExport = {download};
 })();

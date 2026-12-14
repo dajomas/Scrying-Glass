@@ -35,8 +35,8 @@ campaign background is kept in [campaign bundles](Undo-Checkpoints-and-Bundles#c
 active campaign in one file; see [Activity log](Activity-Log#export-and-clear).
 
 **Campaign insights** opens reports built from those logs (campaign recap, session awards, party
-performance, encounter reports, foes defeated and XP), each downloadable as a PNG; see
-[Campaign insights](Campaign-Insights).
+performance, encounter reports, foes defeated and XP) in a modal; each card can be downloaded as a
+PNG or shown on the Client Display. See [Campaign insights](Campaign-Insights).
 
 ## Campaign monsters
 

@@ -29,10 +29,12 @@ Answered by the user:
 - All five mocked-up views are wanted: campaign recap card, session awards, party performance,
   encounter report, and foes defeated and XP ([SG-TODO-044](../history/480-foes-defeated-xp.md), done).
 - They live on a new Admin page, Campaign insights, opened from Campaign Setup for the campaign's
-  owner (superadmins too).
+  owner (superadmins too). Changed 2026-12-14: a modal on the Admin page instead of a separate page.
 - Sessions are the calendar days of the entries: all entries on one day are one session.
 - Sharing: each card can be downloaded as a PNG image, and players with viewer access to the
-  campaign see the same views read-only on the Client portal, with the same downloads.
+  campaign see the same views read-only on the Client portal, with the same downloads. Changed
+  2026-12-14: the Admin shows a card on the Client Display instead: full screen until hidden, at any
+  time (battle or not), on every display of the campaign; players get no insights page of their own.
 - Critical hits and misses are reported as recorded (the DM is assumed to use the Critical hit
   checkbox and the Miss action); per-round charts use the logged round (SG-TODO-042).
 
@@ -40,8 +42,10 @@ Answered by the user:
 
 SG-TODO-044 (2026-12-14) created the page `/insights?campaign=<id>` with its first view, Foes
 defeated and XP, opened by **Campaign insights** in Campaign Setup ([handover 910](../handover/910-foes-defeated-xp.md)).
-SG-TODO-043 (2026-12-14) added the other four views, PNG downloads and the read-only Client portal
-page for players with viewer access, including the foes view ([handover 920](../handover/920-campaign-insights.md)).
+SG-TODO-043 (2026-12-14) added the other four views and PNG downloads. After the first version the
+user clarified (2026-12-14): Campaign insights is a modal on the Admin page, and the Admin shows a card
+full screen on every Client Display of the campaign until hidden (battle or not); players get no
+insights page of their own ([handover 920](../handover/920-campaign-insights.md)).
 
 ## Depends on
 

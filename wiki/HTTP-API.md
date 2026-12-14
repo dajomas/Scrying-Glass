@@ -16,7 +16,6 @@ exact reference; this page is an overview.
 | POST | `/logout` |
 | GET | `/` (battle Admin) |
 | GET | `/users` (User management) |
-| GET | `/insights?campaign=<id>` (Campaign insights) |
 | GET | `/api/state` |
 | GET | `/api/me` |
 
@@ -31,7 +30,8 @@ exact reference; this page is an overview.
 | POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
 | GET | `/api/campaigns/{campaign_id}/activity-logs.csv`, `/api/campaigns/{campaign_id}/activity-logs.json` (all setups, with `setup`) |
 | GET | `/api/campaigns/{campaign_id}/foes-defeated` (foes defeated and XP: totals, `creatures`, `sessions`, `foes`) |
-| GET | `/api/campaigns/{campaign_id}/insights` (Campaign insights: `recap`, `awards`, `party`, `per_session`, `encounters`, `foes`) |
+| GET | `/api/campaigns/{campaign_id}/insights` (Campaign insights: `recap`, `awards`, `party`, `per_session`, `encounters`, `foes`, `display_insight`) |
+| POST, DELETE | `/api/campaigns/{campaign_id}/display-insight` (show a card on the Client Display: multipart `image` PNG and `title`; DELETE hides it) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |
@@ -147,8 +147,7 @@ See [Statblock pipeline](Statblock-Pipeline#api-contract) for the contract.
 ## Client Display listener (default 3100)
 
 `GET /`, `GET`/`POST /login`, `GET /display`, `GET /api/state`, `POST /logout` and the WebSocket
-`/ws`. `GET /insights?campaign=<id>` is the read-only Campaign insights page and
-`GET /api/insights/{campaign_id}` its data, for campaigns the signed-in user may view (403 otherwise). `/static` and `/media` are mounted on both the Admin and Client listeners.
+`/ws`. `/static` and `/media` are mounted on both the Admin and Client listeners.
 
 ## Statblock listener (default 3200)
 

@@ -6,10 +6,9 @@ all of them (see [Accounts and access](Accounts-and-Access#viewer-access)).
 
 ## Campaign insights
 
-When a campaign is selected, **Campaign insights** in the toolbar opens that campaign's
-[Campaign insights](Campaign-Insights) in a new tab: the same five views as on the Admin page,
-read-only, with the same PNG downloads. The page is `/insights?campaign=<id>` on the Client listener;
-another campaign's insights are refused.
+When the Admin shows a [Campaign insights](Campaign-Insights) card with **Show on display**, it fills
+every Client Display of that campaign, scaled to fit the screen, until the Admin hides it. This works
+during a battle too; the battle view returns when the card is hidden.
 
 ## What it shows
 

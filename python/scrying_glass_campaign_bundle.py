@@ -165,7 +165,9 @@ def export_bundle(context):
     setups={name:load_setup_private(context.STORAGE,campaign,name) for name in context.STORAGE.list_setups(campaign)}
     encounter=copy.deepcopy(context.STATE)
     private={'setups':{name:prepare_capture(state) for name,state in setups.items()},'encounter':prepare_capture(encounter)}
-    payload={'format':'scrying-glass-campaign','version':1,'campaign':context.read_campaigns()['campaigns'][campaign],'characters':context.STORAGE.load_characters(campaign) or [],'setups':{name:dict(state) for name,state in setups.items()},'encounter':dict(encounter)}
+    # SG-TODO-043: a Campaign insights card shown on the displays is temporary and not exported.
+    metadata={key:value for key,value in context.read_campaigns()['campaigns'][campaign].items() if key not in ('display_insight','display_insight_title')}
+    payload={'format':'scrying-glass-campaign','version':1,'campaign':metadata,'characters':context.STORAGE.load_characters(campaign) or [],'setups':{name:dict(state) for name,state in setups.items()},'encounter':dict(encounter)}
     if private['encounter'] or any(private['setups'].values()):
         payload.update(version=2,statblocks=private)
     media=set()

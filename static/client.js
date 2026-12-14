@@ -131,6 +131,7 @@ function renderClientCampaign(state) {
 }
 function render(state) {
     renderClientCampaign(state);
+    window.renderDisplayInsight?.(state);  // SG-TODO-043: Campaign insights card shown by the Admin
     applyBattleOrderFontSize(state.display);
 
     // SG-TODO-039: outside battles a campaign background replaces the display.
