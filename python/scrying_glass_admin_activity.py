@@ -108,6 +108,11 @@ class AdminActivityMixin:
         return self.context.Response(content=json_text(self.context, ident), media_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "json")}"'})
 
+    async def campaign_foes_defeated(self, campaign_id: str) -> dict[str, Any]:
+        """SG-TODO-044: foes defeated and their XP for the whole party of a campaign."""
+        from .scrying_glass_campaign_foes import overview
+        return overview(self.context, self.context.require_campaign(campaign_id))
+
     async def clear_activity_log(self) -> dict[str, int]:
         """Clear runtime and active saved-setup logs without saving other edits."""
         cleared = len(self.context.STATE["activity_log"])

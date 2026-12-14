@@ -330,3 +330,39 @@ def test_log_records_rounds_turns_and_critical_hits(sessions):
     ]
     show_rosters(page)
     expect(page.locator("#activityLog .activity-critical")).to_have_text("critical hit")
+
+
+def test_campaign_insights_counts_defeated_foes_and_lair_owner(sessions):
+    """A killed monster appears in Campaign insights; the lair can belong to a monster (SG-TODO-044)."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),), monsters=(("Orc", 10, 15), ("Ogre", 5, 30)))
+    lair = page.evaluate("""async () => {
+        const response = await fetch('/api/lairs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name: 'Cave'})});
+        return response.json();
+    }""")
+    ogre = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.monsters.find(m => m.name === 'Ogre').id)")
+    status = page.evaluate("""async ([lair, ogre]) => (await fetch('/api/lairs/' + lair, {method: 'PATCH',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({owner_id: ogre})})).status""", [lair["id"], ogre])
+    assert status == 200
+    page.reload()
+    expect(page.locator("#lairOwner")).to_have_value(ogre)
+    expect(page.locator("#lairOwner option", has_text="Ogre")).to_have_count(1)
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=20)
+    apply_actions(page)
+    page.click("#closeBattleActions")
+    open_workflow(page, "campaign")
+    with page.context.expect_page() as opened:
+        page.click("#openCampaignInsights")
+    insights = opened.value
+    insights.wait_for_load_state()
+    assert "/insights?campaign=" in insights.url
+    expect(insights.locator("#foesView")).to_be_visible()
+    expect(insights.locator("#foesDefeated")).to_have_text("1")
+    expect(insights.locator("#foesUnknown")).to_have_text("1")
+    expect(insights.locator("#foesRows tr")).to_have_count(1)
+    expect(insights.locator("#foesRows tr td").nth(2)).to_have_text("unknown")
+    expect(insights.locator("#foesSessions li")).to_have_count(1)
+    insights.close()

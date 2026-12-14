@@ -58,6 +58,6 @@ def install_logout(context, app, cookie_name):
     @app.middleware("http")
     async def prevent_session_page_caching(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path in {"/", "/display", "/users", "/login", "/logout"} or request.url.path.startswith("/api/"):
+        if request.url.path in {"/", "/display", "/users", "/insights", "/login", "/logout"} or request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response

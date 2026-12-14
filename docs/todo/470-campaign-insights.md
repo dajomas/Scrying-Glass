@@ -34,6 +34,11 @@ Answered by the user:
 - Critical hits and misses are reported as recorded (the DM is assumed to use the Critical hit
   checkbox and the Miss action); per-round charts use the logged round (SG-TODO-042).
 
+## Progress
+
+SG-TODO-044 (2026-12-14) created the page `/insights?campaign=<id>` with its first view, Foes
+defeated and XP, opened by **Campaign insights** in Campaign Setup ([handover 910](../handover/910-foes-defeated-xp.md)).
+
 ## Depends on
 
 SG-TODO-041 and SG-TODO-042 for critical hits and rounds; SG-TODO-044 for the fifth view.

@@ -6,7 +6,8 @@
 
 SG-TODO-044 - proposed 2026-12-13 by the user: "An overview and summary of monsters killed and
 their XP (if known from the statsblock) (Total, not per PC)". Mocked up on the design canvas as
-"Foes defeated and XP". Open; decisions taken 2026-12-13, not started.
+"Foes defeated and XP". Decisions taken 2026-12-13. Implemented 2026-12-14 ([handover 910](../handover/910-foes-defeated-xp.md));
+open until CI, e2e and the user's live test confirm it.
 
 ## Current state
 
@@ -30,3 +31,11 @@ Answered by the user:
   that monster's statblock has a lair XP (5e.tools `xpLair`) and it dies in that encounter, the lair
   XP counts.
 - The overview is the fifth view of Campaign insights (SG-TODO-043), whole party only.
+
+Defaults chosen during implementation (not asked; can be changed):
+
+- A foe counts when the last state its encounter's log records is dead and, while it is still in the
+  encounter, it is dead now; an undone kill or a creature revived and left alive does not count.
+- Kinds of creature are grouped by species (or name when there is none).
+- Sessions are calendar days in the server's time zone.
+- The Campaign insights page starts with this view; SG-TODO-043 adds the others.

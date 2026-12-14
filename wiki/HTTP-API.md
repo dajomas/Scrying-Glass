@@ -16,6 +16,7 @@ exact reference; this page is an overview.
 | POST | `/logout` |
 | GET | `/` (battle Admin) |
 | GET | `/users` (User management) |
+| GET | `/insights?campaign=<id>` (Campaign insights) |
 | GET | `/api/state` |
 | GET | `/api/me` |
 
@@ -29,6 +30,7 @@ exact reference; this page is an overview.
 | PATCH | `/api/campaigns/{campaign_id}/idle-background` (`{background}`; `null` removes it) |
 | POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
 | GET | `/api/campaigns/{campaign_id}/activity-logs.csv`, `/api/campaigns/{campaign_id}/activity-logs.json` (all setups, with `setup`) |
+| GET | `/api/campaigns/{campaign_id}/foes-defeated` (foes defeated and XP: totals, `creatures`, `sessions`, `foes`) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |
@@ -92,7 +94,7 @@ exact reference; this page is an overview.
 | POST | `/api/checkpoints/{ident}/restore` |
 | GET, POST | `/api/campaign-bundle` |
 | POST | `/api/lairs` |
-| PATCH, DELETE | `/api/lairs/{ident}` |
+| PATCH, DELETE | `/api/lairs/{ident}` (`owner_id`: the monster the lair belongs to, or `null`) |
 | POST | `/api/lairs/{ident}/actions` |
 
 ### Display and activity log

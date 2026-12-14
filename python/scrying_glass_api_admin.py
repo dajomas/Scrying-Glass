@@ -19,6 +19,7 @@ ADMIN_ROUTES = (
     ('/login', 'admin_login_get', 'GET', False),
     ('/login', 'admin_login_post', 'POST', False),
     ('/', 'admin_home', 'GET', False),
+    ('/insights', 'campaign_insights_page', 'GET', False),
     ('/api/state', 'admin_get_state', 'GET', True),
     ('/api/monsters/lookup', 'monster_lookup_candidates', 'GET', True),
     ('/api/dndbeyond/monster-stats', 'dndbeyond_monster_stats', 'GET', True),
@@ -67,6 +68,7 @@ ADMIN_ROUTES = (
     ('/api/activity-log/clear', 'clear_activity_log', 'POST', True),
     ('/api/campaigns/{campaign_id}/activity-logs.csv', 'export_campaign_activity_log_csv', 'GET', True),
     ('/api/campaigns/{campaign_id}/activity-logs.json', 'export_campaign_activity_log_json', 'GET', True),
+    ('/api/campaigns/{campaign_id}/foes-defeated', 'campaign_foes_defeated', 'GET', True),
 )
 class AdminAPI(AdminPagesMixin, AdminDisplayMixin, AdminSetupsMixin, AdminCampaignsMixin, AdminMonstersMixin, AdminCharactersMixin, AdminCombatantsMixin, AdminBattleMixin, AdminActivityMixin):
     """Compose domain handlers into the existing admin API interface."""

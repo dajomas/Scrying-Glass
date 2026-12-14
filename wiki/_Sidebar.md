@@ -17,6 +17,7 @@
 - [Lair actions](Lair-Actions)
 - [Client Display](Client-Display)
 - [Activity log](Activity-Log)
+- [Campaign insights](Campaign-Insights)
 - [Undo, checkpoints and bundles](Undo-Checkpoints-and-Bundles)
 - [Troubleshooting](Troubleshooting)
 
