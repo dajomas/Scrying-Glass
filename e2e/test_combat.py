@@ -1,4 +1,5 @@
 """Combat flow against a real server (SG-TODO-021 Stage 3)."""
+import re
 from playwright.sync_api import expect
 
 from helpers import (admin, hp_cell, open_workflow, option_value, prepare_battle, row, show_rosters,
@@ -359,10 +360,14 @@ def test_campaign_insights_counts_defeated_foes_and_lair_owner(sessions):
     insights = opened.value
     insights.wait_for_load_state()
     assert "/insights?campaign=" in insights.url
-    expect(insights.locator("#foesView")).to_be_visible()
-    expect(insights.locator("#foesDefeated")).to_have_text("1")
-    expect(insights.locator("#foesUnknown")).to_have_text("1")
-    expect(insights.locator("#foesRows tr")).to_have_count(1)
-    expect(insights.locator("#foesRows tr td").nth(2)).to_have_text("unknown")
-    expect(insights.locator("#foesSessions li")).to_have_count(1)
+    expect(insights.locator("#recapCard svg")).to_be_visible()
+    expect(insights.locator("#recapCard svg")).to_contain_text("1 · 1 encounter")
+    insights.click("#foesTab")
+    card = insights.locator("#foesCard svg")
+    expect(card).to_contain_text("Foes defeated")
+    expect(card).to_contain_text("no statblock")
+    expect(card).to_contain_text("unknown")
+    expect(card).to_have_attribute("aria-label", re.compile(r"1 foes defeated, 0 XP, 1 with unknown XP"))
+    insights.click("#partyTab")
+    expect(insights.locator("#partyCard svg")).to_contain_text("100% 1/1")
     insights.close()

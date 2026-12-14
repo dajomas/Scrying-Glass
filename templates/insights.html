@@ -7,46 +7,58 @@
     <title>Scrying Glass - Campaign insights</title>
     <link rel="stylesheet" href="/static/glass-theme.css?v=1">
     <link rel="stylesheet" href="/static/admin.css">
-    <link rel="stylesheet" href="/static/campaign-insights.css?v=1">
-    <script src="/static/campaign-insights.js?v=1" defer></script>
+    <link rel="stylesheet" href="/static/campaign-insights.css?v=2">
+    <script src="/static/campaign-insights.js?v=2" defer></script>
 </head>
 
-<body class="insights-page">
+<body class="insights-page" data-portal="admin">
     <main>
-        <p><a href="/">Back to the Admin page</a></p>
+        <p><a id="insightsBack" href="/">Back to the Admin page</a></p>
         <p id="insightsCampaign" class="insights-eyebrow"></p>
         <h1>Campaign insights</h1>
         <p id="insightsStatus" role="status" aria-live="polite">Loading…</p>
-        <section id="foesView" class="insights-view" aria-labelledby="foesTitle" hidden>
-            <h2 id="foesTitle">Foes defeated and XP</h2>
-            <p class="insights-scope">Whole party</p>
-            <div class="insights-tiles">
-                <div class="insights-tile"><span class="insights-tile-label">Foes defeated</span>
-                    <strong id="foesDefeated">0</strong><span id="foesKinds" class="insights-tile-note"></span></div>
-                <div class="insights-tile"><span class="insights-tile-label">Total XP</span>
-                    <strong id="foesXp">0</strong><span class="insights-tile-note">from the statblocks' challenge ratings</span></div>
-                <div class="insights-tile"><span class="insights-tile-label">XP unknown</span>
-                    <strong id="foesUnknown">0</strong><span class="insights-tile-note">no statblock or challenge rating</span></div>
+        <div id="insightsViews" hidden>
+            <div class="insights-tabs" role="tablist" aria-label="Insights">
+                <button id="recapTab" type="button" role="tab" aria-controls="recapView" aria-selected="true">Campaign recap</button>
+                <button id="awardsTab" type="button" role="tab" aria-controls="awardsView" aria-selected="false">Session awards</button>
+                <button id="partyTab" type="button" role="tab" aria-controls="partyView" aria-selected="false">Party performance</button>
+                <button id="encounterTab" type="button" role="tab" aria-controls="encounterView" aria-selected="false">Encounter report</button>
+                <button id="foesTab" type="button" role="tab" aria-controls="foesView" aria-selected="false">Foes and XP</button>
             </div>
-            <div class="insights-table-scroll">
-                <table class="insights-table">
-                    <thead>
-                        <tr><th scope="col">Creature</th><th scope="col">XP from</th><th scope="col">CR</th>
-                            <th scope="col">XP each</th><th scope="col">Defeated</th><th scope="col">XP total</th></tr>
-                    </thead>
-                    <tbody id="foesRows"></tbody>
-                    <tfoot>
-                        <tr><th scope="row" colspan="4">Total</th><td id="foesTotalCount">0</td><td id="foesTotalXp">0</td></tr>
-                    </tfoot>
-                </table>
-            </div>
-            <h3>XP per session</h3>
-            <ol id="foesSessions" class="insights-bars"></ol>
-            <p class="insights-note">A foe counts as defeated when the activity log records it as dead and it is
-                still dead (an undone kill does not count); each creature counts once. XP comes from the Challenge line
-                of its statblock, or the challenge-rating table; a monster the encounter's lair belongs to earns its
-                lair XP. A session is a calendar day.</p>
-        </section>
+            <section id="recapView" class="insights-view" role="tabpanel" aria-labelledby="recapTab">
+                <div class="insights-controls"><button id="recapDownload" type="button">Download PNG</button></div>
+                <figure id="recapCard" class="insights-card"></figure>
+            </section>
+            <section id="awardsView" class="insights-view" role="tabpanel" aria-labelledby="awardsTab" hidden>
+                <div class="insights-controls">
+                    <label>Session <select id="awardsSession"></select></label>
+                    <button id="awardsDownload" type="button">Download PNG</button>
+                </div>
+                <figure id="awardsCard" class="insights-card"></figure>
+            </section>
+            <section id="partyView" class="insights-view" role="tabpanel" aria-labelledby="partyTab" hidden>
+                <div class="insights-controls">
+                    <label>Session <select id="partySession"></select></label>
+                    <button id="partyDownload" type="button">Download PNG</button>
+                </div>
+                <figure id="partyCard" class="insights-card"></figure>
+            </section>
+            <section id="encounterView" class="insights-view" role="tabpanel" aria-labelledby="encounterTab" hidden>
+                <div class="insights-controls">
+                    <label>Encounter <select id="encounterSetup"></select></label>
+                    <button id="encounterDownload" type="button">Download PNG</button>
+                </div>
+                <p id="encounterEmpty" hidden>No encounter has log entries yet.</p>
+                <figure id="encounterCard" class="insights-card"></figure>
+            </section>
+            <section id="foesView" class="insights-view" role="tabpanel" aria-labelledby="foesTab" hidden>
+                <div class="insights-controls"><button id="foesDownload" type="button">Download PNG</button></div>
+                <figure id="foesCard" class="insights-card"></figure>
+            </section>
+            <p class="insights-note">Built from the activity logs of all encounters of this campaign. A session is a
+                calendar day. Hits are Damage rows and misses are Miss rows; critical hits are those applied with
+                Critical hit.</p>
+        </div>
     </main>
 </body>
 

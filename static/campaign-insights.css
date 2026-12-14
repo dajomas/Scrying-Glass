@@ -1,26 +1,9 @@
-/* SG-TODO-044: Campaign insights page (Foes defeated and XP). */
-.insights-page main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+/* SG-TODO-043/044: Campaign insights page. The cards themselves are SVG with their own colours. */
+.insights-page main { max-width: 78rem; margin: 0 auto; padding: 1rem; }
 .insights-eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .85em; opacity: .8; }
-.insights-scope { margin-top: -.5rem; opacity: .8; }
-.insights-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; margin: 1rem 0; }
-.insights-tile { display: flex; flex-direction: column; gap: .2rem; padding: .8rem 1rem; border-radius: .6rem;
-    border: 1px solid rgba(127, 127, 127, .35); }
-.insights-tile strong { font-size: 2rem; line-height: 1.1; }
-.insights-tile-label { font-weight: 600; }
-.insights-tile-note { font-size: .85em; opacity: .8; }
-.insights-table-scroll { overflow-x: auto; }
-.insights-table { width: 100%; border-collapse: collapse; }
-.insights-table th, .insights-table td { padding: .5rem .7rem; border-bottom: 1px solid rgba(127, 127, 127, .3); text-align: right; }
-.insights-table th:first-child, .insights-table td:first-child,
-.insights-table thead th:nth-child(2), .insights-table tbody td:nth-child(2) { text-align: left; }
-.insights-table tfoot th, .insights-table tfoot td { font-weight: 700; border-bottom: 0; }
-.insights-bars { list-style: none; padding: 0; display: grid; gap: .4rem; }
-.insights-bars li { display: grid; grid-template-columns: minmax(7rem, auto) 1fr auto; gap: .6rem; align-items: center; }
-.insights-bar { display: block; height: .9rem; border-radius: .3rem; background: currentColor; opacity: .55;
-    width: calc(var(--share, 0) * 100%); min-width: 2px; }
-.insights-bar-value { font-variant-numeric: tabular-nums; }
+.insights-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.insights-tabs [aria-selected="true"] { outline: 2px solid currentColor; outline-offset: 2px; font-weight: 700; }
+.insights-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: .8rem; }
+.insights-card { margin: 0; }
+.insights-card svg { display: block; width: 100%; height: auto; border-radius: .8rem; }
 .insights-note { font-size: .9em; opacity: .85; }
-@media (max-width: 480px) {
-    .insights-bars li { grid-template-columns: 1fr auto; }
-    .insights-bar { grid-column: 1 / -1; }
-}

@@ -29,7 +29,7 @@ players what they are allowed to see.
 - [Lair actions](Lair-Actions) - the encounter's lair and its actions
 - [Client Display](Client-Display) - what the players see
 - [Activity log](Activity-Log) - the log, its details and exports
-- [Campaign insights](Campaign-Insights) - foes defeated and XP from the activity logs
+- [Campaign insights](Campaign-Insights) - recap, awards, party, encounter and XP reports from the activity logs
 - [Undo, checkpoints and bundles](Undo-Checkpoints-and-Bundles) - recovery and campaign export
 - [Troubleshooting](Troubleshooting) - common problems and what to check
 

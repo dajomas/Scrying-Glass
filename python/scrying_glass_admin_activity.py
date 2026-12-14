@@ -113,6 +113,11 @@ class AdminActivityMixin:
         from .scrying_glass_campaign_foes import overview
         return overview(self.context, self.context.require_campaign(campaign_id))
 
+    async def campaign_insights(self, campaign_id: str) -> dict[str, Any]:
+        """SG-TODO-043: everything the Campaign insights page shows (owner or superadmin)."""
+        from .scrying_glass_campaign_insights import insights
+        return insights(self.context, self.context.require_campaign(campaign_id))
+
     async def clear_activity_log(self) -> dict[str, int]:
         """Clear runtime and active saved-setup logs without saving other edits."""
         cleared = len(self.context.STATE["activity_log"])

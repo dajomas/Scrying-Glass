@@ -1,9 +1,72 @@
 # Campaign insights
 
-**Campaign insights**, in Campaign Setup, opens a page with reports built from the activity logs of
-all setups of the active campaign. It opens in a new tab and is for the regular admin who owns the
-campaign. The page is `/insights?campaign=<id>`; it reads the data through the campaign's API, so
-another user's campaign is refused.
+Campaign insights are reports built from the activity logs of all setups of a campaign. Each view is
+a card that can be downloaded as a PNG image to share.
+
+- **Admin page:** **Campaign insights** in Campaign Setup opens `/insights?campaign=<id>` for the
+  active campaign in a new tab. Only the campaign's owner (and superadmins) can open it.
+- **Client portal:** players with viewer access to the campaign (and its owner) get a
+  **Campaign insights** link in the display toolbar. It opens the same views, read-only, with the
+  same downloads. See [Client Display](Client-Display#campaign-insights).
+
+The page has five tabs. **Download PNG** saves the card shown as `<campaign>-<view>.png`, at twice
+the card's size.
+
+## Counting rules
+
+- **Heroes** are the campaign's characters; everything else (monsters, the lair) is on the foes' side.
+- **Sessions** are calendar days in the server's time zone: all entries of one day are one session,
+  numbered from the first (Session 1, Session 2, …).
+- **Hits and misses:** a hero's Damage row on a foe is a hit, a Miss row is a miss; hit rate is hits
+  divided by attacks. A Damage row applied with **Critical hit** is a critical hit. The DM is
+  assumed to use the Critical hit checkbox and the Miss action.
+- **Damage dealt** is the damage of the party's hits; **damage taken** the damage on heroes;
+  **healing given** the Heal rows by heroes. Amounts are as entered in Battle actions.
+- **Times downed** counts a hero's logged state changing from standing to down; a hero is **lost**
+  when the last logged state is dead.
+- **Death saves:** failures from damage at 0 HP, and the success and failure counters changed in
+  Combat features.
+- **Rounds** come from the log (entries written during a battle carry their round).
+- **Foes defeated** follow the rules in [Foes defeated and XP](#foes-defeated-and-xp); the hero who
+  dealt the defeating blow is credited with the foe and its XP.
+
+## Campaign recap
+
+Damage dealt, foes defeated and XP earned, healing, hit rate with hits, critical hits and misses,
+times downed and heroes lost, the biggest hit, each hero's share of the party's damage, and the
+**closest call**: the hero who came back from 0 HP with the most failed death saves, and who healed
+them.
+
+## Session awards
+
+For one session or all sessions:
+
+- **Heaviest blow:** the biggest single hit.
+- **Field medic:** the most healing given, and how many allies it brought back on their feet.
+- **Sharpshooter:** the best hit rate, with at least 3 attacks.
+- **Cursed dice:** the longest unbroken run of misses (at least 2).
+
+An award nobody earned shows "Nobody yet".
+
+## Party performance
+
+For one session or all sessions, a row per hero: damage dealt and taken, healing given, hit rate
+(hits/attacks), critical hits, foes defeated, times downed and death saves (successes / failures).
+For all sessions it adds a chart of each hero's damage per session. **Hits and misses** shows each
+hero's attacks as a bar: hits in blue, misses in orange.
+
+## Encounter report
+
+For one setup (or the unsaved live encounter):
+
+- **Duration** in rounds, and the minutes from the first to the last log entry.
+- **Damage dealt / taken** by the party.
+- **Foes defeated** of all monsters of the encounter, their XP, and the last foe with who defeated it.
+- **Heroes downed**, and whether all recovered.
+- **Damage race by round:** the party's and the foes' cumulative damage per round.
+- **Key moments** (at most 12): heroes going down, failing death saves, getting back up, becoming
+  stable or dying; foes slain with a critical hit; the last foe.
+- **Who hit whom:** each hero's damage per kind of foe (the first six kinds, the rest as Others).
 
 ## Foes defeated and XP
 
@@ -14,8 +77,7 @@ A summary for the whole party, not per hero:
 - A table per kind of creature (the monster's species, or its name when it has none): where the XP
   comes from (the statblock's source), challenge rating, XP each, number defeated and XP total.
   Foes with unknown XP are listed last.
-- **XP per session**: the XP and number of foes per session. A session is a calendar day in the
-  server's time zone.
+- **XP per session**: the XP and number of foes per session.
 
 When a foe counts as defeated:
 

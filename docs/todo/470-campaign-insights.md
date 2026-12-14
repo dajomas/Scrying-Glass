@@ -8,7 +8,9 @@ SG-TODO-043 - proposed 2026-12-13 by the user, after the mock-ups on the design 
 "Scrying Glass campaign insights mock-ups" (campaign recap card, session awards, party performance,
 encounter report): shareable reports built from a campaign's activity logs. The user's input: "The
 critical hit checkmark and the Miss action should be assumed used so reporting should be done on
-them"; per-round charts once the log has a round (SG-TODO-042). Open; decisions taken 2026-12-13, not started.
+them"; per-round charts once the log has a round (SG-TODO-042). Decisions taken 2026-12-13.
+Implemented 2026-12-14 ([handover 920](../handover/920-campaign-insights.md)); open until CI, e2e and the
+user's live test confirm it.
 
 ## Scope (from the mock-ups)
 
@@ -38,8 +40,8 @@ Answered by the user:
 
 SG-TODO-044 (2026-12-14) created the page `/insights?campaign=<id>` with its first view, Foes
 defeated and XP, opened by **Campaign insights** in Campaign Setup ([handover 910](../handover/910-foes-defeated-xp.md)).
-It is Admin-only for now: the Client portal page for players with viewer access, with this view as
-well, is part of this task (user decision 2026-12-14), as are the PNG downloads.
+SG-TODO-043 (2026-12-14) added the other four views, PNG downloads and the read-only Client portal
+page for players with viewer access, including the foes view ([handover 920](../handover/920-campaign-insights.md)).
 
 ## Depends on
 

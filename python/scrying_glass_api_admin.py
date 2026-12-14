@@ -69,6 +69,7 @@ ADMIN_ROUTES = (
     ('/api/campaigns/{campaign_id}/activity-logs.csv', 'export_campaign_activity_log_csv', 'GET', True),
     ('/api/campaigns/{campaign_id}/activity-logs.json', 'export_campaign_activity_log_json', 'GET', True),
     ('/api/campaigns/{campaign_id}/foes-defeated', 'campaign_foes_defeated', 'GET', True),
+    ('/api/campaigns/{campaign_id}/insights', 'campaign_insights', 'GET', True),
 )
 class AdminAPI(AdminPagesMixin, AdminDisplayMixin, AdminSetupsMixin, AdminCampaignsMixin, AdminMonstersMixin, AdminCharactersMixin, AdminCombatantsMixin, AdminBattleMixin, AdminActivityMixin):
     """Compose domain handlers into the existing admin API interface."""

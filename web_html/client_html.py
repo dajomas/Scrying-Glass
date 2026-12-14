@@ -7,11 +7,12 @@ CLIENT_HTML = r'''<!doctype html>
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="/static/glass-theme.css?v=1">
   <link rel="stylesheet" href="/static/client.css?v=2">
-  <link rel="stylesheet" href="/static/viewer-campaigns.css">
+  <link rel="stylesheet" href="/static/viewer-campaigns.css?v=2">
 </head>
 <body>
   <header class="client-toolbar" aria-label="Campaign and display status">
     <button id="clientCampaign" type="button" aria-live="polite" aria-haspopup="dialog" disabled>Campaign: …</button>
+    <a id="clientInsights" href="/insights" target="_blank" rel="noopener" hidden>Campaign insights</a>
     <span id="displaySync" role="status" aria-live="polite">Connecting…</span>
     <form action="/logout" method="post">
       <button id="clientLogout" type="submit">Log out</button>
@@ -23,7 +24,7 @@ CLIENT_HTML = r'''<!doctype html>
     <div id="stage"></div>
   </main>
 
-  <script src="/static/viewer-campaigns.js" defer></script>
+  <script src="/static/viewer-campaigns.js?v=2" defer></script>
   <script src="/static/client.js?v=3" defer></script>
 </body>
 </html>'''

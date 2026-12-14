@@ -1,81 +1,495 @@
-/* SG-TODO-044: Campaign insights - Foes defeated and XP (whole party). The page is opened from
- * Campaign Setup with ?campaign=<id>; the API checks that the signed-in user owns the campaign.
- * All text via textContent.
+/* SG-TODO-043/044: Campaign insights. Five views drawn as SVG cards (campaign recap, session awards,
+ * party performance, encounter report, foes defeated and XP); each card downloads as a PNG.
+ * The same page serves the Admin listener (campaign owner, /api/campaigns/<id>/insights) and the
+ * Client portal (viewer access, /api/insights/<id>), chosen by <body data-portal>.
+ * All text goes in via textContent; nothing from the data is parsed as markup.
  */
 (() => {
     'use strict';
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 1200, PAD = 48;
+    const C = {bg: '#0F1524', panel: '#151C2E', line: '#26304A', text: '#E8ECF4', muted: '#9AA6BF', accent: '#F0B64A',
+        hit: '#5B9BF0', miss: '#F08A4B', party: '#5B9BF0', foes: '#E5534B'};
+    const HERO = ['#5B9BF0', '#F0B64A', '#57C785', '#C77DFF', '#F08A4B', '#4DD0E1', '#F06292', '#AED581'];
+    const SANS = 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif';
+    const SERIF = 'Georgia, "Times New Roman", serif';
+    const VIEWS = ['recap', 'awards', 'party', 'encounter', 'foes'];
     const $ = id => document.getElementById(id);
     const number = value => typeof value === 'number' ? value.toLocaleString('en-US') : '–';
+    const percent = rate => typeof rate === 'number' ? `${Math.round(rate * 100)}%` : '–';
+    const plural = (count, word) => `${number(count)} ${word}${count === 1 ? '' : 's'}`;
+    let data = null;
 
-    function cell(tag, text, className) {
-        const element = document.createElement(tag);
-        element.textContent = text;
-        if (className) element.className = className;
-        return element;
-    }
-
-    function sessionLabel(session) {
+    function dateLabel(session) {
         if (!session) return 'Unknown date';
         const date = new Date(`${session}T12:00:00`);
         return Number.isNaN(date.getTime()) ? session
-            : date.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
+            : date.toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'});
+    }
+    const sessionNumber = session => (data?.sessions || []).indexOf(session) + 1;
+    const sessionLabel = session => sessionNumber(session) > 0 ? `Session ${sessionNumber(session)}` : dateLabel(session);
+    function sessionsSpan(sessions) {
+        const numbers = sessions.map(sessionNumber).filter(value => value > 0);
+        if (!numbers.length) return 'No sessions yet';
+        const low = Math.min(...numbers), high = Math.max(...numbers);
+        return low === high ? `Session ${low}` : `Sessions ${low}–${high}`;
+    }
+    const setupLabel = setup => setup || 'Unsaved encounter';
+    const heroColor = id => HERO[Math.max(0, (data?.heroes || []).findIndex(hero => hero.id === id)) % HERO.length];
+
+    /* ---- SVG card builder -------------------------------------------------------------- */
+
+    function element(tag, attrs = {}, text) {
+        const node = document.createElementNS(NS, tag);
+        for (const [key, value] of Object.entries(attrs)) if (value !== undefined && value !== null) node.setAttribute(key, String(value));
+        if (text !== undefined) node.textContent = String(text);
+        return node;
     }
 
-    function render(data) {
-        $('insightsCampaign').textContent = data.campaign_name || '';
-        $('foesDefeated').textContent = number(data.defeated);
-        $('foesKinds').textContent = `${data.kinds} kind${data.kinds === 1 ? '' : 's'} of creature`;
-        $('foesXp').textContent = number(data.xp);
-        $('foesUnknown').textContent = number(data.xp_unknown);
-        $('foesTotalCount').textContent = number(data.defeated);
-        $('foesTotalXp').textContent = number(data.xp);
-        const rows = data.creatures.map(kind => {
-            const row = document.createElement('tr');
-            const name = cell('th', kind.creature);
-            name.scope = 'row';
-            row.append(name,
-                cell('td', kind.source || (kind.xp_each === null ? 'no statblock' : '')),
-                cell('td', kind.cr || '–'),
-                cell('td', kind.xp_each === null ? 'unknown' : number(kind.xp_each) + (kind.lair_xp ? ' (lair)' : '')),
-                cell('td', number(kind.defeated)),
-                cell('td', kind.xp_total === null ? '–' : number(kind.xp_total)));
-            return row;
-        });
-        if (!rows.length) {
-            const row = document.createElement('tr');
-            const empty = cell('td', 'No foes defeated yet.');
-            empty.colSpan = 6;
-            row.append(empty);
-            rows.push(row);
+    function wrap(text, width, size) {
+        const limit = Math.max(8, Math.floor(width / (size * 0.53)));
+        const lines = [];
+        let line = '';
+        for (const word of String(text).split(/\s+/).filter(Boolean)) {
+            if (line && (line + ' ' + word).length > limit) { lines.push(line); line = word; }
+            else line = line ? `${line} ${word}` : word;
         }
-        $('foesRows').replaceChildren(...rows);
-        const highest = Math.max(1, ...data.sessions.map(session => session.xp));
-        $('foesSessions').replaceChildren(...data.sessions.map(session => {
-            const item = document.createElement('li');
-            const bar = cell('span', '', 'insights-bar');
-            bar.style.setProperty('--share', String(session.xp / highest));
-            bar.setAttribute('aria-hidden', 'true');
-            item.append(cell('span', sessionLabel(session.session), 'insights-bar-label'), bar,
-                cell('span', `${number(session.xp)} XP · ${session.defeated} foe${session.defeated === 1 ? '' : 's'}`,
-                    'insights-bar-value'));
-            return item;
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+    }
+
+    class Card {
+        constructor(label) { this.label = label; this.nodes = []; this.y = PAD; }
+        add(node) { this.nodes.push(node); return node; }
+        text(x, y, value, {size = 18, weight = 400, color = C.text, anchor = 'start', font = SANS, spacing} = {}) {
+            return this.add(element('text', {x, y, fill: color, 'font-size': size, 'font-weight': weight, 'font-family': font,
+                'text-anchor': anchor, 'letter-spacing': spacing}, value));
+        }
+        lines(x, value, width, {size = 18, color = C.text, weight = 400, gap = 1.4} = {}) {
+            for (const line of wrap(value, width, size)) {
+                this.y += size * gap;
+                this.text(x, this.y, line, {size, color, weight});
+            }
+        }
+        rect(x, y, width, height, fill, radius = 14, stroke) {
+            return this.add(element('rect', {x, y, width: Math.max(0, width), height: Math.max(0, height), rx: radius, fill,
+                stroke, 'stroke-width': stroke ? 1 : undefined}));
+        }
+        header(eyebrow, title, subtitle) {
+            this.y += 14;
+            this.text(PAD, this.y, eyebrow.toUpperCase(), {size: 15, weight: 600, color: C.accent, spacing: 2});
+            this.y += 54;
+            this.text(PAD, this.y, title, {size: 44, weight: 700, font: SERIF});
+            if (subtitle) { this.y += 34; this.text(PAD, this.y, subtitle, {size: 19, color: C.muted}); }
+            this.y += 30;
+        }
+        section(title) {
+            this.y += 56;
+            this.text(PAD, this.y, title, {size: 22, weight: 700, color: C.accent, font: SERIF});
+            this.y += 10;
+        }
+        tiles(items, columns = 3) {
+            const gap = 16, width = (W - 2 * PAD - gap * (columns - 1)) / columns, height = 150;
+            items.forEach((item, index) => {
+                const x = PAD + (index % columns) * (width + gap), y = this.y + Math.floor(index / columns) * (height + gap);
+                this.rect(x, y, width, height, C.panel, 14, C.line);
+                this.text(x + 22, y + 36, item.label, {size: 17, weight: 600, color: C.muted});
+                this.text(x + 22, y + 88, item.value, {size: item.value.length > 12 ? 30 : 44, weight: 700});
+                const notes = wrap(item.note || '', width - 44, 15).slice(0, 2);
+                notes.forEach((line, row) => this.text(x + 22, y + 116 + row * 19, line, {size: 15, color: C.muted}));
+            });
+            this.y += Math.ceil(items.length / columns) * (height + gap) - gap;
+        }
+        /* Column labels may hold a line break ("Damage\ndealt"); the header row grows to fit. */
+        table(columns, rows, {rowHeight = 46, footer} = {}) {
+            const total = columns.reduce((sum, column) => sum + column.width, 0);
+            const scale = (W - 2 * PAD) / total;
+            const headerLines = Math.max(...columns.map(column => column.label.split('\n').length));
+            const head = rowHeight + (headerLines - 1) * 20;
+            const height = head + rowHeight * (rows.length + (footer ? 1 : 0));
+            this.y += 20;
+            this.rect(PAD, this.y, W - 2 * PAD, height, C.panel, 14, C.line);
+            const cells = (values, y, {weight = 400, color = C.text, size = 17, lines = 1} = {}) => {
+                let x = PAD;
+                columns.forEach((column, index) => {
+                    const width = column.width * scale;
+                    const left = column.align === 'left';
+                    String(values[index] ?? '').split('\n').forEach((line, row, all) => {
+                        const offset = (lines - all.length) * 20 + row * 20;
+                        this.text(left ? x + 18 : x + width - 18, y + rowHeight * 0.62 + offset, line,
+                            {size, weight: index === 0 && !column.plain && weight === 400 ? 600 : weight,
+                                color: values.colors?.[index] || color, anchor: left ? 'start' : 'end'});
+                    });
+                    x += width;
+                });
+            };
+            cells(columns.map(column => column.label), this.y, {weight: 600, color: C.muted, size: 16, lines: headerLines});
+            rows.forEach((row, index) => {
+                const y = this.y + head + rowHeight * index;
+                this.add(element('line', {x1: PAD + 12, x2: W - PAD - 12, y1: y, y2: y, stroke: C.line}));
+                cells(row, y);
+            });
+            if (footer) {
+                const y = this.y + head + rowHeight * rows.length;
+                this.add(element('line', {x1: PAD + 12, x2: W - PAD - 12, y1: y, y2: y, stroke: C.line}));
+                cells(footer, y, {weight: 700});
+            }
+            this.y += height;
+        }
+        legend(items) {
+            this.y += 30;
+            let x = PAD;
+            for (const item of items) {
+                this.rect(x, this.y - 13, 16, 16, item.color, 4);
+                this.text(x + 24, this.y, item.label, {size: 16, color: C.muted});
+                x += 40 + item.label.length * 9;
+            }
+        }
+        empty(text) { this.y += 34; this.text(PAD, this.y, text, {size: 18, color: C.muted}); }
+        finish(summary) {
+            this.y += 40;
+            this.text(PAD, this.y, `Generated from the campaign’s activity logs in Scrying Glass · ${data.campaign_name || ''}`,
+                {size: 14, color: C.muted});
+            this.y += PAD;
+            const svg = element('svg', {xmlns: NS, viewBox: `0 0 ${W} ${Math.ceil(this.y)}`, width: W, height: Math.ceil(this.y),
+                role: 'img', 'aria-label': `${this.label}. ${summary}`});
+            svg.append(element('title', {}, this.label), element('desc', {}, summary),
+                element('rect', {width: W, height: Math.ceil(this.y), fill: C.bg}), ...this.nodes);
+            return svg;
+        }
+    }
+
+    /* A round upper bound for a chart axis: 10, 20, 25, 50, 100, 200, 250, 500, … */
+    function niceMax(value) {
+        const power = 10 ** Math.floor(Math.log10(Math.max(1, value)));
+        return [1, 2, 2.5, 5, 10].map(step => step * power).find(step => step >= value) || 10 * power;
+    }
+
+    function axis(card, top, height, max, ticks = 5) {
+        for (let index = 0; index <= ticks; index += 1) {
+            const value = Math.round(max * index / ticks), y = top + height - height * index / ticks;
+            card.add(element('line', {x1: PAD + 60, x2: W - PAD, y1: y, y2: y, stroke: C.line}));
+            card.text(PAD + 50, y + 5, number(value), {size: 14, color: C.muted, anchor: 'end'});
+        }
+    }
+
+    /* ---- Views ------------------------------------------------------------------------- */
+
+    function recapCard() {
+        const recap = data.recap;
+        const card = new Card('Campaign recap');
+        card.header('Scrying Glass · Campaign recap', data.campaign_name || 'Campaign',
+            `${sessionsSpan(recap.sessions)} · ${plural(recap.encounters, 'encounter')} · ${plural(recap.heroes, 'hero')}`
+                .replace('heros', 'heroes'));
+        const big = recap.biggest;
+        card.tiles([
+            {label: 'Damage dealt', value: number(recap.dealt), note: 'by the party'},
+            {label: 'Foes defeated', value: number(recap.foes), note: `${number(recap.xp)} XP earned`},
+            {label: 'Healing', value: number(recap.healing), note: 'HP healed by the party'},
+            {label: 'Hit rate', value: percent(recap.hit_rate),
+                note: `${plural(recap.hits, 'hit')} (${number(recap.critical)} critical) · ${plural(recap.misses, 'miss')}`.replace('misss', 'misses')},
+            {label: 'Times downed', value: number(recap.downed), note: `${plural(recap.lost, 'hero')} lost`.replace('heros', 'heroes')},
+            {label: 'Biggest hit', value: big ? number(big.amount) : '–',
+                note: big ? `${big.hero} → ${big.target}${big.critical ? ', critical' : ''}` : 'no hits logged yet'},
+        ]);
+        if (recap.share.length) {
+            card.section('Share of party damage');
+            card.y += 10;
+            let x = PAD;
+            for (const hero of recap.share) {
+                const width = (W - 2 * PAD) * hero.share;
+                card.rect(x, card.y, width, 30, heroColor(hero.id), 6);
+                x += width;
+            }
+            card.y += 30;
+            card.legend(recap.share.map(hero => ({color: heroColor(hero.id), label: `${hero.name} ${percent(hero.share)}`})));
+        }
+        const call = recap.closest_call;
+        if (call) {
+            card.section('Closest call');
+            const failures = call.failures === 1 ? 'one failed death save' : `${call.failures === 2 ? 'two' : number(call.failures)} failed death saves`;
+            card.y -= 4;
+            card.lines(PAD, `${call.hero} held on at 0 HP with ${failures}${call.rescuer ? `, until ${call.rescuer}’s healing landed` : ''}.`,
+                W - 2 * PAD, {size: 22});
+            card.lines(PAD, `${sessionLabel(call.session)} · ${setupLabel(call.setup)}${call.round ? ` · round ${call.round}` : ''}`,
+                W - 2 * PAD, {size: 16, color: C.muted});
+        }
+        return card.finish(`${number(recap.dealt)} damage dealt, ${number(recap.foes)} foes defeated for ${number(recap.xp)} XP, ` +
+            `hit rate ${percent(recap.hit_rate)}, ${number(recap.downed)} times downed.`);
+    }
+
+    function awardsCard(session) {
+        const awards = session ? data.per_session[session]?.awards : data.awards;
+        const card = new Card('Session awards');
+        card.header(`${data.campaign_name || ''} · ${session ? `${sessionLabel(session)} · ${dateLabel(session)}` : 'All sessions'}`, 'Hall of Fame');
+        const blow = awards?.heaviest, medic = awards?.medic, shooter = awards?.sharpshooter, cursed = awards?.cursed;
+        const tiles = [
+            ['Heaviest blow', blow?.hero, blow && `${number(blow.amount)} damage`,
+                blow && `${blow.critical ? 'A critical hit' : 'A hit'} on ${blow.target}${blow.round ? ` in round ${blow.round}` : ''} of ${sessionLabel(blow.session)}.`],
+            ['Field medic', medic?.hero, medic && `${number(medic.healing)} HP healed`,
+                medic && (medic.raised ? `Brought ${plural(medic.raised, 'ally')} back on their feet.`.replace('allys', 'allies') : 'Kept the party standing.')],
+            ['Sharpshooter', shooter?.hero, shooter && `${percent(shooter.hit_rate)} hit rate`,
+                shooter && `${plural(shooter.hits, 'hit')} out of ${plural(shooter.attacks, 'attack')}, misses counted from Miss rows.`],
+            ['Cursed dice', cursed?.hero, cursed && `${number(cursed.misses)} misses in a row`,
+                cursed && 'The longest unbroken run of misses.'],
+        ];
+        const gap = 16, width = (W - 2 * PAD - gap) / 2, height = 230;
+        tiles.forEach(([title, hero, value, note], index) => {
+            const x = PAD + (index % 2) * (width + gap), y = card.y + Math.floor(index / 2) * (height + gap);
+            card.rect(x, y, width, height, C.panel, 14, C.line);
+            card.text(x + 26, y + 40, title.toUpperCase(), {size: 15, weight: 600, color: C.accent, spacing: 2});
+            card.text(x + 26, y + 88, hero || 'Nobody yet', {size: 34, weight: 700, font: SERIF, color: hero ? C.text : C.muted});
+            if (value) card.text(x + 26, y + 130, value, {size: 26, weight: 700});
+            wrap(note || (hero ? '' : 'Not enough log entries for this award.'), width - 52, 16).slice(0, 3)
+                .forEach((line, row) => card.text(x + 26, y + 166 + row * 21, line, {size: 16, color: C.muted}));
+        });
+        card.y += 2 * height + gap;
+        return card.finish(tiles.map(([title, hero, value]) => `${title}: ${hero ? `${hero}, ${value}` : 'nobody yet'}`).join('. ') + '.');
+    }
+
+    function partyCard(session) {
+        const rows = session ? data.per_session[session]?.party || [] : data.party;
+        const card = new Card('Party performance');
+        card.header(`${data.campaign_name || ''} · ${session ? `${sessionLabel(session)} · ${dateLabel(session)}` : sessionsSpan(data.sessions)}`,
+            'Party performance');
+        if (!rows.length) card.empty('No heroes in this campaign yet.');
+        else card.table([
+            {label: 'Hero', width: 150, align: 'left'}, {label: 'Damage\ndealt', width: 110}, {label: 'Damage\ntaken', width: 110},
+            {label: 'Healing\ngiven', width: 110}, {label: 'Hit rate', width: 140}, {label: 'Critical\nhits', width: 100},
+            {label: 'Foes\ndefeated', width: 110}, {label: 'Times\ndowned', width: 100}, {label: 'Death saves\n✓ / ✗', width: 120},
+        ], rows.map(row => Object.assign([row.name, number(row.dealt), number(row.taken), number(row.healing),
+            row.attacks ? `${percent(row.hit_rate)} ${row.hits}/${row.attacks}` : '–', number(row.critical), number(row.foes),
+            number(row.downed), row.death_saves[0] || row.death_saves[1] ? `${row.death_saves[0]} / ${row.death_saves[1]}` : '– / –'],
+        {colors: [heroColor(row.id)]})));
+        if (!session && data.sessions.length) {
+            card.section('Damage dealt per session');
+            const top = card.y + 16, height = 220, heroes = data.party;
+            const values = data.sessions.map(day => (data.per_session[day]?.party || []).map(row => row.dealt));
+            const max = niceMax(Math.max(10, ...values.flat()));
+            axis(card, top, height, max);
+            const slot = (W - 2 * PAD - 70) / data.sessions.length, bar = Math.min(28, (slot - 16) / Math.max(1, heroes.length));
+            data.sessions.forEach((day, index) => {
+                const start = PAD + 70 + index * slot + (slot - bar * heroes.length) / 2;
+                (data.per_session[day]?.party || []).forEach((row, hero) => {
+                    const value = height * row.dealt / max;
+                    card.rect(start + hero * bar, top + height - value, bar - 3, value, heroColor(row.id), 3);
+                });
+                card.text(PAD + 70 + index * slot + slot / 2, top + height + 24, `S${index + 1}`, {size: 15, color: C.muted, anchor: 'middle'});
+            });
+            card.y = top + height + 24;
+            card.legend(heroes.map(row => ({color: heroColor(row.id), label: row.name})));
+        }
+        const attackers = rows.filter(row => row.attacks);
+        if (attackers.length) {
+            card.section('Hits and misses');
+            const most = Math.max(...attackers.map(row => row.attacks));
+            for (const row of attackers) {
+                card.y += 18;
+                card.text(PAD, card.y + 20, row.name, {size: 17, weight: 600});
+                const width = W - 2 * PAD - 520, hits = width * row.hits / most, misses = width * row.misses / most;
+                card.rect(PAD + 170, card.y + 4, hits, 22, C.hit, 4);
+                card.rect(PAD + 170 + hits, card.y + 4, misses, 22, C.miss, 4);
+                card.text(W - PAD, card.y + 20, `${plural(row.hits, 'hit')}${row.critical ? ` (${number(row.critical)} critical)` : ''} · ${row.misses} miss${row.misses === 1 ? '' : 'es'}`,
+                    {size: 16, color: C.muted, anchor: 'end'});
+                card.y += 26;
+            }
+            card.y += 18;
+            card.lines(PAD, 'Bar length is the number of attacks. Blue: hits (Damage rows), orange: Miss rows.', W - 2 * PAD, {size: 15, color: C.muted});
+        }
+        return card.finish(rows.map(row => `${row.name}: ${number(row.dealt)} damage dealt, hit rate ${percent(row.hit_rate)}`).join('; ') || 'No heroes.');
+    }
+
+    function encounterCard(report) {
+        const card = new Card('Encounter report');
+        card.header(`${data.campaign_name || ''} · ${sessionsSpan(report.sessions)} · ${report.setup ? `setup “${report.setup}”` : 'live encounter'}`,
+            setupLabel(report.setup));
+        const downed = report.downed;
+        card.tiles([
+            {label: 'Duration', value: report.rounds ? plural(report.rounds, 'round') : '–',
+                note: report.minutes === null ? 'one log entry' : `${number(report.minutes)} min, first to last log entry`},
+            {label: 'Damage dealt / taken', value: `${number(report.dealt)} / ${number(report.taken)}`, note: 'by the party / by the party’s foes'},
+            {label: 'Foes defeated', value: `${number(report.foes)} of ${number(report.foes_total)}`,
+                note: `${number(report.xp)} XP${report.last_foe ? ` · last: ${report.last_foe.name}, by ${report.last_foe.by}` : ''}`},
+            {label: 'Heroes downed', value: number(downed.length),
+                note: downed.length ? `${downed.map(hero => hero.name).join(', ')}${downed.every(hero => hero.recovered) ? ' · all recovered' : ''}` : 'nobody went down'},
+        ], 2);
+        if (report.race.length) {
+            card.section('Damage race by round');
+            const top = card.y + 16, height = 230, points = [{round: 0, party: 0, foes: 0}, ...report.race];
+            const max = niceMax(Math.max(10, ...points.map(point => Math.max(point.party, point.foes))));
+            axis(card, top, height, max);
+            const step = (W - 2 * PAD - 90) / Math.max(1, points.length - 1);
+            const path = key => points.map((point, index) => `${index ? 'L' : 'M'}${(PAD + 80 + index * step).toFixed(1)},${(top + height - height * point[key] / max).toFixed(1)}`).join(' ');
+            card.add(element('path', {d: path('party'), fill: 'none', stroke: C.party, 'stroke-width': 4, 'stroke-linejoin': 'round'}));
+            card.add(element('path', {d: path('foes'), fill: 'none', stroke: C.foes, 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-dasharray': '10 6'}));
+            points.forEach((point, index) => card.text(PAD + 80 + index * step, top + height + 24, index ? `R${point.round}` : 'Start',
+                {size: 14, color: C.muted, anchor: 'middle'}));
+            card.y = top + height + 24;
+            card.legend([{color: C.party, label: 'Party'}, {color: C.foes, label: 'Foes'}]);
+        }
+        if (report.moments.length) {
+            card.section('Key moments');
+            for (const moment of report.moments) {
+                card.y += 30;
+                card.text(PAD, card.y, moment.round ? `Round ${moment.round}` : '–', {size: 16, weight: 600, color: C.accent});
+                card.text(PAD + 120, card.y, moment.text, {size: 18});
+            }
+            if (report.more_moments) { card.y += 28; card.text(PAD + 120, card.y, `…and ${number(report.more_moments)} more`, {size: 16, color: C.muted}); }
+        }
+        if (report.who_hit_whom.length) {
+            card.section('Who hit whom');
+            const kinds = report.kinds.slice(0, 6), more = report.kinds.length > 6;
+            card.table([{label: 'Hero → foe', width: 180, align: 'left'}, ...kinds.map(kind => ({label: kind.length > 14 ? `${kind.slice(0, 13)}…` : kind, width: 120})),
+                ...(more ? [{label: 'Others', width: 110}] : []), {label: 'Total', width: 110}],
+            report.who_hit_whom.map(row => Object.assign([row.hero, ...row.damage.slice(0, 6).map(value => value ? number(value) : '–'),
+                ...(more ? [number(row.damage.slice(6).reduce((sum, value) => sum + value, 0))] : []), number(row.total)],
+            {colors: [heroColor(row.hero_id)]})));
+        }
+        return card.finish(`${setupLabel(report.setup)}: ${report.rounds} rounds, ${number(report.dealt)} damage dealt and ${number(report.taken)} taken, ` +
+            `${report.foes} of ${report.foes_total} foes defeated, ${downed.length} heroes downed.`);
+    }
+
+    function foesCard() {
+        const foes = data.foes;
+        const card = new Card('Foes defeated and XP');
+        card.header(`${data.campaign_name || ''} · whole party`, 'Foes defeated and XP');
+        card.tiles([
+            {label: 'Foes defeated', value: number(foes.defeated), note: plural(foes.kinds, 'kind') + ' of creature'},
+            {label: 'Total XP', value: number(foes.xp), note: 'from the statblocks’ challenge ratings'},
+            {label: 'XP unknown', value: number(foes.xp_unknown), note: 'no statblock or challenge rating'},
+        ]);
+        if (!foes.creatures.length) card.empty('No foes defeated yet.');
+        else card.table([{label: 'Creature', width: 260, align: 'left'}, {label: 'XP from', width: 190, align: 'left', plain: true},
+            {label: 'CR', width: 80}, {label: 'XP each', width: 150}, {label: 'Defeated', width: 110}, {label: 'XP total', width: 120}],
+        foes.creatures.map(kind => [kind.creature, kind.source || (kind.xp_each === null ? 'no statblock' : ''), kind.cr || '–',
+            kind.xp_each === null ? 'unknown' : number(kind.xp_each) + (kind.lair_xp ? ' (lair)' : ''), number(kind.defeated),
+            kind.xp_total === null ? '–' : number(kind.xp_total)]),
+        {footer: ['Total', '', '', '', number(foes.defeated), number(foes.xp)]});
+        if (foes.sessions.length) {
+            card.section('XP per session');
+            const highest = Math.max(1, ...foes.sessions.map(session => session.xp));
+            for (const session of foes.sessions) {
+                card.y += 14;
+                card.text(PAD, card.y + 20, `${sessionLabel(session.session)} · ${dateLabel(session.session)}`, {size: 16, weight: 600});
+                card.rect(PAD + 300, card.y + 4, Math.max(3, (W - 2 * PAD - 560) * session.xp / highest), 22, C.accent, 4);
+                card.text(W - PAD, card.y + 20, `${number(session.xp)} XP · ${plural(session.defeated, 'foe')}`, {size: 16, color: C.muted, anchor: 'end'});
+                card.y += 26;
+            }
+        }
+        card.y += 8;
+        card.lines(PAD, 'A foe counts when the activity log records it as dead and it is still dead; each creature counts once. ' +
+            'Lair XP counts when the encounter’s lair belongs to the monster.', W - 2 * PAD, {size: 15, color: C.muted});
+        return card.finish(`${number(foes.defeated)} foes defeated, ${number(foes.xp)} XP, ${number(foes.xp_unknown)} with unknown XP.`);
+    }
+
+    /* ---- Page -------------------------------------------------------------------------- */
+
+    function draw(view) {
+        const figure = $(`${view}Card`);
+        if (!figure || !data) return;
+        let svg;
+        if (view === 'recap') svg = recapCard();
+        else if (view === 'awards') svg = awardsCard($('awardsSession').value);
+        else if (view === 'party') svg = partyCard($('partySession').value);
+        else if (view === 'encounter') {
+            const report = data.encounters[Number($('encounterSetup').value)];
+            if (!report) { figure.replaceChildren(); $('encounterEmpty').hidden = false; return; }
+            $('encounterEmpty').hidden = true;
+            svg = encounterCard(report);
+        } else svg = foesCard();
+        figure.replaceChildren(svg);
+    }
+
+    function options(select, items) {
+        const chosen = select.value;
+        select.replaceChildren(...items.map(([value, text]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            return option;
         }));
-        if (!data.sessions.length) $('foesSessions').replaceChildren(cell('li', 'No sessions yet.'));
-        $('foesView').hidden = false;
+        if (items.some(([value]) => value === chosen)) select.value = chosen;
+    }
+
+    function show(view) {
+        for (const name of VIEWS) {
+            $(`${name}View`).hidden = name !== view;
+            $(`${name}Tab`).setAttribute('aria-selected', String(name === view));
+        }
+        draw(view);
+    }
+
+    function render(payload) {
+        data = payload;
+        $('insightsCampaign').textContent = data.campaign_name || '';
+        const sessions = [['', 'All sessions'], ...data.sessions.slice().reverse().map(day => [day, `${sessionLabel(day)} · ${dateLabel(day)}`])];
+        options($('awardsSession'), sessions);
+        options($('partySession'), sessions);
+        options($('encounterSetup'), data.encounters.map((report, index) => [String(index),
+            `${setupLabel(report.setup)} · ${sessionsSpan(report.sessions)}`]));
+        $('insightsViews').hidden = false;
+        show(VIEWS.find(view => $(`${view}Tab`).getAttribute('aria-selected') === 'true') || 'recap');
+    }
+
+    function filename(view) {
+        const slug = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return `${slug(data.campaign_name) || 'campaign'}-${view}.png`;
+    }
+
+    async function download(view) {
+        const svg = $(`${view}Card`)?.querySelector('svg');
+        if (!svg) return;
+        const status = $('insightsStatus');
+        try {
+            const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
+            const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}));
+            const image = new Image();
+            await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
+            const canvas = document.createElement('canvas');
+            canvas.width = width * 2;
+            canvas.height = height * 2;
+            const context = canvas.getContext('2d');
+            context.scale(2, 2);
+            context.drawImage(image, 0, 0, width, height);
+            URL.revokeObjectURL(url);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('the browser could not create the image');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename(view);
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            status.textContent = `Downloaded ${link.download}.`;
+        } catch (error) {
+            status.textContent = `The image could not be created: ${error?.message || 'unknown error'}`;
+        }
     }
 
     async function load() {
         const campaign = new URLSearchParams(location.search).get('campaign');
         const status = $('insightsStatus');
+        const client = document.body.dataset.portal === 'client';
+        $('insightsBack').href = client ? '/display' : '/';
+        $('insightsBack').textContent = client ? 'Back to the display' : 'Back to the Admin page';
+        for (const view of VIEWS) {
+            $(`${view}Tab`).addEventListener('click', () => show(view));
+            $(`${view}Download`).addEventListener('click', () => download(view));
+        }
+        $('awardsSession').addEventListener('change', () => draw('awards'));
+        $('partySession').addEventListener('change', () => draw('party'));
+        $('encounterSetup').addEventListener('change', () => draw('encounter'));
         if (!campaign) {
-            status.textContent = 'No campaign chosen. Open Campaign insights from Campaign Setup.';
+            status.textContent = client ? 'No campaign chosen. Open Campaign insights from the display.'
+                : 'No campaign chosen. Open Campaign insights from Campaign Setup.';
             return;
         }
         try {
             let response;
             try {
-                response = await fetch(`/api/campaigns/${encodeURIComponent(campaign)}/foes-defeated`,
-                    {credentials: 'same-origin', cache: 'no-store'});
+                response = await fetch(client ? `/api/insights/${encodeURIComponent(campaign)}`
+                    : `/api/campaigns/${encodeURIComponent(campaign)}/insights`, {credentials: 'same-origin', cache: 'no-store'});
             } catch {
                 throw new Error('Connection to the server was lost.');
             }
@@ -93,5 +507,6 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
     else load();
-    window.scryingCampaignInsights = {render, load, sessionLabel};
+    window.scryingCampaignInsights = {render, load, show, download, sessionLabel, dateLabel, wrap,
+        cards: {recapCard, awardsCard, partyCard, encounterCard, foesCard}};
 })();

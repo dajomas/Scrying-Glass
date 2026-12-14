@@ -46,6 +46,19 @@ class ClientAPI:
         handler = serialized_handler(self.context, handler, role='client',
                                      cookie_name=self.context.CLIENT_SESSION_COOKIE)
         self.app.add_api_route('/api/state', handler, methods=['GET'], dependencies=[Depends(self.context.require('client', self.context.CLIENT_SESSION_COOKIE))])
+        # SG-TODO-043: Campaign insights for players with viewer access (read-only).
+        handler = self.client_insights_page
+        handler.__func__.__annotations__ = get_type_hints(
+            handler.__func__, globalns=vars(self.context),
+        )
+        self.app.add_api_route('/insights', handler, methods=['GET'])
+        handler = self.client_campaign_insights
+        handler.__func__.__annotations__ = get_type_hints(
+            handler.__func__, globalns=vars(self.context),
+        )
+        handler = serialized_handler(self.context, handler, role='client',
+                                     cookie_name=self.context.CLIENT_SESSION_COOKIE)
+        self.app.add_api_route('/api/insights/{campaign_id}', handler, methods=['GET'], dependencies=[Depends(self.context.require('client', self.context.CLIENT_SESSION_COOKIE))])
         handler = self.ws
         handler.__func__.__annotations__ = get_type_hints(
             handler.__func__, globalns=vars(self.context),
@@ -91,6 +104,30 @@ class ClientAPI:
     # State and live updates
     # ============================================================================
 
+
+    async def client_insights_page(self, request: FastAPIRequest):
+        """SG-TODO-043: the read-only Campaign insights page on the Client portal."""
+        if not self.context.auth_session(request.cookies.get(self.context.CLIENT_SESSION_COOKIE, '')):
+            return self.context.RedirectResponse('/login', 303)
+        from pathlib import Path
+        page = Path(__file__).resolve().parent.parent / 'templates/insights.html'
+        html = page.read_text(encoding='utf-8').replace('data-portal="admin"', 'data-portal="client"', 1)
+        return self.context.HTMLResponse(html)
+
+    def client_campaign_insights(self, campaign_id: str, request: FastAPIRequest):
+        """SG-TODO-043: insights of a campaign the signed-in user may view (viewer grant or owner)."""
+        from .scrying_glass_campaign_viewers import viewers
+        from .scrying_glass_campaign_ownership import internal_campaign_access
+        from .scrying_glass_campaign_insights import insights
+        session = self.context.auth_session(request.cookies.get(self.context.CLIENT_SESSION_COOKIE, ''))
+        if not session:
+            raise self.context.HTTPException(401, 'Sign in required')
+        with internal_campaign_access():
+            access = viewers(self.context)
+            campaign = access.campaign(campaign_id)['id']
+            if campaign not in {row['id'] for row in access.choices(session)}:
+                raise self.context.HTTPException(403, 'You do not have viewer access to this campaign')
+            return insights(self.context, campaign)
 
     def client_get_state(self, request: FastAPIRequest):
         """Return only the signed-in viewer's authorized campaign."""

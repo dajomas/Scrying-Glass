@@ -6,6 +6,7 @@ from urllib.error import HTTPError
 from playwright.sync_api import expect
 
 from conftest import ACCOUNTS
+from helpers import grant_viewer
 
 
 def status(url):
@@ -124,3 +125,21 @@ def test_viewer_access_grant_and_revoke(sessions, server):
     expect(grant).not_to_be_checked()
     viewer.reload()
     expect(campaign).not_to_contain_text("Default", timeout=10000)
+
+
+def test_viewer_sees_campaign_insights(sessions, server):
+    """A player with viewer access opens Campaign insights from the display (SG-TODO-043)."""
+    dm = sessions("dm").login("admin")
+    grant_viewer(dm, ACCOUNTS["client"][0])
+    viewer = sessions("viewer").login("client", portal="client")
+    link = viewer.locator("#clientInsights")
+    expect(link).to_be_visible()
+    expect(link).to_have_attribute("href", re.compile(r"^/insights\?campaign=\d+$"))
+    with viewer.context.expect_page() as opened:
+        link.click()
+    insights = opened.value
+    expect(insights.locator("#recapCard svg")).to_be_visible()
+    expect(insights.locator("#insightsBack")).to_have_attribute("href", "/display")
+    other = viewer.evaluate("fetch('/api/insights/999999').then(r => r.status)")
+    assert other in (403, 404)
+    insights.close()

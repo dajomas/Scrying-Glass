@@ -104,11 +104,11 @@ def _defeat(entries, ident):
               if entry.get('target_combatant_id') == ident and entry.get('target_combatant_state')]
     states.sort(key=lambda entry: str(entry.get('timestamp', '')))
     if not states or states[-1]['target_combatant_state'] != 'dead':
-        return None, None
+        return None, None, None
     start = len(states) - 1
     while start > 0 and states[start - 1]['target_combatant_state'] == 'dead':
         start -= 1
-    return states[start].get('timestamp'), states[-1].get('target_combatant')
+    return states[start].get('timestamp'), states[-1].get('target_combatant'), states[start]
 
 
 def foes(context, campaign):
@@ -129,7 +129,7 @@ def foes(context, campaign):
                 continue
             if monster is not None and combatant_state(monster) != 'dead':
                 continue
-            when, logged_name = _defeat(entries, ident)
+            when, logged_name, killing = _defeat(entries, ident)
             if when is None:
                 continue
             facts = challenge(private.get(ident)) if monster is not None else challenge(None)
@@ -141,6 +141,9 @@ def foes(context, campaign):
                 'source': facts['source'], 'cr': facts['cr'],
                 'xp': facts['xp_lair'] if lair else facts['xp'], 'lair_xp': lair,
                 'defeated_at': when, 'session': _session(when),
+                # SG-TODO-043: who dealt the defeating blow, and in which round.
+                'defeated_by_id': killing.get('active_combatant_id'), 'defeated_by': killing.get('active_combatant'),
+                'round': killing.get('round') if type(killing.get('round')) is int else None,
             })
     result.sort(key=lambda foe: str(foe['defeated_at']))
     return result

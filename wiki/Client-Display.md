@@ -4,6 +4,13 @@ The Client Display (default `http://SERVER:3100/display`) is the players' view, 
 Clients see the campaigns they have been granted; admins see their own campaigns and superadmins
 all of them (see [Accounts and access](Accounts-and-Access#viewer-access)).
 
+## Campaign insights
+
+When a campaign is selected, **Campaign insights** in the toolbar opens that campaign's
+[Campaign insights](Campaign-Insights) in a new tab: the same five views as on the Admin page,
+read-only, with the same PNG downloads. The page is `/insights?campaign=<id>` on the Client listener;
+another campaign's insights are refused.
+
 ## What it shows
 
 - **Monster cards** for active monsters that are not dead; down and stable monsters are shown
