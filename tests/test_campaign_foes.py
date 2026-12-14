@@ -43,6 +43,14 @@ class ChallengeTests(unittest.TestCase):
         facts = self.parse('10 (XP 5,900, or 7,200 in lair; PB +4)')
         self.assertEqual((facts['cr'], facts['xp'], facts['xp_lair']), ('10', 5900, 7200))
 
+    def test_thousands_separators(self):
+        for text in ('17 (XP 18 000, or 20 000 in Lair; PB +6)', '17 (XP 18.000, or 20.000 in lair)',
+                     '17 (XP 18\u00a0000, or 20\u202f000 in lair)', 'CR 17 (XP 18000, or 20000 in lair)'):
+            facts = self.parse(text)
+            self.assertEqual((facts['cr'], facts['xp'], facts['xp_lair']), ('17', 18000, 20000), text)
+        self.assertEqual(self.parse('24 (62,000, or 75,000 in lair XP)')['xp_lair'], 75000)
+        self.assertEqual(self.parse('24 (62,000, or 75,000 in lair XP)')['xp'], 62000)  # the table for CR 24
+
     def test_challenge_rating_without_xp_uses_the_table(self):
         self.assertEqual(self.parse('3')['xp'], 700)
         self.assertEqual(self.parse('1/2')['xp'], 100)

@@ -36,9 +36,17 @@ overview is the fifth view of Campaign insights (SG-TODO-043), whole party only.
 - Wiki: new Campaign insights page (sidebar, Home); Lair actions (Belongs to); Campaigns and setups;
   HTTP API; Data and storage (`owns_lair`).
 
+## Follow-up: thousands separators (2026-12-14)
+
+The user asked for a monster with lair XP; the 2024 Adult Red Dragon line is printed on some sites
+as `CR 17 (XP 18 000, or 20 000 in Lair; PB +6)`. `challenge()` read only commas as thousands
+separators, so `18 000` would have become 18. It now accepts a comma, dot, space, no-break space or
+narrow no-break space between groups of three digits. `test_thousands_separators` covers these and
+the Roll20-style `62,000, or 75,000 in lair XP` (lair XP read, normal XP from the table).
+
 ## Tests
 
-- `tests/test_campaign_foes.py` (new, 17): Challenge-line parsing (both XP formats, D&D Beyond `CR`
+- `tests/test_campaign_foes.py` (new, 18): Challenge-line parsing (both XP formats, D&D Beyond `CR`
   prefix, lair XP, the table, unknown, owned facts ignored); defeated foes with real SQLite storage
   (counted once, undone/revived not counted, lair XP only for the owner, removed monster, character
   and lair skipped, live encounter, another campaign separate); the overview totals, groups and

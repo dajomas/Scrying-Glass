@@ -32,6 +32,7 @@ Where the XP comes from:
 - The **Challenge** line of the monster's statblock: 5e.tools, Open5e and D&D Beyond give the XP
   there (for example `2 (XP 450; PB +2)` or `1/4 (50 XP)`); a Tetra-cube `.monster` file gives the
   challenge rating and the XP from the standard table. A challenge rating without XP uses that table.
+  Thousands may be separated by a comma, a dot or a space (`18,000`, `18.000`, `18 000`).
 - **Lair XP** counts instead when the encounter's lair belongs to the monster (see
   [Lair actions](Lair-Actions#belongs-to)) and its Challenge line has a lair XP, such as 5e.tools'
   `XP 5,900, or 7,200 in lair`. Otherwise the normal XP counts.

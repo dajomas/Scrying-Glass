@@ -20,15 +20,18 @@ from .scrying_glass_fivetools_jsvalues import XP_CHART
 
 CHALLENGE_KEYS = {'challenge', 'cr', 'challenge_rating'}
 CR = re.compile(r'^\s*(?:CR\s*)?(\d+(?:/\d+)?)\b', re.I)
-XP_BEFORE = re.compile(r'\bXP\s*([\d,]+)', re.I)
-XP_AFTER = re.compile(r'([\d,]+)\s*XP\b', re.I)
-LAIR = re.compile(r'or\s+([\d,]+)\s*(?:XP\s+)?(?:when\s+encountered\s+)?in\s+(?:its\s+)?lair', re.I)
+# An XP number: plain digits, or groups of three separated by a comma, dot or (no-break) space,
+# so "18,000", "18.000" and "18 000" all read as 18000.
+AMOUNT = r'(\d{1,3}(?:[,.\u00a0\u202f ]\d{3})+|\d+)'
+XP_BEFORE = re.compile(r'\bXP\s*' + AMOUNT, re.I)
+XP_AFTER = re.compile(AMOUNT + r'\s*XP\b', re.I)
+LAIR = re.compile(r'or\s+' + AMOUNT + r'\s*(?:XP\s+)?(?:when\s+encountered\s+)?in\s+(?:its\s+)?lair', re.I)
 OWNS_LAIR = 'owns_lair'
 
 
 def _number(text):
     try:
-        return int(text.replace(',', ''))
+        return int(re.sub(r'[,.\u00a0\u202f ]', '', text))
     except (AttributeError, ValueError):
         return None
 
