@@ -1,6 +1,6 @@
 # 910 - Foes defeated and XP (SG-TODO-044)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-044](../todo/480-foes-defeated-xp.md) · [900 - run_e2e.sh current branch](900-run-e2e-current-branch.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-044](../history/480-foes-defeated-xp.md) · [900 - run_e2e.sh current branch](900-run-e2e-current-branch.md)
 
 Delivered 2026-12-14 on `features/claude` for SG-TODO-044 ("An overview and summary of monsters
 killed and their XP (if known from the statsblock) (Total, not per PC)"), with the user's decisions
@@ -65,4 +65,11 @@ the Roll20-style `62,000, or 75,000 in lair XP` (lair XP read, normal XP from th
   errors (async Playwright Chromium not available locally); all `tests/*.js` and `tests/*.cjs` pass;
   e2e (Chromium only, Firefox not available locally) 79 passed. The page was checked on a
   screenshot (one killed monster without a statblock); the XP-from column was then left-aligned.
-- CI, the user's e2e run and live test pending.
+- CI 49252053241 on `983456f` green; CI 49296501489 on `2c89e40` (thousands separators) green.
+- e2e 20261214T092200Z: 157 passed, 0 failed, Chromium and Firefox, at `846d84d` (the CI results
+  commit after `983456f`). The separator fix `2c89e40` only touches the XP parser and its unit tests;
+  no e2e run on it.
+- Live-tested by the user 2026-12-14: the 2024 Adult Red Dragon shows 18,000 XP, and 20,000 (lair)
+  when the lair belongs to it; an undone monster death is removed from the list.
+- Delivered and verified 2026-12-14. Viewer access to this view on the Client portal is part of
+  SG-TODO-043 (user decision 2026-12-14).

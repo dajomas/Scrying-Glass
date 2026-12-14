@@ -24,4 +24,8 @@ simple use the current branch and don't expect a specific branch".
 - Local, 2026-12-14: `bash -n tools/run_e2e.sh` OK; `tests.test_run_e2e_push` 6 tests pass. The
   full script was not run here (it installs packages, and network installs are off in this
   workspace).
-- CI and the user's next `tools/run_e2e.sh` run pending.
+- No CI run (pushed as `2e19241` with `[skip ci]` at the user's request); the new tests ran in CI
+  with the next code commit, `983456f` (CI 49252053241, green).
+- The user's next run, e2e 20261214T092200Z, pushed its results commit `306a31c` to the checked-out
+  branch `features/claude` without `E2E_BRANCH`.
+- Delivered and verified 2026-12-14.

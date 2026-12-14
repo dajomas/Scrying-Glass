@@ -1,13 +1,15 @@
 # 480 - Foes defeated and XP overview
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-044 - proposed 2026-12-13 by the user: "An overview and summary of monsters killed and
 their XP (if known from the statsblock) (Total, not per PC)". Mocked up on the design canvas as
-"Foes defeated and XP". Decisions taken 2026-12-13. Implemented 2026-12-14 ([handover 910](../handover/910-foes-defeated-xp.md));
-open until CI, e2e and the user's live test confirm it.
+"Foes defeated and XP". Decisions taken 2026-12-13. Completed 2026-12-14 ([handover 910](../handover/910-foes-defeated-xp.md)):
+`983456f` (CI 49252053241) and the thousands-separator fix `2c89e40` (CI 49296501489); e2e
+20261214T092200Z (157 passed at `846d84d`, after `983456f`), Chromium and Firefox; live-tested by
+the user 2026-12-14. Viewer access to the overview stays with SG-TODO-043.
 
 ## Current state
 

@@ -25,7 +25,7 @@ them"; per-round charts once the log has a round (SG-TODO-042). Open; decisions 
 Answered by the user:
 
 - All five mocked-up views are wanted: campaign recap card, session awards, party performance,
-  encounter report, and foes defeated and XP (SG-TODO-044).
+  encounter report, and foes defeated and XP ([SG-TODO-044](../history/480-foes-defeated-xp.md), done).
 - They live on a new Admin page, Campaign insights, opened from Campaign Setup for the campaign's
   owner (superadmins too).
 - Sessions are the calendar days of the entries: all entries on one day are one session.
@@ -38,6 +38,8 @@ Answered by the user:
 
 SG-TODO-044 (2026-12-14) created the page `/insights?campaign=<id>` with its first view, Foes
 defeated and XP, opened by **Campaign insights** in Campaign Setup ([handover 910](../handover/910-foes-defeated-xp.md)).
+It is Admin-only for now: the Client portal page for players with viewer access, with this view as
+well, is part of this task (user decision 2026-12-14), as are the PNG downloads.
 
 ## Depends on
 

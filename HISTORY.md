@@ -2,7 +2,7 @@
 
 Completed, closed and cancelled TODO items, moved here from `TODO.md` when they are closed
 (the first group on 2026-11-22). Each item's task file is under `docs/history/` (formerly `docs/todo/`);
-the stable identifiers (SG-TODO-001 to SG-TODO-042) are unchanged. New items go in
+the stable identifiers (SG-TODO-001 to SG-TODO-042 and SG-TODO-044) are unchanged. New items go in
 [TODO.md](TODO.md).
 
 ## Index
@@ -76,6 +76,7 @@ the stable identifiers (SG-TODO-001 to SG-TODO-042) are unchanged. New items go 
 54. [Export all activity logs of a campaign](docs/history/430-campaign-activity-export.md) - SG-TODO-040, completed 2026-12-13 ([handover 870](docs/handover/870-campaign-activity-export.md); CI green; e2e 20261213T191301Z: 151 passed and 20261213T204819Z: 153 passed, Chromium and Firefox).
 55. [Critical hits in the activity log](docs/history/450-log-critical-hits.md) - SG-TODO-041, completed 2026-12-14 ([handover 890](docs/handover/890-log-critical-hits-and-rounds.md); CI green; e2e 20261214T063325Z and 20261214T080358Z: 155 passed, Chromium and Firefox; live-tested by the user; follow-up: UTF-8 byte-order mark in the activity-log CSV exports so Excel shows the arrow).
 56. [Battle round in the activity log](docs/history/460-log-battle-round.md) - SG-TODO-042, completed 2026-12-14 ([handover 890](docs/handover/890-log-critical-hits-and-rounds.md); round on every entry during a battle, turn changes logged; CI green; e2e 20261214T063325Z and 20261214T080358Z: 155 passed, Chromium and Firefox; live-tested by the user).
+57. [Foes defeated and XP overview](docs/history/480-foes-defeated-xp.md) - SG-TODO-044, completed 2026-12-14 ([handover 910](docs/handover/910-foes-defeated-xp.md); Campaign insights page with its first view, whole party; lair XP when the lair belongs to the monster; follow-up: space and dot thousands separators; CI green; e2e 20261214T092200Z: 157 passed, Chromium and Firefox; live-tested by the user).
 
 ## Implementation order - agreed 2026-11-21, completed 2026-11-22
 
