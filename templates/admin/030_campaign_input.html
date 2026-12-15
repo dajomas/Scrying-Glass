@@ -77,6 +77,50 @@
           <p id="campaignViewerFeedback" hidden></p>
         </details>
         <script src="/static/campaign-viewer-admin.js?v=1" defer></script>
+        <details id="campaignIntegrationTokens">
+          <summary id="campaignTokensTitle">Integration tokens (Looking Glass)</summary>
+          <p>
+            A campaign token lets one other application, such as Looking Glass, use this campaign through the
+            integration API: read its setups, monsters and battle history and, with read-and-write permission,
+            create battle setups and save or restore checkpoints. It reaches only this campaign and cannot sign in
+            to any page. Paste it into that application's campaign settings, and send it only over HTTPS or a
+            trusted network.
+          </p>
+          <div class="row campaign-token-form">
+            <label class="field field-inline">
+              <span class="field-label">Token name</span>
+              <input id="integrationTokenName" maxlength="100" placeholder="Looking Glass – Thursday group">
+            </label>
+            <label class="field">
+              <span class="field-label">Permission</span>
+              <select id="integrationTokenScopes">
+                <option value="read">Read only</option>
+                <option value="read write" selected>Read and write</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Expires (optional)</span>
+              <input id="integrationTokenExpiry" type="date">
+            </label>
+            <label class="field"><span class="field-label">&nbsp;</span><button id="createIntegrationToken" type="button" disabled>Create token</button></label>
+          </div>
+          <div id="integrationTokenShown" class="campaign-token-shown" hidden>
+            <p><strong>Copy this token now.</strong> Scrying Glass shows it only once; it stores only a fingerprint.</p>
+            <div class="row">
+              <input id="integrationTokenValue" readonly aria-label="New campaign token" spellcheck="false">
+              <button id="copyIntegrationToken" type="button">Copy</button>
+              <button id="hideIntegrationToken" type="button">Done</button>
+            </div>
+          </div>
+          <table id="integrationTokenTable" class="campaign-token-table" hidden>
+            <thead><tr><th scope="col">Name</th><th scope="col">Permission</th><th scope="col">Created</th>
+              <th scope="col">Last used</th><th scope="col">Expires</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="integrationTokenRows"></tbody>
+          </table>
+          <p id="integrationTokenNotice" role="status" aria-live="polite"></p>
+          <p id="campaignTokenFeedback" hidden></p>
+        </details>
+        <script src="/static/campaign-integration-tokens.js?v=1" defer></script>
       </div>
     </section>
 

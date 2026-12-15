@@ -100,6 +100,11 @@ class AdminAPI(AdminPagesMixin, AdminDisplayMixin, AdminSetupsMixin, AdminCampai
         install_monster_refresh(context, app)
         from .scrying_glass_statblock_routes import install_statblock_routes
         install_statblock_routes(context, app)
+        # SG-TODO-045: the integration API (campaign tokens) and the Admin's token management.
+        from .scrying_glass_integration_api import install_integration_routes
+        install_integration_routes(context, app)
+        from .scrying_glass_integration_token_routes import install_integration_token_routes
+        install_integration_token_routes(context, app)
 
     def register_routes(self) -> None:
         """Resolve types and register routes with unchanged paths and authorization."""

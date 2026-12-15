@@ -99,6 +99,11 @@ When a foe counts as defeated:
 - A monster removed from its encounter after it died still counts, under its logged name, with
   unknown XP.
 - Characters and the lair never count.
+- Overcoming a foe earns its XP as well as killing it. A foe that was not killed counts when its
+  latest **captured** or **turned** entry stands: captured (taken out of a running battle alive and
+  answered Captured, see [Monsters](Monsters#the-monsters-roster)), or turned (made an ally during a
+  battle) while it is still an ally. Its session is the day of that entry. The Foes defeated tile
+  says how many of the defeated were captured or turned; a creature still counts once.
 
 Where the XP comes from:
 

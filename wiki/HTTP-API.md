@@ -2,7 +2,9 @@
 
 Paths are relative to their listener. Admin APIs need an admin or superadmin session and, for
 campaign data, a campaign the user owns; account, ownership and provider settings need a
-superadmin. Mutations also pass the [origin check](Security#request-protection). The running
+superadmin. Mutations also pass the [origin check](Security#request-protection). The
+[integration API](Integration-API) (`/api/integration/v1/`, campaign tokens) is described on its
+own page. The running
 server's OpenAPI schema and the request classes in `python/scrying_glass_classes.py` are the
 exact reference; this page is an overview.
 
@@ -35,6 +37,9 @@ exact reference; this page is an overview.
 | POST | `/api/campaigns/{campaign_id}/display-insight/hide` (the same as the DELETE, for `navigator.sendBeacon` when the Admin page closes) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
+| GET, POST | `/api/campaigns/{campaign_id}/integration-tokens` (owner or superadmin; POST `{name, scopes: "read" or "read write", expires_at}` returns the token once in `created.token`) |
+| POST | `/api/campaigns/{campaign_id}/integration-tokens/{token_id}/rotate` (a new value, returned once) |
+| DELETE | `/api/campaigns/{campaign_id}/integration-tokens/{token_id}` (revoke) |
 | GET | `/api/setups` |
 | POST | `/api/setups/new`, `/api/setups/save`, `/api/setups/load`, `/api/setups/rename`, `/api/setups/import` |
 | DELETE | `/api/setups/{name}` |
@@ -111,7 +116,9 @@ exact reference; this page is an overview.
 
 Log entries have `id`, `timestamp`, `round` (only during a battle), the actor and target fields,
 `action`, `amount`, `critical` (`true` on critical damage rows) and `note`. Turn changes are entries
-with action `battle-start`, `turn`, `turn-back` or `battle-end`.
+with action `battle-start`, `turn`, `turn-back` or `battle-end`; Reset all during a battle logs
+`battle-interrupted`. A living foe leaving a running battle logs `fled` or `captured`, and one set as
+an ally during a battle logs `turned`.
 
 ### Accounts and ownership (superadmin)
 
@@ -166,7 +173,8 @@ routes and no `/media`.
   source bonus); an image chosen from another result adds `image_selection_token`, which must match
   the species.
 - File fields: `csv_file` (CSV), `monster_file` (`.monster`), `file` (bundle), `image` (background).
-- Bulk requests: `{action, ids}` (1-500 IDs). Monster bulk actions include
+- Bulk requests: `{action, ids}` (1-500 IDs); a monster `leave-battle` may add `departure`
+  (`fled` or `captured`), as may a monster PATCH with `active: false`. Monster bulk actions include
   `roll-individual-initiative`, `roll-shared-initiative`, `join-battle`, `leave-battle`, `set-ally`,
   `unset-ally`, `show-*`/`hide-*` for `ac`, `hp` and `initiative`, `reset` and `remove`; character bulk
   actions include `join-battle`, `leave-battle`, `track-hp`, `untrack-hp`, `reset` and `remove`.

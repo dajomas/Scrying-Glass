@@ -8,7 +8,8 @@ SG-TODO-045 - requested 2026-12-15 by the user: an integration API so that Looki
 user's fog-of-war tool, a separate application on its own server) can work with one Scrying Glass
 campaign per connection, authenticated by a **campaign token**. Only the Scrying Glass side is in
 scope: the API, its authentication, the token management UI, tests and documentation. Looking
-Glass is changed separately. Status: open - design decided 2026-12-15 (below); building.
+Glass is changed separately. Status: open - built 2026-12-15 ([handover 970](../handover/970-integration-api.md)); CI, the user's
+e2e run and live test pending.
 
 ## Must keep working unchanged
 

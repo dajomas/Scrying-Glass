@@ -23,7 +23,12 @@ groups are:
 - effects, recovery snapshots (undo and checkpoints) and revision records;
 - lairs and the setup lair flag;
 - attack statistics: bases and mechanical reduction effects;
-- statblock snapshots and their revisions per monster.
+- statblock snapshots and their revisions per monster;
+- the [integration API](Integration-API): `integration_tokens` (hashes, never values),
+  `integration_events` (the event feed, with triggers on `battle_setups` and `campaigns` and
+  `integration_event_floor` for expired cursors), `integration_battles` (battle records) and
+  `integration_checkpoints` (labels and request IDs of checkpoints saved through the API). They are
+  removed with their campaign.
 
 Campaign and setup IDs are stable integers; the API sends campaign IDs as decimal strings. A
 creature's logical ID differs from its storage record ID. Characters belong to the campaign; a
@@ -51,8 +56,9 @@ nested data or duplicate IDs make a write fail and roll back rather than be drop
 
 The current schema version is **9**. On start, an older supported database is backed up and upgraded
 step by step: normalized records, accounts, effects and recovery, lairs, setup lair flags, attack
-statistics (version 8) and statblock storage (version 9). The ownership and viewer tables are added
-by the router lifespans, so `PRAGMA user_version` alone does not describe every table.
+statistics (version 8) and statblock storage (version 9). The ownership, viewer and integration
+tables are added by the router lifespans (the integration tables on first use as well), so
+`PRAGMA user_version` alone does not describe every table.
 
 A database newer than the code is refused. Never change `user_version` by hand; roll back by
 restoring a matching backup (see [Backup and upgrade](Backup-and-Upgrade#rollback)).

@@ -17,6 +17,10 @@ ask a superadmin.
 See [Accounts and access](Accounts-and-Access) for ownership, the shared active campaign and
 viewer access.
 
+**Integration tokens (Looking Glass)**, in Campaign Setup, connects another application to the
+selected campaign: create, replace and revoke campaign tokens there. See
+[Integration API](Integration-API#connecting-a-campaign).
+
 ## Campaign background
 
 **Background when no battle is running**, in Campaign Setup, sets a background for the active
