@@ -1,0 +1,168 @@
+Now running test 001/165: Admin login (wrong and correct password), logout and login redirects [chromium] ... SUCCESS
+Now running test 002/165: Role routing: superadmin to Users, admin denied Users, client denied Admin [chromium] ... SUCCESS
+Now running test 003/165: Superadmin creates a client user who can sign in to the display [chromium] ... SUCCESS
+Now running test 004/165: Campaign ownership: unassign hides, reassign restores the campaign [chromium] ... SUCCESS
+Now running test 005/165: Viewer access grant and revoke update the Client display [chromium] ... SUCCESS
+Now running test 006/165: While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043) [chromium] ... SUCCESS
+Now running test 007/165: Campaign insights: after the panel buttons on wide screens, in More on narrow ones, Campaign tab only [chromium] ... SUCCESS
+Now running test 008/165: Create, edit and switch campaigns; choice survives reload [chromium] ... SUCCESS
+Now running test 009/165: New campaign requires a name; cancel leaves campaigns unchanged [chromium] ... SUCCESS
+Now running test 010/165: The last remaining campaign cannot be deleted [chromium] ... SUCCESS
+Now running test 011/165: Delete a campaign and move its setups to another campaign [chromium] ... SUCCESS
+Now running test 012/165: Delete a campaign together with its setups [chromium] ... SUCCESS
+Now running test 013/165: Battle setup save, load, rename and delete [chromium] ... SUCCESS
+Now running test 014/165: Copy a saved setup to another campaign [chromium] ... SUCCESS
+Now running test 015/165: Export a campaign bundle and import it as a new campaign [chromium] ... SUCCESS
+Now running test 016/165: List the monsters of every setup in Campaign Setup and export them as Markdown [chromium] ... SUCCESS
+Now running test 017/165: One CSV and one JSON with the logs of every setup, each entry labelled with its setup [chromium] ... SUCCESS
+Now running test 018/165: A viewer without campaign access sees the no-access message and an empty display [chromium] ... SUCCESS
+Now running test 019/165: The display names the campaign and shows a card for each monster in battle [chromium] ... SUCCESS
+Now running test 020/165: Only visible combatants appear in the display's battle order, with the round shown [chromium] ... SUCCESS
+Now running test 021/165: HP display, turn changes and ending the battle reach the display without a reload [chromium] ... SUCCESS
+Now running test 022/165: The admin's Encounter tools report the connected display [chromium] ... SUCCESS
+Now running test 023/165: The campaign background replaces the display before Start battle and after End battle [chromium] ... SUCCESS
+Now running test 024/165: Start needs a turn-eligible participant and End needs an active battle [chromium] ... SUCCESS
+Now running test 025/165: Starting a battle shows round 1 with the highest initiative on turn [chromium] ... SUCCESS
+Now running test 026/165: Battle actions apply damage and healing, lock applied rows and update HP [chromium] ... SUCCESS
+Now running test 027/165: Start-of-turn damage is applied before healing to the current combatant [chromium] ... SUCCESS
+Now running test 028/165: Next in the action dialog opens the next combatant, and the round advances after the last [chromium] ... SUCCESS
+Now running test 029/165: Battle actions for a combatant that is not on turn are refused [chromium] ... SUCCESS
+Now running test 030/165: A Max HP reduction lowers maximum HP; restoring it does not heal current HP [chromium] ... SUCCESS
+Now running test 031/165: Encounter tools preview damage, absorb it with temporary HP first and update HP [chromium] ... SUCCESS
+Now running test 032/165: Ending a battle asks first and keeps combatant HP and roster state [chromium] ... SUCCESS
+Now running test 033/165: A Miss row needs no amount, changes nothing and is written to the activity log [chromium] ... SUCCESS
+Now running test 034/165: Previous sits between Start battle and Next, steps back over the round and from Battle actions [chromium] ... SUCCESS
+Now running test 035/165: Undo on an applied row puts only that row's target back and marks the row Undone [chromium] ... SUCCESS
+Now running test 036/165: Close, Next and Previous in Battle actions ask before discarding input that was not applied [chromium] ... SUCCESS
+Now running test 037/165: The activity log carries the round, turn changes and critical hits (SG-TODO-041/042) [chromium] ... SUCCESS
+Now running test 038/165: A killed monster appears in Campaign insights; the lair can belong to a monster (SG-TODO-044) [chromium] ... SUCCESS
+Now running test 039/165: A pane success message clears after about 3 seconds [chromium] ... SUCCESS
+Now running test 040/165: A global success message clears after about 5 seconds [chromium] ... SUCCESS
+Now running test 041/165: Errors stay past the success timeouts until dismissed [chromium] ... SUCCESS
+Now running test 042/165: Messages are a 50% overlay at the top: the page does not move and clicks pass through [chromium] ... SUCCESS
+Now running test 043/165: A field-linked error marks its field invalid until the error is dismissed [chromium] ... SUCCESS
+Now running test 044/165: A lost connection shows a lasting warning; reconnecting shows recovery [chromium] ... SUCCESS
+Now running test 045/165: During an outage the Client Display keeps its last state; after a restart it asks for sign-in and is live again [chromium] ... SUCCESS
+Now running test 046/165: Loading a setup during an outage keeps the active setup; retrying afterwards works [chromium] ... SUCCESS
+Now running test 047/165: A server restart keeps campaign data and sends the signed-out Admin to the sign-in page [chromium] ... SUCCESS
+Now running test 048/165: Join Battle is refused until initiative is set, with the error linked to the field [chromium] ... SUCCESS
+Now running test 049/165: A monster without a raw roll cannot join; with a roll it can [chromium] ... SUCCESS
+Now running test 050/165: A monster's total is the raw roll plus its bonus, also after editing the bonus [chromium] ... SUCCESS
+Now running test 051/165: Bulk "Roll individual initiative" rolls a d20 for each selected monster, without asking [chromium] ... SUCCESS
+Now running test 052/165: Roll shared initiative gives the selected monsters one common roll [chromium] ... SUCCESS
+Now running test 053/165: Inline and dialog initiative edits for a character are saved [chromium] ... SUCCESS
+Now running test 054/165: Battle order sorts by initiative, and the tie dialog decides equal totals [chromium] ... SUCCESS
+Now running test 055/165: Cancelling the tie dialog does not start the battle [chromium] ... SUCCESS
+Now running test 056/165: Tab and Shift+Tab move between initiative fields, save typed values, and Escape leaves the roster [chromium] ... SUCCESS
+Now running test 057/165: Typing an initiative and clicking Join Battle without leaving the field first joins (no error) [chromium] ... SUCCESS
+Now running test 058/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
+Now running test 059/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
+Now running test 060/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
+Now running test 061/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
+Now running test 062/165: The statistics dialog takes focus, keeps Tab inside, closes on Escape and returns focus to its opener [chromium] ... SUCCESS
+Now running test 063/165: The New campaign dialog takes focus, keeps Tab inside and closes on Escape [chromium] ... SUCCESS
+Now running test 064/165: Closing the New campaign dialog returns focus to the New campaign button [chromium] ... SUCCESS
+Now running test 065/165: Automated axe scans of login, Admin, Users and Client Display find no violations [chromium] ... SUCCESS
+Now running test 066/165: Add, edit and remove a character; changes survive reload [chromium] ... SUCCESS
+Now running test 067/165: The character form requires a name and a starting HP [chromium] ... SUCCESS
+Now running test 068/165: Add numbered monsters, edit one and remove another [chromium] ... SUCCESS
+Now running test 069/165: A dice expression in HP Range start rolls HP within its range [chromium] ... SUCCESS
+Now running test 070/165: Bulk select-all, unselect-all and remove for characters and monsters [chromium] ... SUCCESS
+Now running test 071/165: Bulk actions stay disabled until a combatant is selected [chromium] ... SUCCESS
+Now running test 072/165: Inline initiative inputs in both rosters use the compact 7.5ch width [chromium] ... SUCCESS
+Now running test 073/165: Refresh from source reviews only the selected monsters and applies nothing when no source exists [chromium] ... SUCCESS
+Now running test 074/165: Edit monster imports a monster file with the save [chromium] ... SUCCESS
+Now running test 075/165: Bulk import shows in the statblock viewer [chromium] ... SUCCESS
+Now running test 076/165: Campaign monster list shows and exports the statblock [chromium] ... SUCCESS
+Now running test 077/165: Only regular admins sign in [chromium] ... SUCCESS
+Now running test 078/165: Live tiles keyboard and axe [chromium] ... SUCCESS
+Now running test 079/165: Sign out clears the page [chromium] ... SUCCESS
+Now running test 080/165: A reload keeps the selected workflow tab and which panels are open or closed [chromium] ... SUCCESS
+Now running test 081/165: During a battle a reload keeps the Live tab and reopened panels, and closes open dialogs [chromium] ... SUCCESS
+Now running test 082/165: Opening the Admin page again (not a reload) starts with the default view [chromium] ... SUCCESS
+Now running test 083/165: Admin login (wrong and correct password), logout and login redirects [firefox] ... SUCCESS
+Now running test 084/165: Role routing: superadmin to Users, admin denied Users, client denied Admin [firefox] ... SUCCESS
+Now running test 085/165: Superadmin creates a client user who can sign in to the display [firefox] ... SUCCESS
+Now running test 086/165: Campaign ownership: unassign hides, reassign restores the campaign [firefox] ... SUCCESS
+Now running test 087/165: Viewer access grant and revoke update the Client display [firefox] ... SUCCESS
+Now running test 088/165: While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043) [firefox] ... SUCCESS
+Now running test 089/165: Campaign insights: after the panel buttons on wide screens, in More on narrow ones, Campaign tab only [firefox] ... SUCCESS
+Now running test 090/165: Create, edit and switch campaigns; choice survives reload [firefox] ... SUCCESS
+Now running test 091/165: New campaign requires a name; cancel leaves campaigns unchanged [firefox] ... SUCCESS
+Now running test 092/165: The last remaining campaign cannot be deleted [firefox] ... SUCCESS
+Now running test 093/165: Delete a campaign and move its setups to another campaign [firefox] ... SUCCESS
+Now running test 094/165: Delete a campaign together with its setups [firefox] ... SUCCESS
+Now running test 095/165: Battle setup save, load, rename and delete [firefox] ... SUCCESS
+Now running test 096/165: Copy a saved setup to another campaign [firefox] ... SUCCESS
+Now running test 097/165: Export a campaign bundle and import it as a new campaign [firefox] ... SUCCESS
+Now running test 098/165: List the monsters of every setup in Campaign Setup and export them as Markdown [firefox] ... SUCCESS
+Now running test 099/165: One CSV and one JSON with the logs of every setup, each entry labelled with its setup [firefox] ... SUCCESS
+Now running test 100/165: A viewer without campaign access sees the no-access message and an empty display [firefox] ... SUCCESS
+Now running test 101/165: The display names the campaign and shows a card for each monster in battle [firefox] ... SUCCESS
+Now running test 102/165: Only visible combatants appear in the display's battle order, with the round shown [firefox] ... SUCCESS
+Now running test 103/165: HP display, turn changes and ending the battle reach the display without a reload [firefox] ... SUCCESS
+Now running test 104/165: The admin's Encounter tools report the connected display [firefox] ... SUCCESS
+Now running test 105/165: The campaign background replaces the display before Start battle and after End battle [firefox] ... SUCCESS
+Now running test 106/165: Start needs a turn-eligible participant and End needs an active battle [firefox] ... SUCCESS
+Now running test 107/165: Starting a battle shows round 1 with the highest initiative on turn [firefox] ... SUCCESS
+Now running test 108/165: Battle actions apply damage and healing, lock applied rows and update HP [firefox] ... SUCCESS
+Now running test 109/165: Start-of-turn damage is applied before healing to the current combatant [firefox] ... SUCCESS
+Now running test 110/165: Next in the action dialog opens the next combatant, and the round advances after the last [firefox] ... SUCCESS
+Now running test 111/165: Battle actions for a combatant that is not on turn are refused [firefox] ... SUCCESS
+Now running test 112/165: A Max HP reduction lowers maximum HP; restoring it does not heal current HP [firefox] ... SUCCESS
+Now running test 113/165: Encounter tools preview damage, absorb it with temporary HP first and update HP [firefox] ... SUCCESS
+Now running test 114/165: Ending a battle asks first and keeps combatant HP and roster state [firefox] ... SUCCESS
+Now running test 115/165: A Miss row needs no amount, changes nothing and is written to the activity log [firefox] ... SUCCESS
+Now running test 116/165: Previous sits between Start battle and Next, steps back over the round and from Battle actions [firefox] ... SUCCESS
+Now running test 117/165: Undo on an applied row puts only that row's target back and marks the row Undone [firefox] ... SUCCESS
+Now running test 118/165: Close, Next and Previous in Battle actions ask before discarding input that was not applied [firefox] ... SUCCESS
+Now running test 119/165: The activity log carries the round, turn changes and critical hits (SG-TODO-041/042) [firefox] ... SUCCESS
+Now running test 120/165: A killed monster appears in Campaign insights; the lair can belong to a monster (SG-TODO-044) [firefox] ... SUCCESS
+Now running test 121/165: A pane success message clears after about 3 seconds [firefox] ... SUCCESS
+Now running test 122/165: A global success message clears after about 5 seconds [firefox] ... SUCCESS
+Now running test 123/165: Errors stay past the success timeouts until dismissed [firefox] ... SUCCESS
+Now running test 124/165: Messages are a 50% overlay at the top: the page does not move and clicks pass through [firefox] ... SUCCESS
+Now running test 125/165: A field-linked error marks its field invalid until the error is dismissed [firefox] ... SUCCESS
+Now running test 126/165: A lost connection shows a lasting warning; reconnecting shows recovery [firefox] ... SUCCESS
+Now running test 127/165: During an outage the Client Display keeps its last state; after a restart it asks for sign-in and is live again [firefox] ... SUCCESS
+Now running test 128/165: Loading a setup during an outage keeps the active setup; retrying afterwards works [firefox] ... SUCCESS
+Now running test 129/165: A server restart keeps campaign data and sends the signed-out Admin to the sign-in page [firefox] ... SUCCESS
+Now running test 130/165: Join Battle is refused until initiative is set, with the error linked to the field [firefox] ... SUCCESS
+Now running test 131/165: A monster without a raw roll cannot join; with a roll it can [firefox] ... SUCCESS
+Now running test 132/165: A monster's total is the raw roll plus its bonus, also after editing the bonus [firefox] ... SUCCESS
+Now running test 133/165: Bulk "Roll individual initiative" rolls a d20 for each selected monster, without asking [firefox] ... SUCCESS
+Now running test 134/165: Roll shared initiative gives the selected monsters one common roll [firefox] ... SUCCESS
+Now running test 135/165: Inline and dialog initiative edits for a character are saved [firefox] ... SUCCESS
+Now running test 136/165: Battle order sorts by initiative, and the tie dialog decides equal totals [firefox] ... SUCCESS
+Now running test 137/165: Cancelling the tie dialog does not start the battle [firefox] ... SUCCESS
+Now running test 138/165: Tab and Shift+Tab move between initiative fields, save typed values, and Escape leaves the roster [firefox] ... SUCCESS
+Now running test 139/165: Typing an initiative and clicking Join Battle without leaving the field first joins (no error) [firefox] ... SUCCESS
+Now running test 140/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
+Now running test 141/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
+Now running test 142/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
+Now running test 143/165: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
+Now running test 144/165: The statistics dialog takes focus, keeps Tab inside, closes on Escape and returns focus to its opener [firefox] ... SUCCESS
+Now running test 145/165: The New campaign dialog takes focus, keeps Tab inside and closes on Escape [firefox] ... SUCCESS
+Now running test 146/165: Closing the New campaign dialog returns focus to the New campaign button [firefox] ... SUCCESS
+Now running test 147/165: Automated axe scans of login, Admin, Users and Client Display find no violations [firefox] ... SUCCESS
+Now running test 148/165: Add, edit and remove a character; changes survive reload [firefox] ... SUCCESS
+Now running test 149/165: The character form requires a name and a starting HP [firefox] ... SUCCESS
+Now running test 150/165: Add numbered monsters, edit one and remove another [firefox] ... SUCCESS
+Now running test 151/165: A dice expression in HP Range start rolls HP within its range [firefox] ... SUCCESS
+Now running test 152/165: Bulk select-all, unselect-all and remove for characters and monsters [firefox] ... SUCCESS
+Now running test 153/165: Bulk actions stay disabled until a combatant is selected [firefox] ... SUCCESS
+Now running test 154/165: Inline initiative inputs in both rosters use the compact 7.5ch width [firefox] ... SUCCESS
+Now running test 155/165: Refresh from source reviews only the selected monsters and applies nothing when no source exists [firefox] ... SUCCESS
+Now running test 156/165: Edit monster imports a monster file with the save [firefox] ... SUCCESS
+Now running test 157/165: Bulk import shows in the statblock viewer [firefox] ... SUCCESS
+Now running test 158/165: Campaign monster list shows and exports the statblock [firefox] ... SUCCESS
+Now running test 159/165: Only regular admins sign in [firefox] ... SUCCESS
+Now running test 160/165: Live tiles keyboard and axe [firefox] ... SUCCESS
+Now running test 161/165: Sign out clears the page [firefox] ... SUCCESS
+Now running test 162/165: A reload keeps the selected workflow tab and which panels are open or closed [firefox] ... SUCCESS
+Now running test 163/165: During a battle a reload keeps the Live tab and reopened panels, and closes open dialogs [firefox] ... SUCCESS
+Now running test 164/165: Opening the Admin page again (not a reload) starts with the default view [firefox] ... SUCCESS
+Now running test 165/165: Unauthenticated API requests are rejected on both portals ... SUCCESS
+
+- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261215T100143Z/report.html -
+165 passed in 1288.53s (0:21:28)
