@@ -8,8 +8,7 @@ SG-TODO-045 - requested 2026-12-15 by the user: an integration API so that Looki
 user's fog-of-war tool, a separate application on its own server) can work with one Scrying Glass
 campaign per connection, authenticated by a **campaign token**. Only the Scrying Glass side is in
 scope: the API, its authentication, the token management UI, tests and documentation. Looking
-Glass is changed separately. Status: open - code read and conflicts reported to the user; design
-questions pending (see below) before building.
+Glass is changed separately. Status: open - design decided 2026-12-15 (below); building.
 
 ## Must keep working unchanged
 
@@ -65,6 +64,34 @@ matches a room slug when it equals it or equals it followed by `-` and a non-emp
    deletion, both of which already clear the campaign owner. Campaigns can have no owner.
 7. There is no rate limiting yet; it is new.
 
-## Decisions
+## Decisions (2026-12-15)
 
-Pending the user's answers.
+Answered by the user:
+
+- **Battle record at battle end.** From now on a battle's summary is stored when it ends (setup
+  name, foes, their final states, outcome). Older battles are worked out from the activity log as
+  well as possible and marked as estimated.
+- **Leave battle asks for a state.** When the DM sends a living, hostile (non-ally) monster out of
+  a running battle, Scrying Glass asks **Fled** or **Captured**, and logs it. Captured counts as
+  defeated; Fled does not, so a fled foe keeps the room from being cleared. Outside a battle, and
+  for allies and dead monsters, Leave battle works as before.
+- **Turned foes.** A hostile monster marked with Set ally during a battle is logged as **turned**.
+  Whether a monster is a foe is decided by its ally flag at the end of the battle, so a turned
+  monster never keeps a room from being cleared.
+- **XP for overcoming, not only killing.** Captured and turned foes earn the party XP, so the
+  Campaign insights "Foes defeated and XP" overview counts them too, marked as captured or turned
+  (today it counts deaths only).
+- **Superadmins may create tokens** for any campaign (needed for campaigns without an owner, such
+  as a superadmin-only installation); owners create tokens for their own campaigns. A token still
+  reaches only its campaign.
+- **Reset all during a battle** gives the outcome **interrupted** (the battle stopped without
+  Battle end); the end time is when it was reset, when known.
+
+Taken by Claude (from the user's stated preference or the code):
+
+- Changing a campaign's owner revokes its tokens; a token also stops when its campaign has no
+  owner and it was created by that former owner. Tokens created by a superadmin keep working while
+  that superadmin exists and keeps the role.
+- The event feed also sends `history-changed` when undo, Clear log, Reset all or a setup deletion
+  changes past battles, so Looking Glass knows to resync.
+- Setup identity is `battle_setups.id`.
