@@ -35,4 +35,6 @@ wins. The next refresh after that follows turn changes again.
   run with the fix and 82 passed in the next (with the 920 button follow-up), including
   `test_damage_preview_with_temporary_hp`. The user's run 20261215T071348Z (before the fix) had it
   fail in Firefox.
-- CI, the user's e2e run and live test pending.
+- CI 49503448158 (`eb14a16`) green; e2e 20261215T090345Z (163 passed) and 20261215T100143Z (165),
+  Chromium and Firefox, `test_damage_preview_with_temporary_hp` included; live-tested by the user
+  2026-12-15. Delivered and verified 2026-12-15.

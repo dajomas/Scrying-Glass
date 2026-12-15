@@ -48,4 +48,6 @@ e2e overlay test checks the red edge and the dimming.
   errors; all JS tests pass; e2e (Chromium only) 80 passed, 1 failed: `test_damage_preview_with_temporary_hp`,
   an older race (the Encounter tools target falls back from Orc to Borin before Set temporary HP;
   it also failed on `a480478`) that passes when run alone; reported to the user, not changed here.
-- CI, the user's e2e run and live test pending.
+- CI 49392518099 (`51365f2`) and 49483937595 (`e02cdbf`, option D) green; e2e 20261214T220140Z (161
+  passed), 20261215T090345Z (163) and 20261215T100143Z (165), Chromium and Firefox; live-tested by the
+  user 2026-12-15. Delivered and verified 2026-12-15.

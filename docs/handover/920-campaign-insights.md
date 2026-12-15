@@ -1,6 +1,6 @@
 # 920 - Campaign insights (SG-TODO-043)
 
-[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-043](../todo/470-campaign-insights.md) · [910 - Foes defeated and XP](910-foes-defeated-xp.md)
+[Back to HANDOVER index](../../HANDOVER.md) · [Task SG-TODO-043](../history/470-campaign-insights.md) · [910 - Foes defeated and XP](910-foes-defeated-xp.md)
 
 Delivered 2026-12-14 on `features/claude` for SG-TODO-043, after the mock-ups on the design canvas
 and the user's decisions of 2026-12-13 (all five views; sessions are calendar days; PNG per card).
@@ -145,4 +145,12 @@ Campaign; `test_campaign_insights_button_placement` checks the wide and narrow p
 - e2e 20261214T201400Z by the user: 159 passed, 0 failed, Chromium and Firefox, at `84b10aa`.
 - Local, 2026-12-14 (follow-up: closing hides the card, party charts): see handover 930's local
   evidence (same run); the insights browser tests (13) and both insights e2e tests pass.
-- CI, the user's e2e run and live test of the follow-up pending.
+- CI 49306203312 (`e8cfc5e`), 49308995120 (`ce71720`), 49381451378 (`84b10aa`), 49392518099
+  (`51365f2`), 49483937595 (`e02cdbf`), 49503448158 (`eb14a16`, button in the top bar): all green.
+- e2e by the user, Chromium and Firefox: 20261214T201400Z 159 passed (`84b10aa`); 20261214T220140Z
+  161 passed (after `51365f2`); 20261215T071348Z 160 passed, 1 failed (after `e02cdbf`; the failure was
+  the Encounter tools target race, fixed in handover 940); 20261215T090345Z 163 passed (after
+  `eb14a16`); 20261215T100143Z 165 passed (`a3d9588`).
+- Live-tested by the user 2026-12-15: the card on the players' display follows the modal and goes
+  away when it closes; party charts; the button on the Campaign tab.
+- Delivered and verified 2026-12-15.

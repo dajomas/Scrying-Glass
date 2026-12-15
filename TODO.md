@@ -4,9 +4,9 @@ This file is the task index. Detailed tasks live in numbered Markdown sections u
 
 ## Index
 
-1. [Campaign insights from the activity logs](docs/todo/470-campaign-insights.md) - SG-TODO-043, implemented 2026-12-14, verification pending ([handover 920](docs/handover/920-campaign-insights.md)).
+No open items.
 
-Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-042, SG-TODO-044) are in
+Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-044) are in
 [HISTORY.md](HISTORY.md), with their task files under `docs/history/`. Task files of open items
 are under `docs/todo/`, numbered after the last `docs/history/` section so they keep their number
 when they move there.

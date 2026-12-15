@@ -1,6 +1,6 @@
 # 470 - Campaign insights from the activity logs
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
@@ -9,8 +9,10 @@ SG-TODO-043 - proposed 2026-12-13 by the user, after the mock-ups on the design 
 encounter report): shareable reports built from a campaign's activity logs. The user's input: "The
 critical hit checkmark and the Miss action should be assumed used so reporting should be done on
 them"; per-round charts once the log has a round (SG-TODO-042). Decisions taken 2026-12-13.
-Implemented 2026-12-14 ([handover 920](../handover/920-campaign-insights.md)); open until CI, e2e and the
-user's live test confirm it.
+Completed 2026-12-15 ([handover 920](../handover/920-campaign-insights.md)): `e8cfc5e`, `ce71720`,
+`84b10aa`, `51365f2`, `e02cdbf`, `eb14a16` (CI green each); e2e 20261214T201400Z (159 passed),
+20261214T220140Z (161), 20261215T090345Z (163) and 20261215T100143Z (165), Chromium and Firefox;
+live-tested by the user 2026-12-15.
 
 ## Scope (from the mock-ups)
 

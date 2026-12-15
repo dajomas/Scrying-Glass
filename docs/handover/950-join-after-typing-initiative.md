@@ -36,4 +36,5 @@ state, where the save had not landed yet, so it refused the join.
 
 - Local, 2026-12-15: all `tests/*.js` and `tests/*.cjs` pass; Python suite 2,493 tests with only the
   5 known `test_monster_refresh_end_to_end` errors; e2e (Chromium only) 83 passed.
-- CI, the user's e2e run and live test pending.
+- CI 49513869453 (`a3d9588`) green; e2e 20261215T100143Z: 165 passed, Chromium and Firefox; live-tested
+  by the user 2026-12-15. Delivered and verified 2026-12-15.
