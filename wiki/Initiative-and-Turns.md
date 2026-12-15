@@ -7,7 +7,8 @@ whether it appears on the Client Display. Monsters also have **Ally** and Show/H
 Initiative. Pane visibility on the Admin page is only presentation.
 
 A character needs a whole-number initiative, and a monster an initiative roll, before it can join.
-Zero and negative values are valid; empty is not. A bulk join fails as a whole when any selected
+Zero and negative values are valid; empty is not. Typing the initiative and clicking Join Battle
+straight away works: the click waits until the initiative is saved, then joins. A bulk join fails as a whole when any selected
 creature lacks initiative, and the field without initiative is marked. To clear the initiative of
 a creature in battle, let it leave first, or deactivate it and clear the initiative in the same
 change. The lair's initiative is fixed at 20.

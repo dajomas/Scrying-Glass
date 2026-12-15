@@ -116,6 +116,7 @@ This is the index; substantive handover lives in numbered docs/handover sections
 93. [Campaign insights](docs/handover/920-campaign-insights.md) - SG-TODO-043, 2026-12-14 on `features/claude`: a modal on the Admin page with five views (campaign recap, session awards, party performance, encounter report, foes and XP) as SVG cards; Download PNG, and Show on display puts the card full screen on every Client Display of the campaign until hidden. CI and e2e pending.
 94. [Temporary messages as an overlay](docs/handover/930-message-overlay.md) - user request, no TODO ID, 2026-12-14 on `features/claude`: Admin messages float over the top of the screen (50% background) instead of taking space in the page; same timing and Dismiss; clicks pass through. CI and e2e pending.
 95. [Encounter tools keep the chosen target](docs/handover/940-encounter-tools-target-race.md) - user request, no TODO ID, 2026-12-15 on `features/claude`: a target chosen just before or during a refresh is no longer moved to the current turn by that refresh (the flaky `test_damage_preview_with_temporary_hp`). CI and e2e pending.
+96. [Join Battle right after typing the initiative](docs/handover/950-join-after-typing-initiative.md) - user report, no TODO ID, 2026-12-15 on `features/claude`: Join Battle clicked while the initiative field still had focus now waits for the save and joins, for characters and monsters. CI and e2e pending.
 
 <a id="current-state---2026-11-11"></a>
 <a id="current-state---2026-11-12"></a>
