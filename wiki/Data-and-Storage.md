@@ -35,6 +35,15 @@ The campaign background for outside battles is the campaign attribute `idle_back
 record in `campaigns_attributes`, removed with the campaign). The player projection includes it as
 `display.idle_background` only while the battle round is 0.
 
+A [Campaign insights](Campaign-Insights) card shown on the displays is the campaign attributes
+`display_insight` (`/media/<name>.png`, the uploaded card) and `display_insight_title`; the display
+state carries it as `display.insight` in every round. Replacing or hiding the card deletes its image
+file. Campaign bundles leave it out.
+
+The monster an encounter's lair belongs to carries the monster attribute `owns_lair: true` (a typed
+record in `monsters_attributes`); at most one monster per encounter has it, and removing the lair
+clears it. [Campaign insights](Campaign-Insights) uses it for lair XP.
+
 Supported scalar fields and explicit absent or null markers are stored as typed records. Unsupported
 nested data or duplicate IDs make a write fail and roll back rather than be dropped silently.
 

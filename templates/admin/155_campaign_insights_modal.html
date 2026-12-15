@@ -1,0 +1,59 @@
+  <!-- SG-TODO-043/044: Campaign insights; the card shown here is also shown full screen on the Client Display. -->
+  <div id="campaignInsightsModal" class="modal" hidden>
+    <div class="campaign-insights-modal" role="dialog" aria-modal="true" aria-labelledby="campaignInsightsTitle">
+      <div class="modal-title-row">
+        <h2 id="campaignInsightsTitle">Campaign insights</h2>
+        <button id="closeCampaignInsights" class="modal-close" type="button" aria-label="Close Campaign insights" title="Close">×</button>
+      </div>
+      <p id="insightsCampaign" class="insights-eyebrow"></p>
+      <p id="insightsStatus" role="status" aria-live="polite"></p>
+      <p id="insightsDisplayState" class="insights-display">Not shown on the players' display.</p>
+      <div id="insightsViews" hidden>
+        <div class="insights-tabs" role="tablist" aria-label="Insights">
+          <button id="recapTab" type="button" role="tab" aria-controls="recapView" aria-selected="true">Campaign recap</button>
+          <button id="awardsTab" type="button" role="tab" aria-controls="awardsView" aria-selected="false">Session awards</button>
+          <button id="partyTab" type="button" role="tab" aria-controls="partyView" aria-selected="false">Party performance</button>
+          <button id="encounterTab" type="button" role="tab" aria-controls="encounterView" aria-selected="false">Encounter report</button>
+          <button id="foesTab" type="button" role="tab" aria-controls="foesView" aria-selected="false">Foes and XP</button>
+        </div>
+        <section id="recapView" class="insights-view" role="tabpanel" aria-labelledby="recapTab">
+          <div class="insights-controls">
+            <button id="recapDownload" type="button">Download PNG</button>
+          </div>
+          <figure id="recapCard" class="insights-card"></figure>
+        </section>
+        <section id="awardsView" class="insights-view" role="tabpanel" aria-labelledby="awardsTab" hidden>
+          <div class="insights-controls">
+            <label>Session <select id="awardsSession"></select></label>
+            <button id="awardsDownload" type="button">Download PNG</button>
+          </div>
+          <figure id="awardsCard" class="insights-card"></figure>
+        </section>
+        <section id="partyView" class="insights-view" role="tabpanel" aria-labelledby="partyTab" hidden>
+          <div class="insights-controls">
+            <label>Session <select id="partySession"></select></label>
+            <button id="partyDownload" type="button">Download PNG</button>
+          </div>
+          <figure id="partyCard" class="insights-card"></figure>
+        </section>
+        <section id="encounterView" class="insights-view" role="tabpanel" aria-labelledby="encounterTab" hidden>
+          <div class="insights-controls">
+            <label>Encounter <select id="encounterSetup"></select></label>
+            <button id="encounterDownload" type="button">Download PNG</button>
+          </div>
+          <p id="encounterEmpty" hidden>No encounter has log entries yet.</p>
+          <figure id="encounterCard" class="insights-card"></figure>
+        </section>
+        <section id="foesView" class="insights-view" role="tabpanel" aria-labelledby="foesTab" hidden>
+          <div class="insights-controls">
+            <button id="foesDownload" type="button">Download PNG</button>
+          </div>
+          <figure id="foesCard" class="insights-card"></figure>
+        </section>
+        <p class="insights-note">Built from the activity logs of all encounters of this campaign. A session is a
+          calendar day. Hits are Damage rows and misses are Miss rows; critical hits are those applied with
+          Critical hit. While this window is open, the card shown here also fills the players' Client Display of this
+          campaign; closing the window takes it off.</p>
+      </div>
+    </div>
+  </div>

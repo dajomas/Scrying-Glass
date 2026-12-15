@@ -75,7 +75,15 @@
         $('saveCampaignIdle').addEventListener('click', () => {
             const value = $('campaignIdleValue').value.trim();
             if (!value) {
-                $('campaignNotification').textContent = 'Enter a background, choose a color or upload an image first.';
+                // A timed message with Dismiss, like every other Campaign Setup message.
+                const text = 'Enter a background, choose a color or upload an image first.';
+                const feedback = window.scryingAdminFeedback;
+                let ticket = null;
+                try { ticket = feedback?.begin({lane: 'page', region: 'campaign', operation: 'campaign.idle-background',
+                    target: JSON.stringify(['idle', current().id]), label: 'Save campaign background'}); }
+                catch { ticket = null; }
+                if (ticket) feedback.publish(ticket, {severity: 'error', text});
+                else $('campaignNotification').textContent = text;
                 return;
             }
             run('campaign.idle-background', 'Save campaign background', patch(value));

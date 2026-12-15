@@ -43,6 +43,7 @@ class AdminActivityMixin:
         fieldnames = [
             "id",
             "timestamp",
+            "round",
             "active_combatant_id",
             "active_combatant",
             "active_combatant_state",
@@ -51,6 +52,7 @@ class AdminActivityMixin:
             "target_combatant_state",
             "action",
             "amount",
+            "critical",
             "note",
         ]
 
@@ -83,7 +85,8 @@ class AdminActivityMixin:
             })
 
         return self.context.Response(
-            content=output.getvalue(),
+            # BOM: lets Excel read the UTF-8 file correctly (arrows, accents).
+            content="\ufeff" + output.getvalue(),
             media_type="text/csv; charset=utf-8",
             headers={
                 "Content-Disposition":
@@ -95,7 +98,7 @@ class AdminActivityMixin:
         """SG-TODO-040: the activity logs of every setup of a campaign as one CSV with a Setup column."""
         from .scrying_glass_campaign_activity import csv_text, file_name
         ident = self.context.require_campaign(campaign_id)
-        return self.context.Response(content=csv_text(self.context, ident), media_type="text/csv; charset=utf-8",
+        return self.context.Response(content="\ufeff" + csv_text(self.context, ident), media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "csv")}"'})
 
     async def export_campaign_activity_log_json(self, campaign_id: str) -> Response:
@@ -104,6 +107,19 @@ class AdminActivityMixin:
         ident = self.context.require_campaign(campaign_id)
         return self.context.Response(content=json_text(self.context, ident), media_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{file_name(self.context, ident, "json")}"'})
+
+    async def campaign_foes_defeated(self, campaign_id: str) -> dict[str, Any]:
+        """SG-TODO-044: foes defeated and their XP for the whole party of a campaign."""
+        from .scrying_glass_campaign_foes import overview
+        return overview(self.context, self.context.require_campaign(campaign_id))
+
+    async def campaign_insights(self, campaign_id: str) -> dict[str, Any]:
+        """SG-TODO-043: everything the Campaign insights page shows (owner or superadmin)."""
+        from .scrying_glass_campaign_insights import insights
+        from .scrying_glass_campaign_display_insight import get as display_insight
+        ident = self.context.require_campaign(campaign_id)
+        meta = self.context.read_campaigns().get('campaigns', {}).get(str(ident), {})
+        return {**insights(self.context, ident), 'display_insight': display_insight(meta)}
 
     async def clear_activity_log(self) -> dict[str, int]:
         """Clear runtime and active saved-setup logs without saving other edits."""

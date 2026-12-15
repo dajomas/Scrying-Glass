@@ -13,3 +13,21 @@
 /* Deliverable 2: near-field validation hint; the pane/global record remains the live announcement. */
 .sg-field-error { display: block; margin-block-start: .2rem; text-decoration: none; font-size: .85em; color: #f2b8b8; overflow-wrap: anywhere; }
 [aria-invalid="true"]:not(form) { outline: 2px solid #e7a4a4; outline-offset: 1px; }
+/* Temporary messages float over the top of the screen instead of taking space in the page, so the
+ * page never moves when a message appears or disappears. Each message area keeps its place in the
+ * DOM (and its timing and Dismiss button); admin-feedback-overlay.js stacks visible areas. */
+.sg-feedback-region:not([hidden]) {
+    position: fixed; z-index: 1000; left: 50%; top: var(--sg-feedback-top, .75rem);
+    transform: translateX(-50%); width: max-content; max-width: min(48rem, 92vw);
+    margin: 0; padding: .45rem .6rem; border-radius: .6rem;
+    background: rgb(12 17 30 / 50%); color: #fff; text-shadow: 0 1px 2px #000;
+    /* The page behind is blurred and dimmed, so text behind the message does not show through. */
+    backdrop-filter: blur(8px) brightness(.45) saturate(.6); box-shadow: 0 6px 24px #0006;
+    pointer-events: none; /* clicks reach the page below, except on Dismiss */
+}
+.sg-feedback-region:not([hidden]) .sg-feedback-dismiss { text-shadow: none; pointer-events: auto; }
+#adminHeader > .sg-feedback-region:not([hidden]) { max-height: min(28dvh, 14rem); overflow: auto; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record { border-inline-start-width: 4px; border-color: #93c5fd; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="success"] { border-color: #4ade80; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="warning"] { border-color: #fbbf24; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="error"] { border-color: #f87171; }

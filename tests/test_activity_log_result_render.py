@@ -39,12 +39,25 @@ class ActivityLogResultRenderTests(unittest.TestCase):
         page, _ = self.open_page()
         page.evaluate('entries => renderActivityLog(entries)', self.entries)
         rows = page.evaluate(ROWS)
-        # Newest first; columns: time, actor, actor state, target, target state, action, amount, details.
-        self.assertEqual([(r[3], r[5], r[6], r[7]) for r in rows], [
+        # Newest first; columns: time, round, actor, actor state, target, target state, action, amount, details.
+        self.assertEqual([(r[4], r[6], r[7], r[8]) for r in rows], [
             ('Cleric', 'damage', '6', 'Cleric: HP 20 → 14/20'),
             ('Goblin - 2', 'damage', '2', 'Goblin - 2: HP 12 → 10/12'),
             ('Goblin - 1', 'damage', '5', 'Goblin - 1: HP 12 → 7/12')])
-        self.assertEqual(len({r[7] for r in rows}), 3)
+        self.assertEqual(len({r[8] for r in rows}), 3)
+
+    def test_round_and_critical_hit_are_shown(self):
+        # SG-TODO-041/042: the Round column and a critical-hit marker on damage rows.
+        page, _ = self.open_page()
+        page.evaluate("""renderActivityLog([
+            {action:'damage',amount:7,round:3,critical:true,target_combatant:'Orc',note:'Orc: HP 15 → 8/15'},
+            {action:'damage',amount:2,round:'<i>4</i>',critical:'yes',target_combatant:'Orc'},
+            {action:'effect-added',target_combatant:'Orc'}])""")
+        rows = page.evaluate(ROWS)
+        self.assertEqual([(r[1], r[6]) for r in rows], [('', 'effect-added'), ('<i>4</i>', 'damage'), ('3', 'damage critical hit')])
+        self.assertEqual(page.locator('#activityLog .activity-critical').count(), 1)
+        self.assertEqual(page.locator('#activityLog i').count(), 0)
+        self.assertEqual(page.locator('#activityLog th').all_inner_texts()[:2], ['Time', 'Round'])
 
     def test_details_are_rendered_as_text(self):
         page, _ = self.open_page()

@@ -4,7 +4,8 @@
 # latest results folder, then commit and push it with [skip ci].
 #
 # Usage: tools/run_e2e.sh [--no-push] [extra pytest arguments]
-# Environment: E2E_BRANCH (default features/perplexity-021), E2E_REMOTE (default origin),
+# The results are pushed to the branch that is checked out.
+# Environment: E2E_REMOTE (default origin),
 #              E2E_VENV (default .venv-e2e), E2E_HEADED=1 to show the browsers,
 #              E2E_SKIP_DEPS_CHECK=1 to skip the system package check.
 set -euo pipefail
@@ -12,7 +13,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BRANCH="${E2E_BRANCH:-features/perplexity-021}"
+BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"
 REMOTE="${E2E_REMOTE:-origin}"
 VENV="${E2E_VENV:-.venv-e2e}"
 PUSH=1
@@ -29,9 +30,9 @@ fail() {
 
 if (( PUSH ))
 then
-    [[ "$(git rev-parse --abbrev-ref HEAD)" == "$BRANCH" ]] || fail "check out $BRANCH first (or use --no-push)"
+    [[ -n "$BRANCH" ]] || fail "no branch is checked out (detached HEAD); check out a branch first (or use --no-push)"
     git diff --cached --quiet || fail "the index already has staged changes; commit or unstage them first"
-    git fetch --quiet "$REMOTE" "$BRANCH"
+    git fetch --quiet "$REMOTE" "$BRANCH" || fail "branch $BRANCH not found on $REMOTE; push it first (or use --no-push)"
     behind="$(git rev-list --count "HEAD..$REMOTE/$BRANCH")"
     [[ "$behind" == "0" ]] || fail "local $BRANCH is $behind commit(s) behind $REMOTE/$BRANCH; pull first"
 fi

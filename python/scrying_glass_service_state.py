@@ -388,6 +388,14 @@ class StateService:
         # SG-TODO-039: outside battles (round 0) the campaign background replaces the display.
         round_=full.get('battle_round')
         idle_background=metadata.get('idle_background') if campaign and not (type(round_) is int and round_>=1) else None
+        # SG-TODO-043: a Campaign insights card the Admin shows (same rule as
+        # scrying_glass_campaign_display_insight.get; kept inline so this method stands alone).
+        import re
+        image=metadata.get('display_insight') if campaign else None
+        insight=None
+        if isinstance(image,str) and re.fullmatch(r'/media/[0-9a-f]{32}\.png',image):
+            title=metadata.get('display_insight_title')
+            insight={'image':image,'title':title if isinstance(title,str) else 'Campaign insights'}
 
         common_fields = (
             "id",
@@ -492,7 +500,9 @@ class StateService:
             ],
             "display_order": display_order,
             "display": {**self.context.copy.deepcopy(full["display"]),
-                        **({"idle_background": idle_background} if isinstance(idle_background, str) and idle_background.strip() else {})},
+                        **({"idle_background": idle_background} if isinstance(idle_background, str) and idle_background.strip() else {}),
+                        # SG-TODO-043: a Campaign insights card shown full screen, battle or not.
+                        **({"insight": insight} if insight else {})},
         }
 
     def public_state(self) -> dict[str, Any]:

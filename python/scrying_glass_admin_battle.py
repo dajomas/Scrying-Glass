@@ -16,6 +16,10 @@ class AdminBattleMixin:
         battle starts.
         """
         from .scrying_glass_feature_rules import hide_at_battle_end
+        battle_round = self.context.STATE.get("battle_round")
+        if getattr(self.context, 'features', None) and type(battle_round) is int and battle_round >= 1:
+            # SG-TODO-042: logged before the round is cleared, so the entry keeps its round.
+            self.context.features.log('battle-end', None, note=f'Battle ended in round {battle_round}')
         self.context.clear_turns()
         self.context.STATE["battle_round"] = 0
         self.context.STATE["turn_successors_before_wrap"] = []
@@ -56,6 +60,7 @@ class AdminBattleMixin:
         self.context.begin_battle(payload.order)
         current = self.context.active_combatant()
         if getattr(self.context, 'features', None) and current:
+            self.context.features.log('battle-start', current, note=f"Round 1: {current.get('name') or current['id']}'s turn")  # SG-TODO-042
             self.context.features.expire(current['id'], 'start')
         self.context.sort_admin_by_initiative()
 
@@ -72,6 +77,8 @@ class AdminBattleMixin:
             self.context.features.expire(previous['id'] if previous else (remembered[-1] if remembered else None),'end')
         current = self.context.advance_turn()
         if getattr(self.context,'features',None) and current:
+            self.context.features.log('turn', current,
+                note=f"Round {self.context.STATE.get('battle_round')}: {current.get('name') or current['id']}'s turn")  # SG-TODO-042
             self.context.features.expire(current['id'],'start')
 
         self.context.save_active_campaign_characters()
@@ -82,6 +89,10 @@ class AdminBattleMixin:
     async def battle_previous(self):
         """SG-TODO-036: step the turn back; effects are left unchanged."""
         current = self.context.retreat_turn()
+        if getattr(self.context, 'features', None):
+            # SG-TODO-042: a correction of the turn, logged as such.
+            self.context.features.log('turn-back', current,
+                note=f"Round {self.context.STATE.get('battle_round')}: {current.get('name') or current['id']}'s turn (moved back)")
         self.context.save_active_campaign_characters()
         await self.context.combatants_changed(monsters=True, characters=True)
         return {"current": current}
@@ -256,14 +267,15 @@ class AdminBattleMixin:
                 if can_take_turn(target):
                     self.context.insert_into_battle_order(target)
 
-            self.context.log_battle_action(source, target, action, amount, before)
+            # SG-TODO-041: the critical-hit flag is logged with the damage row.
+            self.context.log_battle_action(source, target, action, amount, before, critical)
 
         from python.scrying_glass_battle_row_undo import RowRecorder
         receipts = []
         for source, target, action, amount, critical, stat in prepared:
             recorder = RowRecorder(self.context, target)
             run_row(source, target, action, amount, critical, stat)
-            receipts.append(recorder.finish(source, action, amount, stat))
+            receipts.append(recorder.finish(source, action, amount, stat, critical))
 
         self.context.clean_order()
         self.context.save_active_campaign_characters()

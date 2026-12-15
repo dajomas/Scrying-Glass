@@ -21,6 +21,14 @@ def push_section():
     return match.group(0)
 
 
+def branch_section():
+    script = (ROOT / 'tools/run_e2e.sh').read_text(encoding='utf-8')
+    branch = re.search(r'^BRANCH=.*$', script, re.M)
+    check = re.search(r'^if \(\( PUSH \)\)\nthen\n.*?^fi$', script, re.S | re.M)
+    assert branch and check, 'branch check not found in tools/run_e2e.sh'
+    return branch.group(0) + '\n' + check.group(0) + '\necho "BRANCH=$BRANCH"\n'
+
+
 @unittest.skipIf(shutil.which('git') is None or shutil.which('bash') is None, 'needs git and bash')
 class E2EPushTests(unittest.TestCase):
     def setUp(self):
@@ -76,6 +84,29 @@ class E2EPushTests(unittest.TestCase):
         self.assertIn('changed e2e-results/ meanwhile', result.stderr)
         self.assertEqual(self.git('log', '-1', '--format=%s', cwd=self.tmp / 'runner').strip(), 'E2E results 1')
         self.assertEqual(self.remote_log(), ['E2E results 0', 'code'])
+
+    def run_branch_check(self):
+        script = 'set -euo pipefail\nfail() { echo "ERROR: $*" >&2; exit 1; }\nREMOTE=origin PUSH=1\n' + branch_section()
+        return subprocess.run(['bash', '-c', script], cwd=self.tmp / 'runner', env=self.env, capture_output=True, text=True)
+
+    def test_uses_the_checked_out_branch(self):
+        self.git('checkout', '-q', '-b', 'features/anything', cwd=self.tmp / 'runner')
+        self.git('push', '-q', 'origin', 'features/anything', cwd=self.tmp / 'runner')
+        result = self.run_branch_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('BRANCH=features/anything', result.stdout)
+
+    def test_refuses_a_branch_missing_on_the_remote(self):
+        self.git('checkout', '-q', '-b', 'local-only', cwd=self.tmp / 'runner')
+        result = self.run_branch_check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('branch local-only not found on origin', result.stderr)
+
+    def test_refuses_a_detached_head(self):
+        self.git('checkout', '-q', '--detach', cwd=self.tmp / 'runner')
+        result = self.run_branch_check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('detached HEAD', result.stderr)
 
 
 if __name__ == '__main__':

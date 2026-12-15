@@ -1186,6 +1186,7 @@ function renderActivityLog(entries) {
         .map(entry => `
         <tr>
         <td>${activityTime(entry.timestamp)}</td>
+        <td>${esc(entry.round ?? '')}</td>
         <td>${esc(entry.active_combatant || 'System')}</td>
         <td class="${activityStateClass(entry.active_combatant_state)}">
             ${esc(entry.active_combatant_state || 'unknown')}
@@ -1195,7 +1196,7 @@ function renderActivityLog(entries) {
             ${esc(entry.target_combatant_state || 'unknown')}
         </td>
         <td class="${activityActionClass(entry.action)}">
-            ${esc(entry.action || '')}
+            ${esc(entry.action || '')}${entry.critical === true ? ' <span class="activity-critical">critical hit</span>' : ''}
         </td>
         <td>${esc(entry.amount ?? '')}</td>
         <td class="activity-log-details">${esc(entry.note ?? '')}</td>
@@ -1207,6 +1208,7 @@ function renderActivityLog(entries) {
     <table>
         <tr>
         <th>Time</th>
+        <th>Round</th>
         <th>Active combatant</th>
         <th>Active state</th>
         <th>Target</th>

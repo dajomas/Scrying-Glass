@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from typing import Any
-from fastapi import File
+from fastapi import File, Form
 
 class AdminCampaignsMixin:
     """Implement admin campaigns handlers using the shared server context."""
@@ -48,6 +48,24 @@ class AdminCampaignsMixin:
         put(self.context, ident, value)
         await self.context.changed()
         return {'campaign_id': ident, 'idle_background': value}
+
+    async def show_campaign_insight(self, campaign_id: str, image: UploadFile=File(...), title: str=Form('Campaign insights')):
+        """SG-TODO-043: show a Campaign insights card (PNG) full screen on the campaign's displays."""
+        from .scrying_glass_campaign_display_insight import put
+        ident = self.context.require_campaign(campaign_id)
+        if (image.filename or '').lower().rsplit('.', 1)[-1] != 'png':
+            raise self.context.HTTPException(422, 'The insights card must be a PNG image')
+        value = put(self.context, ident, self.context.save_image(image), title)
+        await self.context.changed()
+        return {'campaign_id': ident, 'display_insight': value}
+
+    async def hide_campaign_insight(self, campaign_id: str):
+        """SG-TODO-043: stop showing the Campaign insights card on the campaign's displays."""
+        from .scrying_glass_campaign_display_insight import clear
+        ident = self.context.require_campaign(campaign_id)
+        clear(self.context, ident)
+        await self.context.changed()
+        return {'campaign_id': ident, 'display_insight': None}
 
     async def update_campaign(self, campaign_id: str, payload: CampaignUpdate):
         ident = self.context.require_campaign(campaign_id)

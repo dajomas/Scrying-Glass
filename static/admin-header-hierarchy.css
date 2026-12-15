@@ -16,7 +16,7 @@ body.admin-shell .sg-header-actions #nextBattle.sg-primary-action { background: 
 .sg-end-action { border-left: 1px solid var(--border); padding-left: .6rem; margin-left: .25rem; }
 .sg-pane-row { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; min-width: 0; }
 body.admin-shell #adminButtonBar .sg-pane-strip {
-    flex: 1 1 0; display: flex; flex-wrap: nowrap; gap: .35rem;
+    flex: 0 1 auto; display: flex; flex-wrap: nowrap; gap: .35rem;
     min-width: 0; overflow-x: auto; padding: .25rem;
 }
 .sg-pane-strip button { flex: 0 0 auto; white-space: nowrap; margin: 0; }
@@ -39,3 +39,9 @@ body.admin-shell #adminButtonBar .sg-pane-strip {
 .sg-danger-zone > summary { color: #ffe4de; cursor: pointer; }
 .sg-danger-zone p { color: var(--muted); }
 body.admin-shell #adminDangerZone #resetAll { background: #71382f; color: #ffe4de; }
+.sg-insights-action { flex: 0 0 auto; }
+.sg-insights-action button { margin: 0; white-space: nowrap; }
+/* In More (narrow screens) Campaign insights has no divider. */
+.sg-more-body .sg-insights-action { display: block; border-left: 0; padding-left: 0; margin: 0 0 .5rem; }
+/* Campaign insights belongs to the Campaign tab only. */
+body[data-workflow-view]:not([data-workflow-view="campaign"]) .sg-insights-action { display: none; }

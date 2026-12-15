@@ -1,4 +1,5 @@
 """Combat flow against a real server (SG-TODO-021 Stage 3)."""
+import re
 from playwright.sync_api import expect
 
 from helpers import (admin, hp_cell, open_workflow, option_value, prepare_battle, row, show_rosters,
@@ -297,3 +298,75 @@ def test_unapplied_input_is_confirmed_before_close_next_and_previous(sessions):
     assert len(session.dialogs) == 4
     show_rosters(page)
     expect(hp_cell(page, "monsters", "Orc")).to_have_text("14/15")
+
+
+def test_log_records_rounds_turns_and_critical_hits(sessions):
+    """The activity log carries the round, turn changes and critical hits (SG-TODO-041/042)."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),))
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=6)
+    action_row(page).locator("[data-action-critical]").check()
+    apply_actions(page)
+    page.click("#closeBattleActions")
+    page.click("#nextBattle")
+    expect(page.locator("#battleInfo button[data-battle-actor]")).to_have_text("Orc")
+    page.click("#nextBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 2")
+    page.click("#previousBattle")
+    expect(page.locator("#battleRound")).to_have_text("Round 1")
+    page.click("#endBattle")
+    expect(page.locator("#battleState")).to_have_text("Inactive")
+    log = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.activity_log)")
+    events = [(e["action"], e.get("round"), e.get("critical"), e.get("note")) for e in log
+              if e["action"] in ("battle-start", "damage", "turn", "turn-back", "battle-end")]
+    assert events == [
+        ("battle-start", 1, None, "Round 1: Borin's turn"),
+        ("damage", 1, True, "Orc: HP 15 → 9/15"),
+        ("turn", 1, None, "Round 1: Orc's turn"),
+        ("turn", 2, None, "Round 2: Borin's turn"),
+        ("turn-back", 1, None, "Round 1: Orc's turn (moved back)"),
+        ("battle-end", 1, None, "Battle ended in round 1"),
+    ]
+    show_rosters(page)
+    expect(page.locator("#activityLog .activity-critical")).to_have_text("critical hit")
+
+
+def test_campaign_insights_counts_defeated_foes_and_lair_owner(sessions):
+    """A killed monster appears in Campaign insights; the lair can belong to a monster (SG-TODO-044)."""
+    _, page = admin(sessions)
+    prepare_battle(page, characters=(("Borin", 20),), monsters=(("Orc", 10, 15), ("Ogre", 5, 30)))
+    lair = page.evaluate("""async () => {
+        const response = await fetch('/api/lairs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name: 'Cave'})});
+        return response.json();
+    }""")
+    ogre = page.evaluate("fetch('/api/state').then(r => r.json()).then(s => s.monsters.find(m => m.name === 'Ogre').id)")
+    status = page.evaluate("""async ([lair, ogre]) => (await fetch('/api/lairs/' + lair, {method: 'PATCH',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({owner_id: ogre})})).status""", [lair["id"], ogre])
+    assert status == 200
+    page.reload()
+    expect(page.locator("#lairOwner")).to_have_value(ogre)
+    expect(page.locator("#lairOwner option", has_text="Ogre")).to_have_count(1)
+    start_battle(page)
+    open_actions(page, "Borin")
+    fill_action(page, action_row(page), "Orc", amount=20)
+    apply_actions(page)
+    page.click("#closeBattleActions")
+    open_workflow(page, "campaign")
+    page.click("#openCampaignInsights")
+    insights = page.locator("#campaignInsightsModal")
+    expect(insights).to_be_visible()
+    expect(insights.locator("#recapCard svg")).to_be_visible()
+    expect(insights.locator("#recapCard svg")).to_contain_text("1 · 1 encounter")
+    insights.locator("#foesTab").click()
+    card = insights.locator("#foesCard svg")
+    expect(card).to_contain_text("Foes defeated")
+    expect(card).to_contain_text("no statblock")
+    expect(card).to_contain_text("unknown")
+    expect(card).to_have_attribute("aria-label", re.compile(r"1 foes defeated, 0 XP, 1 with unknown XP"))
+    insights.locator("#partyTab").click()
+    expect(insights.locator("#partyCard svg")).to_contain_text("100% 1/1")
+    page.keyboard.press("Escape")
+    expect(insights).to_be_hidden()

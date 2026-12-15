@@ -57,8 +57,9 @@ command for missing ones, and checks that both browsers start. It prints one lin
 (`Now running test ###/###: <description> [browser] ... SUCCESS|FAILED|XFAIL`) and writes the results to
 `e2e-results/<timestamp>/` (`summary.md`, `junit.xml`, `report.html` and `pytest.log`), keeping only the
 latest folder. It
-then commits that folder with `[skip ci]` and pushes it to `E2E_BRANCH` (default
-`features/perplexity-021`) on `E2E_REMOTE` (default `origin`). When another commit reached the branch
+then commits that folder with `[skip ci]` and pushes it to the branch that is checked out, on
+`E2E_REMOTE` (default `origin`). Pushing needs a checked-out branch that exists on the remote and is
+not behind it. When another commit reached the branch
 during the run, it rebases the results commit and pushes again, up to three times; it stops and keeps
 the commit locally when the new commits touch `e2e-results/` or the rebase fails.
 

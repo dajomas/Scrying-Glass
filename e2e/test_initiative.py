@@ -188,3 +188,19 @@ def test_keyboard_navigation_between_initiative_fields(sessions):
     expect(third).to_be_focused()
     page.keyboard.press("Escape")
     expect(page.locator("#monsters")).to_be_focused()
+
+
+def test_join_right_after_typing_initiative(sessions):
+    """Typing an initiative and clicking Join Battle without leaving the field first joins (no error)."""
+    _, page = admin(sessions)
+    add_character(page, "Borin")
+    add_monster(page, "Goblin", bonus=2)
+    open_workflow(page, "campaign")
+    for kind, name, value in (("characters", "Borin", 14), ("monsters", "Goblin", 12)):
+        if kind == "monsters":
+            open_workflow(page, "preparation")
+        initiative_input(page, kind, name).fill(str(value))  # the field still has focus
+        join(page, kind, name)                                # leaving the field and joining in one click
+        expect(roster_state(page, kind, name)).to_contain_text("In battle")
+        expect(initiative_input(page, kind, name)).to_have_value(str(value))
+    expect(page.get_by_text("Enter initiative before joining battle")).to_have_count(0)

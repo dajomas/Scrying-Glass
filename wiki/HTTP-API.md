@@ -29,6 +29,9 @@ exact reference; this page is an overview.
 | PATCH | `/api/campaigns/{campaign_id}/idle-background` (`{background}`; `null` removes it) |
 | POST | `/api/campaigns/{campaign_id}/idle-background-image` (multipart `image`) |
 | GET | `/api/campaigns/{campaign_id}/activity-logs.csv`, `/api/campaigns/{campaign_id}/activity-logs.json` (all setups, with `setup`) |
+| GET | `/api/campaigns/{campaign_id}/foes-defeated` (foes defeated and XP: totals, `creatures`, `sessions`, `foes`) |
+| GET | `/api/campaigns/{campaign_id}/insights` (Campaign insights: `recap`, `awards`, `party`, `per_session`, `encounters`, `foes`, `display_insight`) |
+| POST, DELETE | `/api/campaigns/{campaign_id}/display-insight` (the card on the Client Display while Campaign insights is open: multipart `image` PNG and `title`; DELETE takes it off) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |
@@ -92,7 +95,7 @@ exact reference; this page is an overview.
 | POST | `/api/checkpoints/{ident}/restore` |
 | GET, POST | `/api/campaign-bundle` |
 | POST | `/api/lairs` |
-| PATCH, DELETE | `/api/lairs/{ident}` |
+| PATCH, DELETE | `/api/lairs/{ident}` (`owner_id`: the monster the lair belongs to, or `null`) |
 | POST | `/api/lairs/{ident}/actions` |
 
 ### Display and activity log
@@ -104,6 +107,10 @@ exact reference; this page is an overview.
 | POST | `/api/display/background-image` |
 | GET | `/api/activity-log.json`, `/api/activity-log.csv` |
 | POST | `/api/activity-log/clear` |
+
+Log entries have `id`, `timestamp`, `round` (only during a battle), the actor and target fields,
+`action`, `amount`, `critical` (`true` on critical damage rows) and `note`. Turn changes are entries
+with action `battle-start`, `turn`, `turn-back` or `battle-end`.
 
 ### Accounts and ownership (superadmin)
 

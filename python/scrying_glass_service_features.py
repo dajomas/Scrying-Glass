@@ -24,7 +24,8 @@ class FeaturesService:
     def store(self): return FeatureStorage(self.context.STORAGE)
     def log(self,action,target=None,amount=None,note=''):
         actor=self.context.active_combatant()
-        self.context.STATE.setdefault('activity_log',[]).append({'id':uuid.uuid4().hex,'timestamp':self.context.now_iso(),'active_combatant_id':actor['id'] if actor else None,'active_combatant':actor['name'] if actor else 'System','active_combatant_state':self.context.combatant_state(actor),'target_combatant_id':target['id'] if target else None,'target_combatant':target['name'] if target else 'Encounter','target_combatant_state':self.context.combatant_state(target),'action':action,'amount':amount,'note':note})
+        battle_round=self.context.STATE.get('battle_round')  # SG-TODO-042: the round during a battle
+        self.context.STATE.setdefault('activity_log',[]).append({**({'round':battle_round} if type(battle_round) is int and battle_round>=1 else {}),'id':uuid.uuid4().hex,'timestamp':self.context.now_iso(),'active_combatant_id':actor['id'] if actor else None,'active_combatant':actor['name'] if actor else 'System','active_combatant_state':self.context.combatant_state(actor),'target_combatant_id':target['id'] if target else None,'target_combatant':target['name'] if target else 'Encounter','target_combatant_state':self.context.combatant_state(target),'action':action,'amount':amount,'note':note})
     def after_transaction(self,name,before,campaign_before):
         campaign=self.context.active_campaign();different=fingerprint(before)!=fingerprint(self.context.STATE)
         if name in NEUTRAL and campaign==campaign_before:

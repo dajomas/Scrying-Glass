@@ -4,10 +4,12 @@ This file is the task index. Detailed tasks live in numbered Markdown sections u
 
 ## Index
 
-No open items. Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-040) are in
-[HISTORY.md](HISTORY.md), with their task files under `docs/history/`. New task files go under
-`docs/todo/`, numbered after the last `docs/history/` section so they keep their number when they
-move there.
+No open items.
+
+Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-044) are in
+[HISTORY.md](HISTORY.md), with their task files under `docs/history/`. Task files of open items
+are under `docs/todo/`, numbered after the last `docs/history/` section so they keep their number
+when they move there.
 
 ## Maintenance
 

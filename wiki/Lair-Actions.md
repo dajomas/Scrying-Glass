@@ -5,6 +5,12 @@ HP, AC, life state or conditions. Configure its name, colour, private notes, par
 visibility in the **Lair** pane, which is shown when the setup's **Has lair** is ticked (see
 [Campaigns and setups](Campaigns-and-Setups#has-lair)).
 
+## Belongs to
+
+**Belongs to** in the Lair pane names the monster of this encounter the lair belongs to, or none.
+When that monster is defeated and its statblock has a lair XP, the lair XP counts in
+[Campaign insights](Campaign-Insights#foes-defeated-and-xp). Removing the lair clears it.
+
 ## Resolving a lair action
 
 On the lair's turn, open **Resolve lair action**:

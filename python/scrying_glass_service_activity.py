@@ -13,8 +13,12 @@ class ActivityService:
         """Retain the live server context."""
         self.context = context
 
-    def log_battle_action(self, actor: dict[str, Any], target: dict[str, Any], action: Literal['damage', 'heal', 'miss', 'buff', 'debuff'], amount: int | None, before: dict[str, Any] | None = None) -> None:
-        """Log battle action; HP actions name the target and its resulting HP."""
+    def log_battle_action(self, actor: dict[str, Any], target: dict[str, Any], action: Literal['damage', 'heal', 'miss', 'buff', 'debuff'], amount: int | None, before: dict[str, Any] | None = None, critical: bool = False) -> None:
+        """Log battle action; HP actions name the target and its resulting HP.
+
+        SG-TODO-041: a damage row applied as a critical hit carries `critical: true`.
+        SG-TODO-042: entries written during a battle carry its `round`.
+        """
         entry = {
             "id": self.context.uuid.uuid4().hex,
             "timestamp": self.context.datetime.now(self.context.timezone.utc).isoformat(),
@@ -32,6 +36,11 @@ class ActivityService:
             entry["note"] = hp_note(target, before)
         elif action == 'miss':
             entry["note"] = f"{target['name']}: missed; no change"
+        if critical and action == 'damage':
+            entry["critical"] = True
+        battle_round = self.context.STATE.get("battle_round")
+        if type(battle_round) is int and battle_round >= 1:
+            entry["round"] = battle_round
         self.context.STATE["activity_log"].append(entry)
 
     def log_hp_change(self, target: dict[str, Any], hp_delta: int, hp_result: dict[str, Any] | None = None, before: dict[str, Any] | None = None) -> None:
@@ -57,6 +66,9 @@ class ActivityService:
         if before is not None:
             from python.scrying_glass_activity_details import hp_note
             entry["note"] = hp_note(target, before)
+        battle_round = self.context.STATE.get("battle_round")
+        if type(battle_round) is int and battle_round >= 1:
+            entry["round"] = battle_round  # SG-TODO-042
         self.context.STATE["activity_log"].append(entry)
 
         features = getattr(self.context, "features", None)
