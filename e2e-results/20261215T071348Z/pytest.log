@@ -3,7 +3,7 @@ Now running test 002/161: Role routing: superadmin to Users, admin denied Users,
 Now running test 003/161: Superadmin creates a client user who can sign in to the display [chromium] ... SUCCESS
 Now running test 004/161: Campaign ownership: unassign hides, reassign restores the campaign [chromium] ... SUCCESS
 Now running test 005/161: Viewer access grant and revoke update the Client display [chromium] ... SUCCESS
-Now running test 006/161: The Admin shows an insights card full screen on the Client Display and hides it (SG-TODO-043) [chromium] ... SUCCESS
+Now running test 006/161: While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043) [chromium] ... SUCCESS
 Now running test 007/161: Create, edit and switch campaigns; choice survives reload [chromium] ... SUCCESS
 Now running test 008/161: New campaign requires a name; cancel leaves campaigns unchanged [chromium] ... SUCCESS
 Now running test 009/161: The last remaining campaign cannot be deleted [chromium] ... SUCCESS
@@ -83,7 +83,7 @@ Now running test 082/161: Role routing: superadmin to Users, admin denied Users,
 Now running test 083/161: Superadmin creates a client user who can sign in to the display [firefox] ... SUCCESS
 Now running test 084/161: Campaign ownership: unassign hides, reassign restores the campaign [firefox] ... SUCCESS
 Now running test 085/161: Viewer access grant and revoke update the Client display [firefox] ... SUCCESS
-Now running test 086/161: The Admin shows an insights card full screen on the Client Display and hides it (SG-TODO-043) [firefox] ... SUCCESS
+Now running test 086/161: While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043) [firefox] ... SUCCESS
 Now running test 087/161: Create, edit and switch campaigns; choice survives reload [firefox] ... SUCCESS
 Now running test 088/161: New campaign requires a name; cancel leaves campaigns unchanged [firefox] ... SUCCESS
 Now running test 089/161: The last remaining campaign cannot be deleted [firefox] ... SUCCESS
@@ -107,7 +107,7 @@ Now running test 106/161: Start-of-turn damage is applied before healing to the 
 Now running test 107/161: Next in the action dialog opens the next combatant, and the round advances after the last [firefox] ... SUCCESS
 Now running test 108/161: Battle actions for a combatant that is not on turn are refused [firefox] ... SUCCESS
 Now running test 109/161: A Max HP reduction lowers maximum HP; restoring it does not heal current HP [firefox] ... SUCCESS
-Now running test 110/161: Encounter tools preview damage, absorb it with temporary HP first and update HP [firefox] ... SUCCESS
+Now running test 110/161: Encounter tools preview damage, absorb it with temporary HP first and update HP [firefox] ... FAILED
 Now running test 111/161: Ending a battle asks first and keeps combatant HP and roster state [firefox] ... SUCCESS
 Now running test 112/161: A Miss row needs no amount, changes nothing and is written to the activity log [firefox] ... SUCCESS
 Now running test 113/161: Previous sits between Start battle and Next, steps back over the round and from Battle actions [firefox] ... SUCCESS
@@ -160,5 +160,39 @@ Now running test 159/161: During a battle a reload keeps the Live tab and reopen
 Now running test 160/161: Opening the Admin page again (not a reload) starts with the default view [firefox] ... SUCCESS
 Now running test 161/161: Unauthenticated API requests are rejected on both portals ... SUCCESS
 
-- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261214T220140Z/report.html -
-161 passed in 1269.67s (0:21:09)
+=================================== FAILURES ===================================
+________________ test_damage_preview_with_temporary_hp[firefox] ________________
+
+sessions = <function sessions.<locals>.make at 0x7b56771527a0>
+
+    def test_damage_preview_with_temporary_hp(sessions):
+        """Encounter tools preview damage, absorb it with temporary HP first and update HP."""
+        session, page = admin(sessions)
+        prepare_battle(page)
+        start_battle(page)
+        page.click("#toggleEncounterTools")
+        expect(page.locator("#featureTarget option", has_text="Orc")).to_have_count(1)
+        page.select_option("#featureTarget", option_value(page.locator("#featureTarget"), "Orc"))
+        expect(page.locator("#featureHealth")).to_contain_text("Orc: standing · HP 15/15 · Temporary HP 0")
+        page.click(".et-health-panel > summary")
+        page.fill("#featureTempHp", "3")
+        page.click("#setTempHp")
+>       expect(page.locator("#featureHealth")).to_contain_text("Temporary HP 3")
+E       AssertionError: Locator expected to contain text 'Temporary HP 3'
+E       Actual value: Borin: standing · HP 20/20 · Temporary HP 0 · Death saves 0/0 
+E       Call log:
+E         - Expect "to_contain_text" locator("#featureHealth") with timeout 5000ms
+E         - waiting for locator("#featureHealth")
+E           - locator resolved to <p class="et-status" id="featureHealth" aria-live="polite">Orc: standing · HP 15/15 · Temporary HP 0 · Death…</p>
+E           - unexpected value "Orc: standing · HP 15/15 · Temporary HP 0 · Death saves 0/0"
+E           13 × locator resolved to <p class="et-status" id="featureHealth" aria-live="polite">Borin: standing · HP 20/20 · Temporary HP 0 · Dea…</p>
+E              - unexpected value "Borin: standing · HP 20/20 · Temporary HP 0 · Death saves 0/0"
+E       
+E       Aria snapshot:
+E       - paragraph: "Borin: standing · HP 20/20 · Temporary HP 0 · Death saves 0/0"
+
+e2e/test_combat.py:159: AssertionError
+- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261215T071348Z/report.html -
+=========================== short test summary info ============================
+ e2e/test_combat.py::test_damage_preview_with_temporary_hp[firefox] - Asserti...
+1 failed, 160 passed in 2149.29s (0:35:49)
