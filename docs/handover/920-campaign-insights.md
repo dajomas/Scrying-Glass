@@ -97,6 +97,20 @@ table row; a long award name is shortened with its full name in the tooltip); it
   the e2e display test opens, switches, closes and reopens the modal. Local evidence: see handover
   930's readability follow-up (same run).
 
+## Follow-up: button in the top bar (2026-12-15)
+
+The user moved **Campaign insights** to the main panel after "Hide character display", with a divider
+like the one before End battle. `admin-header-hierarchy.js` (v3) moves `#openCampaignInsights` out of
+Campaign Setup into a `.sg-end-action` group at the end of the View panels row of the top bar; the
+user then asked that it show on the Campaign tab only, so it is hidden while another tab is active
+(`body[data-workflow-view]` rule); the panel strip no longer stretches (`flex: 0 1 auto`, `admin-header-hierarchy.css`
+v5), so the button follows the panel buttons. On screens up to 600 px wide it goes into the More
+menu instead (a `matchMedia` listener moves it), because next to the panel buttons it left them too
+little room (131 px at 375 px) and on a line of its own the top bar grew past the 320 px limit of
+`test_admin_header_hierarchy`, whose version pins were updated. Checked on screenshots. The e2e
+display test checks it is hidden on Live encounter and Battle preparation and in the top bar on
+Campaign; `test_campaign_insights_button_placement` checks the wide and narrow placement.
+
 ## Tests
 
 - `tests/test_campaign_insights.py` (18): a two-session campaign with real SQLite storage checks

@@ -3,7 +3,8 @@
 Campaign insights are reports built from the activity logs of all setups of a campaign. Each view is
 a card that can be downloaded as a PNG image or shown to the players on the Client Display.
 
-**Campaign insights** in Campaign Setup opens them for the active campaign in a modal on the Admin
+**Campaign insights**, at the end of the View panels row in the Admin top bar (behind a divider;
+in the **More** menu on screens up to 600 px wide; shown on the Campaign tab only), opens them for the active campaign in a modal on the Admin
 page. Only the campaign's owner (and superadmins) can open them.
 
 The modal has five tabs. While it is open, the card it shows also fills every

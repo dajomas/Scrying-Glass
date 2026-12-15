@@ -63,6 +63,20 @@
     strip.tabIndex = 0;
     const paneRow = element('div', 'sg-pane-row');
     paneRow.append(element('span', 'sg-context-label', 'Panels'), strip);
+    // SG-TODO-043: Campaign insights sits after the panel buttons, behind a divider like End battle;
+    // on narrow screens it goes into More, so the top bar keeps its height.
+    const insights = byId('openCampaignInsights');
+    if (insights) {
+        const insightsGroup = element('span', 'sg-end-action sg-insights-action');
+        insightsGroup.append(insights);
+        const narrow = window.matchMedia?.('(max-width: 600px)');
+        const place = () => {
+            if (narrow?.matches) moreBody.prepend(insightsGroup);
+            else paneRow.append(insightsGroup);
+        };
+        place();
+        narrow?.addEventListener?.('change', place);
+    }
     bar.replaceChildren(context, actions, paneRow);
     document.body.dataset.headerHierarchy = 'ready';
 

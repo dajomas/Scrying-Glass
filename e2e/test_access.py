@@ -135,7 +135,12 @@ def test_admin_shows_campaign_insights_on_the_display(sessions, server):
     overlay = viewer.locator("#displayInsight")
     image = viewer.locator("#displayInsightImage")
     expect(overlay).to_be_hidden()
+    dm.click("#adminWorkflow-live")
+    expect(dm.locator("#openCampaignInsights")).to_be_hidden()  # only on the Campaign tab
+    dm.click("#adminWorkflow-preparation")
+    expect(dm.locator("#openCampaignInsights")).to_be_hidden()
     open_workflow(dm, "campaign")
+    expect(dm.locator(".sg-pane-row .sg-insights-action #openCampaignInsights")).to_be_visible()  # in the top bar
     dm.click("#openCampaignInsights")
     expect(dm.locator("#recapCard svg")).to_be_visible()
     expect(dm.locator("#insightsDisplayState")).to_have_text("Shown on the players' display: Campaign recap.")
@@ -154,3 +159,18 @@ def test_admin_shows_campaign_insights_on_the_display(sessions, server):
     dm.keyboard.press("Escape")
     expect(overlay).to_be_hidden()
     assert viewer.evaluate("fetch('/insights').then(r => r.status)") == 404  # no players' insights page
+
+
+def test_campaign_insights_button_placement(sessions, server):
+    """Campaign insights: after the panel buttons on wide screens, in More on narrow ones, Campaign tab only."""
+    dm = sessions("dm").login("admin")
+    dm.set_viewport_size({"width": 1400, "height": 800})
+    open_workflow(dm, "campaign")
+    expect(dm.locator(".sg-pane-row .sg-insights-action #openCampaignInsights")).to_be_visible()
+    dm.set_viewport_size({"width": 375, "height": 800})
+    dm.click("#adminMore > summary")
+    expect(dm.locator("#adminMore #openCampaignInsights")).to_be_visible()
+    dm.click("#adminMore > summary")
+    dm.click("#adminWorkflow-live")
+    dm.click("#adminMore > summary")
+    expect(dm.locator("#openCampaignInsights")).to_be_hidden()
