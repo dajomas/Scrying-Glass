@@ -73,6 +73,11 @@
         const refresh = begin('refresh', target);
         const attempt = {ticket};
         pending.set(target, attempt);
+        // Shared with initiative-join-gate.js: a Join Battle click waits for this save.
+        const saves = (window.scryingInitiativeSaves ||= new Map()), key = 'monsters:' + target;
+        let saved;
+        const saving = new Promise(resolve => { saved = resolve; });
+        saves.set(key, saving);
         const current = () => feedback.isCurrent(ticket) && feedback.isCurrent(refresh);
         let applied = false;
         try {
@@ -97,6 +102,8 @@
             }
         } finally {
             if (pending.get(target) === attempt) pending.delete(target);
+            saved();
+            if (saves.get(key) === saving) saves.delete(key);
         }
     });
 })();

@@ -221,7 +221,8 @@ def test_export_all_activity_logs_of_the_campaign(sessions, tmp_path):
     assert info.value.suggested_filename == "default-activity-logs.csv"
     target_file = tmp_path / "logs.csv"
     info.value.save_as(target_file)
-    rows = list(csv.DictReader(io.StringIO(target_file.read_text(encoding="utf-8"))))
+    assert target_file.read_bytes().startswith(b"\xef\xbb\xbf")  # UTF-8 BOM so Excel shows arrows
+    rows = list(csv.DictReader(io.StringIO(target_file.read_text(encoding="utf-8-sig"))))
     assert list(rows[0])[:2] == ["setup", "id"]
     damage = [(row["setup"], row["target_combatant"], row["amount"]) for row in rows if row["action"] == "damage"]
     assert ("ambush", "Orc", "4") in damage

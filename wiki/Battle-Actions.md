@@ -10,7 +10,7 @@ Each target row has a **Target**, an **Action** and an amount:
 
 | Action | Effect |
 |---|---|
-| Damage | Reduces temporary HP first, then HP; **Critical hit** only affects failed death saves at 0 HP, not the damage |
+| Damage | Reduces temporary HP first, then HP; **Critical hit** only affects failed death saves at 0 HP, not the damage, and marks the row as a critical hit in the activity log |
 | Heal | Raises HP up to the maximum; does not restore temporary HP |
 | Miss | A missed attack: recorded in the activity log only, with no amount and no change to the target (also for reactions) |
 | Buff / Debuff | Recorded in the activity log only; use [effects](Effects-and-Concentration) for lasting conditions (not for reactions) |

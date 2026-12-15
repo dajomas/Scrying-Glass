@@ -10,8 +10,8 @@ import io
 import json
 import re
 
-FIELDS = ('id', 'timestamp', 'active_combatant_id', 'active_combatant', 'active_combatant_state',
-          'target_combatant_id', 'target_combatant', 'target_combatant_state', 'action', 'amount', 'note')
+FIELDS = ('id', 'timestamp', 'round', 'active_combatant_id', 'active_combatant', 'active_combatant_state',
+          'target_combatant_id', 'target_combatant', 'target_combatant_state', 'action', 'amount', 'critical', 'note')
 FORMULA_PREFIXES = ('=', '+', '-', '@', '\t', '\r', '\n', '＝', '＋', '－', '＠')
 
 

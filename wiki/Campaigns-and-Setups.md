@@ -34,6 +34,11 @@ campaign background is kept in [campaign bundles](Undo-Checkpoints-and-Bundles#c
 **Export all activity logs (CSV)** and **(JSON)** download the activity logs of all setups of the
 active campaign in one file; see [Activity log](Activity-Log#export-and-clear).
 
+**Campaign insights**, in the Admin top bar after the panel buttons on the Campaign tab, opens reports built from those
+logs (campaign recap, session awards, party performance, encounter reports, foes defeated and XP) in
+a modal; while it is open, the players' Client Display shows the same card. See
+[Campaign insights](Campaign-Insights).
+
 ## Campaign monsters
 
 Two buttons in Campaign Setup cover the monsters of the whole campaign. They are for the regular

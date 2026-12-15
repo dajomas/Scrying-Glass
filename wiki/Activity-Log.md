@@ -1,9 +1,24 @@
 # Activity log
 
 The activity log records every action, reaction, HP change, life-state change and recovery
-operation of the encounter. Each entry has the time (UTC), the actor and target with their life
-state, the action, the amount and **Details**. When an HP change has no current actor, the actor is
-System.
+operation of the encounter. Each entry has the time (UTC), the **Round** of the battle (empty
+outside a battle), the actor and target with their life state, the action, the amount and
+**Details**. When an HP change has no current actor, the actor is System. A damage row applied with
+**Critical hit** is marked "critical hit" next to its action.
+
+## Turns
+
+Turn changes are entries of their own:
+
+| Action | When | Details |
+|---|---|---|
+| `battle-start` | Start battle | `Round 1: Borin's turn` |
+| `turn` | Next | `Round 2: Orc's turn` |
+| `turn-back` | Previous (a correction) | `Round 1: Orc's turn (moved back)` |
+| `battle-end` | End battle | `Battle ended in round 3` |
+
+Every entry written during a battle carries the round at that moment; entries from before this
+was recorded have no round.
 
 ## Details
 
@@ -21,14 +36,17 @@ HP results include the current maximum. For lair damage the lair action's name c
 
 ## Export and clear
 
-Export the log as **JSON** or **CSV** before clearing it. In the CSV, text that looks like a formula
+Export the log as **JSON** or **CSV** before clearing it. Both include the round and, for critical
+damage rows, `critical` (`True` in the CSV). In the CSV, text that looks like a formula
 gets a leading apostrophe so spreadsheets do not run it; the JSON keeps the original text.
+The CSV is UTF-8 with a byte-order mark, so Excel shows arrows (`→`) and accented names
+correctly when the file is opened directly.
 
 **Export all activity logs (CSV)** and **(JSON)**, in Campaign Setup, export the logs of every setup
 of the active campaign in one file, with a **Setup** column (`setup` in the JSON). Entries are
 grouped per setup: an encounter that is not saved as a setup first (empty setup), then the setups
 in name order; within a setup they are in time order. The active setup's log is included as it is
-now. The CSV uses the same formula protection. Only the campaign's owner (or a superadmin) can
+now. The CSV uses the same formula protection and byte-order mark. Only the campaign's owner (or a superadmin) can
 export.
 
 **Clear** removes the log of the running encounter and of the saved setup it belongs to, without

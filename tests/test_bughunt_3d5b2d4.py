@@ -47,7 +47,7 @@ class BattleTests(unittest.TestCase):
         for name in vars(BattleService):
             method=getattr(self.service,name,None)
             if not name.startswith('_') and callable(method):setattr(self.c,name,method)
-        self.c.features=types.SimpleNamespace(expire=self.expire,store=types.SimpleNamespace(save_snapshot=self.snapshot))
+        self.c.features=types.SimpleNamespace(expire=self.expire,log=lambda *args,**kwargs:None,store=types.SimpleNamespace(save_snapshot=self.snapshot))
         async def changed(**kwargs):self.saved.append(copy.deepcopy(self.state))
         self.c.combatants_changed=changed
         self.admin=AdminBattleMixin();self.admin.context=self.c

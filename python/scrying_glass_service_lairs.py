@@ -4,6 +4,7 @@ import uuid
 from .scrying_glass_lair_rules import normalize_lairs
 from .scrying_glass_feature_rules import apply_hp,validate_effects
 from .scrying_glass_turn_rules import permanently_dead
+from .scrying_glass_campaign_foes import OWNS_LAIR
 
 class LairService:
     def __init__(self,context):self.context=context
@@ -15,20 +16,34 @@ class LairService:
         try:return normalize_lairs([item])[0]
         except ValueError as exc:raise self.context.HTTPException(422,str(exc)) from exc
     async def persist(self):await self.context.combatants_changed(monsters=True,characters=True)
+    def owner_check(self,owner):
+        """SG-TODO-044: the lair's owner is None or the id of a monster of this encounter."""
+        if owner is not None and (not isinstance(owner,str) or not any(
+                x.get('id')==owner for x in self.context.STATE.get('monsters',[]) if isinstance(x,dict))):
+            raise self.context.HTTPException(422,'The lair can only belong to a monster of this encounter')
+    def set_owner(self,owner):
+        """Mark the monster that owns the lair (its lair XP counts when it is defeated)."""
+        for monster in self.context.STATE.get('monsters',[]):
+            if not isinstance(monster,dict):continue
+            if monster.get('id')==owner:monster[OWNS_LAIR]=True
+            else:monster.pop(OWNS_LAIR,None)
     async def create_lair(self,body):
         if self.context.STATE.get('lairs'):raise self.context.HTTPException(409,'This encounter already has a lair')
-        if not isinstance(body,dict) or set(body)-{'name','notes','color','active','visible'}:
+        if not isinstance(body,dict) or set(body)-{'name','notes','color','active','visible','owner_id'}:
             raise self.context.HTTPException(422,'Invalid lair creation fields')
+        body=dict(body);owner=body.pop('owner_id',None);self.owner_check(owner)
         item=self.validate({'id':'lair-'+uuid.uuid4().hex,**body})
-        self.context.STATE['lairs']=[item]
+        self.context.STATE['lairs']=[item];self.set_owner(owner)
         self.context.insert_into_battle_order(item)
         self.context.clean_order()
         self.context.features.log('lair-created',note=item['name'])
         await self.persist();return item
     async def update_lair(self,ident,body):
         item=self.lair(ident)
-        if not isinstance(body,dict) or not body or set(body)-{'name','notes','color','active','visible','in_turn'}:
+        if not isinstance(body,dict) or not body or set(body)-{'name','notes','color','active','visible','in_turn','owner_id'}:
             raise self.context.HTTPException(422,'Initiative is fixed at 20; invalid lair update fields')
+        body=dict(body);changes_owner='owner_id' in body;owner=body.pop('owner_id',None)
+        if changes_owner:self.owner_check(owner)
         if 'in_turn' in body and type(body['in_turn']) is not bool:
             raise self.context.HTTPException(422, 'in_turn must be boolean')
         requested_turn = body.get('in_turn')
@@ -38,13 +53,14 @@ class LairService:
         if not candidate['active']:candidate['in_turn']=False
         candidate=self.validate(candidate)
         self.context.remember_turn_successors();item.update(candidate)
+        if changes_owner:self.set_owner(owner)
         self.context.set_turn(item, requested_turn)
         self.context.clean_order();self.context.insert_into_battle_order(item);self.context.clean_order()
         self.context.features.log('lair-updated',note=item['name'])
         await self.persist();return item
     async def delete_lair(self,ident):
         item=self.lair(ident);self.context.remember_turn_successors()
-        self.context.STATE['lairs']=[];self.context.clean_order()
+        self.context.STATE['lairs']=[];self.context.clean_order();self.set_owner(None)
         for target in self.context.entities():
             for effect in target.get('effects',[]):
                 if effect.get('source_id')==ident:effect['source_id']=None

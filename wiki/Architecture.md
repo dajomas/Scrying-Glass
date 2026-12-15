@@ -74,7 +74,14 @@ global names in step with the scripts that rely on them.
 
 Admin feedback (success, error and progress messages per pane or globally) goes through
 `admin-feedback-controller.js`, which keys each message by region, operation and target and scopes it
-to the active campaign.
+to the active campaign. Successes clear after 3 seconds in a pane and 5 seconds globally; errors stay
+until **Dismiss**. Each message area keeps its place in the page's markup but is shown as an overlay at
+the top of the screen with a 50% see-through background, the page behind it blurred and dimmed, and a
+coloured left edge per message (green success, amber warning, red error, blue otherwise)
+(`admin-feedback.css`); it takes no space,
+so the page never moves when a message comes or goes. `admin-feedback-overlay.js` stacks areas that
+show a message at the same time. Clicks on a message pass through to the page below, except on
+Dismiss.
 
 ## Caching
 

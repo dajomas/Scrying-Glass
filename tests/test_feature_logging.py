@@ -50,7 +50,8 @@ class LoggingTests(unittest.TestCase):
         scope={};exec(compile(ast.fix_missing_locations(ast.Module(body=[future,method],type_ignores=[])),'csv-export','exec'),scope)
         context=SimpleNamespace(STATE={'activity_log':[{'action':'effect-added','note':'=malicious'},{'action':'effect-removed','note':'Blessed'}]},io=io,csv=csv,Response=lambda **kwargs:SimpleNamespace(**kwargs))
         response=asyncio.run(scope['export_activity_log_csv'](SimpleNamespace(context=context)))
-        rows=list(csv.DictReader(io.StringIO(response.content)))
+        self.assertTrue(response.content.startswith('\ufeff'))
+        rows=list(csv.DictReader(io.StringIO(response.content.removeprefix('\ufeff'))))
         self.assertEqual(rows[0]['note'],"'=malicious");self.assertEqual(rows[1]['note'],'Blessed')
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,10 @@
+/* SG-TODO-043/044: Campaign insights modal on the Admin page. The cards are SVG with their own colours. */
+#campaignInsightsModal > .campaign-insights-modal { width: min(78rem, 96vw); max-width: none; max-height: 94vh; overflow: auto; }
+.campaign-insights-modal .insights-eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .85em; opacity: .8; }
+.insights-display { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .5rem 0; }
+.insights-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.insights-tabs [aria-selected="true"] { outline: 2px solid currentColor; outline-offset: 2px; font-weight: 700; }
+.insights-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: .8rem; }
+.insights-card { margin: 0; }
+.insights-card svg { display: block; width: 100%; height: auto; border-radius: .8rem; }
+.insights-note { font-size: .9em; opacity: .85; }

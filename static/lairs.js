@@ -2,7 +2,7 @@
     'use strict';
     const $=id=>document.getElementById(id);
     let state=null,editingId=null,editingScope=null,actorId=null,revision=null,busy=false,opening=false,actionState=null;
-    const configFields=['lairName','lairColor','lairActive','lairVisible','lairNotes'];
+    const configFields=['lairName','lairColor','lairActive','lairVisible','lairNotes','lairOwner'];
     const configValue=id=>id==='lairActive'||id==='lairVisible'?$(id).checked:$(id).value;
     const configScope=snapshot=>JSON.stringify([
         snapshot?.active_campaign_id??snapshot?.active_setup?.campaign_id??null,
@@ -22,13 +22,23 @@
         if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(typeof data.detail==='string'?data.detail:`Request failed (${response.status})`);}
         return response.json();
     }
+    /* SG-TODO-044: the monster the lair belongs to (its lair XP counts when it is defeated). */
+    const lairOwner=snapshot=>(snapshot?.monsters||[]).find(x=>x?.owns_lair===true)?.id||'';
+    function ownerOptions(snapshot) {
+        const select=$('lairOwner'),chosen=select.value;
+        const options=[['','No monster'],...(snapshot?.monsters||[]).filter(x=>x&&typeof x.id==='string')
+            .map(x=>[x.id,x.name||x.id])];
+        select.replaceChildren(...options.map(([value,text])=>{const option=document.createElement('option');
+            option.value=value;option.textContent=text;return option;}));
+        select.value=options.some(([value])=>value===chosen)?chosen:'';
+    }
     function setConfig(item) {
-        const values={lairName:item?.name||'Lair',lairColor:item?.color||'#8064a2',lairActive:item?.active??true,lairVisible:item?.visible??true,lairNotes:item?.notes||''};
+        const values={lairName:item?.name||'Lair',lairColor:item?.color||'#8064a2',lairActive:item?.active??true,lairVisible:item?.visible??true,lairNotes:item?.notes||'',lairOwner:item?lairOwner(state):''};
         for(const [id,value] of Object.entries(values))if(typeof value==='boolean')$(id).checked=value;else $(id).value=value;
         configFields.forEach(id=>delete $(id).dataset.dirty);
     }
     window.scryingLairsRender=snapshot=>{
-        state=snapshot;const item=state.lairs?.[0],scope=configScope(snapshot);
+        state=snapshot;const item=state.lairs?.[0],scope=configScope(snapshot);ownerOptions(snapshot);
         if(scope!==editingScope||!configFields.some(id=>$(id).dataset.dirty))setConfig(item);
         editingScope=scope;editingId=item?.id||null;$('saveLair').textContent=item?'Save lair':'Add lair';$('removeLair').hidden=!item;
         $('resolveLair').disabled=busy||!item?.active||!item?.in_turn;
@@ -60,7 +70,7 @@
         event.preventDefault();perform({region:'lair',operation:'lair.save',target:editingId||'new',label:'Save lair',
             success:()=>'Lair saved.'},async()=>{
             const submittedScope=editingScope,submittedValues=new Map(configFields.map(id=>[id,configValue(id)]));
-            const body={name:$('lairName').value,color:$('lairColor').value,active:$('lairActive').checked,visible:$('lairVisible').checked,notes:$('lairNotes').value};
+            const body={name:$('lairName').value,color:$('lairColor').value,active:$('lairActive').checked,visible:$('lairVisible').checked,notes:$('lairNotes').value,owner_id:$('lairOwner').value||null};
             await api(editingId?`/api/lairs/${encodeURIComponent(editingId)}`:'/api/lairs',editingId?'PATCH':'POST',body);
             if(editingScope===submittedScope)configFields.forEach(id=>{
                 if(configValue(id)===submittedValues.get(id))delete $(id).dataset.dirty;

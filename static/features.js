@@ -65,6 +65,12 @@
     const targetScope=()=>JSON.stringify([encounterScope(),$('featureTarget').value]);
     const currentTurnId=()=>[...combatants(),...(state?.lairs||[])]
         .find(item=>item.active&&item.in_turn)?.id??null;
+    /* A turn change moves the target to the current turn only if the user has not chosen a target
+     * since the data on screen was requested: a choice made after that (for example right after Start
+     * battle, before the next refresh) may already have been made in the new turn, so it wins.
+     * targetChoices counts the user's choices; stateChoices is that count when the data on screen was
+     * requested. */
+    let targetChoices=0,stateChoices=0;
     function followCurrentTurn(previousTurnId,scopeChanged) {
         const turnId=currentTurnId();
         if((scopeChanged||turnId!==previousTurnId)&&
@@ -94,11 +100,13 @@
         try {
             const previousScope=encounterScope();
             const previousTurnId=currentTurnId();
+            const requestedAt=targetChoices,chosenSinceShown=targetChoices!==stateChoices;
             [state,summary]=await Promise.all([api('/api/state'),api('/api/features')]);
+            stateChoices=requestedAt;
             const scopeChanged=encounterScope()!==previousScope;
             const previousTarget=$('featureTarget').value;
             choices($('featureTarget'),combatants());
-            followCurrentTurn(previousTurnId,scopeChanged);
+            if(!chosenSinceShown&&targetChoices===requestedAt)followCurrentTurn(previousTurnId,scopeChanged);
             const targetChanged=$('featureTarget').value!==previousTarget||scopeChanged;
             if(targetChanged)editable.forEach(id=>delete $(id).dataset.dirty);
             choices($('effectSource'),[...combatants(),...(state?.lairs||[])],true);choices($('effectAnchor'),[...combatants(),...(state?.lairs||[])],true);
@@ -147,7 +155,7 @@
     const selected=()=>$('featureTarget').value;
     function edit(body){const item=target();if(!item)throw new Error('Select a combatant');return api(`/api/combatants/${encodeURIComponent(item.id)}/features`,'PATCH',body);}
     editable.forEach(id=>$(id).addEventListener('input',()=>{$(id).dataset.dirty='1';}));
-    $('featureTarget').onchange=()=>{editable.forEach(id=>delete $(id).dataset.dirty);draw(true);};
+    $('featureTarget').onchange=()=>{targetChoices+=1;editable.forEach(id=>delete $(id).dataset.dirty);draw(true);};
     $('featureRefresh').onclick=async()=>{
         const own=ticket({operation:'tools.refresh',label:'Refresh status',target:'status'});
         const ok=await refresh(false,true,{

@@ -103,34 +103,40 @@ class AdminShellLayoutTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('document.elementFromPoint(5,5).id === "tieModal"'))
 
     def test_message_remains_visible_after_scrolling_and_uses_existing_setter(self):
+        """Messages float over the top of the screen (overlay), whatever the scroll position."""
         self.page.locator('#adminScroll').evaluate('(node) => node.scrollTop = node.scrollHeight')
         self.set_message('The battle could not be started.')
         message = self.bounds('#message')
-        bar = self.bounds('#adminButtonBar')
         self.assertTrue(self.page.locator('#message').is_visible())
-        self.assertGreaterEqual(message['y'], bar['y'] + bar['height'])
+        self.assertEqual(self.page.locator('#message').evaluate('node => getComputedStyle(node).position'), 'fixed')
+        self.assertLess(message['y'], 40)
         self.assertLess(message['y'] + message['height'], 900)
         self.assert_scroll_boundary()
         self.page.locator('#adminScroll').evaluate('(node) => node.scrollTop = 0')
         self.assertEqual(message, self.bounds('#message'))
 
     def test_clearing_message_removes_reserved_height(self):
+        """A message takes no space: the header and the page below do not move."""
         original = self.bounds('#adminHeader')['height']
+        scroll = self.bounds('#adminScroll')
         self.set_message('An error occurred.')
-        self.assertGreater(self.bounds('#adminHeader')['height'], original)
+        self.assertAlmostEqual(self.bounds('#adminHeader')['height'], original, delta=1)
+        self.assertEqual(self.bounds('#adminScroll'), scroll)
         self.set_message('')
         self.assertFalse(self.page.locator('#message').is_visible())
         self.assertAlmostEqual(self.bounds('#adminHeader')['height'], original, delta=1)
         self.assert_scroll_boundary()
 
     def test_wrapped_message_resizes_header_without_overlap(self):
+        """A long message wraps inside the screen; the header keeps its height."""
         self.page.set_viewport_size({'width': 390, 'height': 900})
+        original = self.bounds('#adminHeader')['height']
         self.set_message('Long message: ' + 'encounter-data-' * 20)
         self.assert_scroll_boundary()
         message = self.bounds('#message')
-        scroll = self.bounds('#adminScroll')
-        self.assertLessEqual(message['y'] + message['height'], scroll['y'])
+        self.assertGreaterEqual(message['x'], 0)
         self.assertLessEqual(message['x'] + message['width'], 390)
+        self.assertAlmostEqual(self.bounds('#adminHeader')['height'], original, delta=1)
 
 if __name__ == '__main__':
     unittest.main()

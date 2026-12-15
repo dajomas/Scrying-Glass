@@ -7,7 +7,8 @@ whether it appears on the Client Display. Monsters also have **Ally** and Show/H
 Initiative. Pane visibility on the Admin page is only presentation.
 
 A character needs a whole-number initiative, and a monster an initiative roll, before it can join.
-Zero and negative values are valid; empty is not. A bulk join fails as a whole when any selected
+Zero and negative values are valid; empty is not. Typing the initiative and clicking Join Battle
+straight away works: the click waits until the initiative is saved, then joins. A bulk join fails as a whole when any selected
 creature lacks initiative, and the field without initiative is marked. To clear the initiative of
 a creature in battle, let it leave first, or deactivate it and clear the initiative in the same
 change. The lair's initiative is fixed at 20.
@@ -57,6 +58,9 @@ the current one in the current order, skipping creatures that get no turns. Step
 first creature lowers the round; on the first turn of round 1 Previous is refused. Previous does
 not change effects: effects that expired or were counted down by Next stay as they are (use Undo
 for a full rollback). Both Previous and Next are undo steps.
+
+Start battle, Next, Previous and End battle are written to the [activity log](Activity-Log#turns)
+with the round, and every log entry made during a battle records its round.
 
 The round starts at 1 and goes up each time the order wraps around. It is cleared by **End
 battle**, **Reset All**, or when no eligible creature is left. Turn and round survive a server

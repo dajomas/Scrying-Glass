@@ -8,6 +8,7 @@ CLIENT_HTML = r'''<!doctype html>
   <link rel="stylesheet" href="/static/glass-theme.css?v=1">
   <link rel="stylesheet" href="/static/client.css?v=2">
   <link rel="stylesheet" href="/static/viewer-campaigns.css">
+  <link rel="stylesheet" href="/static/display-insight.css?v=1">
 </head>
 <body>
   <header class="client-toolbar" aria-label="Campaign and display status">
@@ -22,8 +23,12 @@ CLIENT_HTML = r'''<!doctype html>
     <div id="initiative"></div>
     <div id="stage"></div>
   </main>
+  <div id="displayInsight" class="display-insight" hidden>
+    <img id="displayInsightImage" alt="">
+  </div>
 
   <script src="/static/viewer-campaigns.js" defer></script>
-  <script src="/static/client.js?v=3" defer></script>
+  <script src="/static/display-insight.js?v=1" defer></script>
+  <script src="/static/client.js?v=4" defer></script>
 </body>
 </html>'''
