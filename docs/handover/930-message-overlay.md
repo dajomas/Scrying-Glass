@@ -24,6 +24,14 @@ displayed for the same duration as the current message block, including the dism
   (`campaign-idle-background.js` v2).
 - `admin-feedback.css` v3.
 
+## Follow-up: readability (2026-12-15)
+
+White page text behind a message showed through as a grey smear (user screenshot). From four
+mock-ups the user chose D: the 50% background stays, the page behind is blurred and dimmed
+(`backdrop-filter: blur(8px) brightness(.45) saturate(.6)`), and each message gets a 4 px coloured
+left edge: green success, amber warning, red error, blue otherwise (`admin-feedback.css` v4). The
+e2e overlay test checks the red edge and the dimming.
+
 ## Tests
 
 - e2e `test_feedback.py::test_messages_float_over_the_top_without_moving_the_page`: a global and a

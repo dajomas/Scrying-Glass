@@ -69,6 +69,10 @@ def test_messages_float_over_the_top_without_moving_the_page(sessions):
     assert button.bounding_box() == before  # nothing below the messages moved
     style = error.evaluate("node => { const s = getComputedStyle(node); return [s.position, s.backgroundColor, s.pointerEvents]; }")
     assert style == ["fixed", "rgba(12, 17, 30, 0.5)", "none"]
+    edge = error.locator(".sg-feedback-record").evaluate("node => getComputedStyle(node).borderInlineStartColor")
+    assert edge == "rgb(248, 113, 113)"  # errors get a red edge (success green, warning amber)
+    behind = error.evaluate("node => getComputedStyle(node).backdropFilter")
+    assert "brightness(0.45)" in behind  # the page behind the message is dimmed
     first, second = error.bounding_box(), campaign.bounding_box()
     assert first["y"] < 40 and second["y"] >= first["y"] + first["height"]  # stacked, not overlapping
     # A click on the message text reaches the page below it.

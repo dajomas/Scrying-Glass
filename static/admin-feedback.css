@@ -21,8 +21,13 @@
     transform: translateX(-50%); width: max-content; max-width: min(48rem, 92vw);
     margin: 0; padding: .45rem .6rem; border-radius: .6rem;
     background: rgb(12 17 30 / 50%); color: #fff; text-shadow: 0 1px 2px #000;
-    backdrop-filter: blur(3px); box-shadow: 0 6px 24px #0006;
+    /* The page behind is blurred and dimmed, so text behind the message does not show through. */
+    backdrop-filter: blur(8px) brightness(.45) saturate(.6); box-shadow: 0 6px 24px #0006;
     pointer-events: none; /* clicks reach the page below, except on Dismiss */
 }
 .sg-feedback-region:not([hidden]) .sg-feedback-dismiss { text-shadow: none; pointer-events: auto; }
 #adminHeader > .sg-feedback-region:not([hidden]) { max-height: min(28dvh, 14rem); overflow: auto; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record { border-inline-start-width: 4px; border-color: #93c5fd; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="success"] { border-color: #4ade80; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="warning"] { border-color: #fbbf24; }
+.sg-feedback-region:not([hidden]) .sg-feedback-record[data-severity="error"] { border-color: #f87171; }

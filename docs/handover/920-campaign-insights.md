@@ -83,6 +83,20 @@ table row; a long award name is shortened with its full name in the tooltip); it
   half, values, pattern order, legend order, single session), and the e2e display test closes the
   modal with Escape and checks the display.
 
+## Follow-up: the display follows the modal; bars spread (2026-12-15)
+
+- The user removed Show on display and Hide on display: while the modal is open, the card it shows
+  is always on the players' displays. `draw()` calls `sync()`, which uploads the card 250 ms after
+  the last change (quick clicking sends only the last card); `close()` takes it off; an upload that
+  finishes after closing is taken off again. The modal keeps a line saying what the players see.
+  `campaign-insights.js` v8; the modal template loses the six buttons.
+- Hits and misses bars are spread over the session chart's height (one equal slot per hero, bar
+  height 60% of the slot, 10 to 28 px), from mock-ups with 2, 3 and 8 heroes the user approved.
+- Tests: `test_the_display_follows_the_modal`, `test_quick_clicks_send_only_the_last_card`,
+  `test_closing_the_modal_takes_the_card_off`, `test_closing_during_an_upload_takes_the_late_card_off`;
+  the e2e display test opens, switches, closes and reopens the modal. Local evidence: see handover
+  930's readability follow-up (same run).
+
 ## Tests
 
 - `tests/test_campaign_insights.py` (18): a two-session campaign with real SQLite storage checks

@@ -6,12 +6,11 @@ a card that can be downloaded as a PNG image or shown to the players on the Clie
 **Campaign insights** in Campaign Setup opens them for the active campaign in a modal on the Admin
 page. Only the campaign's owner (and superadmins) can open them.
 
-The modal has five tabs. Each has:
-
-- **Show on display:** the card fills every [Client Display](Client-Display#campaign-insights) of
-  this campaign until **Hide on display** or until the modal is closed, during a battle or not. Showing another card replaces it.
-  The top of the modal says which card is shown.
-- **Download PNG:** saves the card as `<campaign>-<view>.png`, at twice the card's size.
+The modal has five tabs. While it is open, the card it shows also fills every
+[Client Display](Client-Display#campaign-insights) of this campaign, during a battle or not: changing
+the tab, session or encounter changes the players' card too, and closing the modal (× or Escape)
+takes it off. The top of the modal says which card the players see. **Download PNG** saves the card
+as `<campaign>-<view>.png`, at twice the card's size.
 
 Players see only the card's image; there is no insights page for them. Columns widen for long names;
 a name that is still too long is shortened with "…" (hover it in the modal to see it in full).
@@ -60,7 +59,8 @@ Below the table, two charts sit side by side with one legend (the heroes' colour
 patterns):
 
 - **Damage dealt per session** (all sessions only): each hero's damage per session.
-- **Hits and misses:** one bar per hero who attacked, in the hero's colour and legend order:
+- **Hits and misses:** one bar per hero who attacked, spread over the same height as the session
+  chart, in the hero's colour and legend order:
   critical hits (vertical stripes) first, then the other hits (solid), then the misses
   (cross-hatched). The counts are on the right as hits (critical) / misses. For a single session it
   uses the full width.

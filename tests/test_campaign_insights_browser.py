@@ -58,8 +58,10 @@ class InsightsPageTests(unittest.TestCase):
                 return route.fulfill(body=html, content_type='text/html')
             if '/display-insight' in request.url:
                 self.requests.append((request.method, request.url, request.post_data_buffer))
-                shown = ({'image': '/media/' + 'a' * 32 + '.png', 'title': 'Party performance'}
-                         if request.method == 'POST' else None)
+                posted = request.post_data_buffer or b''
+                title = next((name for name in ('Campaign recap', 'Session awards', 'Party performance',
+                                                'Encounter report', 'Foes defeated and XP') if name.encode() in posted), None)
+                shown = {'image': '/media/' + 'a' * 32 + '.png', 'title': title} if request.method == 'POST' else None
                 return route.fulfill(content_type='application/json',
                                      body=json.dumps({'campaign_id': '1', 'display_insight': shown}))
             if '/api/' in request.url:
@@ -80,14 +82,13 @@ class InsightsPageTests(unittest.TestCase):
     def test_recap_is_the_first_view(self):
         page = self.open()
         page.wait_for_selector('#recapCard svg')
-        self.assertEqual(self.requests, [('GET', 'http://insights.test/api/campaigns/1/insights', None)])
+        self.assertEqual(self.requests[0], ('GET', 'http://insights.test/api/campaigns/1/insights', None))
         self.assertTrue(page.locator('#campaignInsightsModal').is_visible())
         text = self.card_text(page, 'recap')
         for part in ('Ashen Vale', 'Sessions 1–2 · 2 encounters · 3 heroes', '128', '1,300 XP earned', '70%',
                      '7 hits (2 critical) · 3 misses', 'Borin → Ogre', 'Cara held on at 0 HP with one failed death save'):
             self.assertIn(part, text)
         self.assertEqual(page.locator('#recapTab').get_attribute('aria-selected'), 'true')
-        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Nothing is shown on the display.')
         self.assertTrue(page.locator('#recapCard svg').get_attribute('aria-label').startswith('Campaign recap. 128 damage dealt'))
 
     def test_tabs_and_session_choice(self):
@@ -162,33 +163,51 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(width, 2400)  # twice the 1200-pixel card
         self.assertEqual(page.locator('#insightsStatus').text_content(), 'Downloaded ashen-vale-foes.png.')
 
-    def test_show_and_hide_on_display(self):
-        page = self.open()
-        page.wait_for_selector('#recapCard svg')
-        page.click('#partyTab')
-        page.click('#partyShow')
-        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('is shown')")
-        method, url, body = self.requests[-1]
-        self.assertEqual((method, url), ('POST', 'http://insights.test/api/campaigns/1/display-insight'))
-        self.assertIn(b'filename="ashen-vale-party.png"', body)
-        self.assertIn(b'\x89PNG\r\n\x1a\n', body)
-        self.assertIn(b'Party performance', body)
-        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Shown on the display: Party performance.')
-        self.assertTrue(page.locator('#insightsHide').is_visible())
-        page.click('#insightsHide')
-        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('again')")
-        self.assertEqual(self.requests[-1][:2], ('DELETE', 'http://insights.test/api/campaigns/1/display-insight'))
-        self.assertEqual(page.locator('#insightsDisplayState').text_content(), 'Nothing is shown on the display.')
-        self.assertFalse(page.locator('#insightsHide').is_visible())
+    def posts(self):
+        return [(method, body) for method, url, body in self.requests if url.endswith('/display-insight')]
 
-    def test_closing_the_modal_hides_the_card(self):
+    def wait_display(self, page, text):
+        page.wait_for_function("t => document.getElementById('insightsDisplayState').textContent === t", arg=text)
+
+    def test_the_display_follows_the_modal(self):
         page = self.open()
-        page.wait_for_selector('#recapCard svg')
-        page.click('#recapShow')
-        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('is shown')")
+        self.wait_display(page, "Shown on the players' display: Campaign recap.")  # opening shows the first card
+        method, body = self.posts()[-1]
+        self.assertEqual(method, 'POST')
+        self.assertIn(b'filename="ashen-vale-recap.png"', body)
+        self.assertIn(b'\x89PNG\r\n\x1a\n', body)
+        page.click('#partyTab')
+        self.wait_display(page, "Shown on the players' display: Party performance.")
+        self.assertIn(b'Party performance', self.posts()[-1][1])
+        page.select_option('#partySession', '2026-12-11')  # a new session choice is sent too
+        page.wait_for_timeout(600)
+        self.assertEqual(len([m for m, _ in self.posts() if m == 'POST']), 3)
+        self.assertFalse(page.locator('#recapShow').count() or page.locator('#insightsHide').count())  # no buttons
+
+    def test_quick_clicks_send_only_the_last_card(self):
+        page = self.open()
+        self.wait_display(page, "Shown on the players' display: Campaign recap.")
+        before = len(self.posts())
+        for tab in ('#awardsTab', '#partyTab', '#encounterTab', '#foesTab'):
+            page.click(tab)
+        self.wait_display(page, "Shown on the players' display: Foes defeated and XP.")
+        page.wait_for_timeout(400)
+        self.assertEqual(len(self.posts()) - before, 1)
+
+    def test_closing_the_modal_takes_the_card_off(self):
+        page = self.open()
+        self.wait_display(page, "Shown on the players' display: Campaign recap.")
         page.click('#closeCampaignInsights')
-        page.wait_for_function("document.getElementById('insightsStatus').textContent.includes('again')")
-        self.assertEqual(self.requests[-1][:2], ('DELETE', 'http://insights.test/api/campaigns/1/display-insight'))
+        page.wait_for_timeout(300)
+        self.assertEqual(self.posts()[-1][0], 'DELETE')
+
+    def test_closing_during_an_upload_takes_the_late_card_off(self):
+        page = self.open()
+        self.wait_display(page, "Shown on the players' display: Campaign recap.")
+        page.click('#partyTab')
+        page.keyboard.press('Escape')  # before the party card is sent
+        page.wait_for_timeout(800)
+        self.assertEqual(self.posts()[-1][0], 'DELETE')
 
     def test_close_and_reopen(self):
         page = self.open()
@@ -200,11 +219,11 @@ class InsightsPageTests(unittest.TestCase):
         page.wait_for_selector('#recapCard svg')
         page.click('#closeCampaignInsights')
         self.assertFalse(page.locator('#campaignInsightsModal').is_visible())
-        self.assertNotIn('DELETE', [method for method, _, _ in self.requests])  # nothing was shown
 
     def test_no_active_campaign(self):
         page = self.open(campaign=None)
         self.assertEqual(page.locator('#insightsStatus').text_content(), 'There is no active campaign.')
+        page.wait_for_timeout(400)
         self.assertEqual(self.requests, [])
 
     def test_refusal_is_shown(self):

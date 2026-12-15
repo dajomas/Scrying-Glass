@@ -6,10 +6,9 @@ all of them (see [Accounts and access](Accounts-and-Access#viewer-access)).
 
 ## Campaign insights
 
-When the Admin shows a [Campaign insights](Campaign-Insights) card with **Show on display**, it fills
-every Client Display of that campaign, scaled to fit the screen, until the Admin hides it or closes
-Campaign insights. This works
-during a battle too; the battle view returns when the card is hidden.
+While the Admin has [Campaign insights](Campaign-Insights) open, the card shown there fills every
+Client Display of that campaign, scaled to fit the screen, and follows the Admin's choice of card.
+This works during a battle too; the battle view returns when the Admin closes Campaign insights.
 
 ## What it shows
 

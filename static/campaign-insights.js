@@ -1,8 +1,8 @@
 /* SG-TODO-043/044: Campaign insights, a modal on the Admin page opened from Campaign Setup.
  * Five views drawn as SVG cards (campaign recap, session awards, party performance, encounter
- * report, foes defeated and XP). Each card downloads as a PNG, and Show on display uploads that
- * same PNG so every Client Display of the campaign shows it full screen until Hide on display or
- * until the modal is closed.
+ * report, foes defeated and XP). Each card downloads as a PNG. While the modal is open, the card it
+ * shows is uploaded as that same PNG and every Client Display of the campaign shows it full screen;
+ * changing view, session or encounter updates it, and closing the modal takes it off.
  * Data: /api/campaigns/<id>/insights (campaign owner). All text goes in via textContent.
  */
 (() => {
@@ -341,9 +341,10 @@
                 const x0 = showSessions ? right : left, width = showSessions ? half : W - 2 * PAD;
                 const most = Math.max(...attackers.map(row => row.attacks));
                 const barWidth = width - 162;
-                const step = Math.min(56, (height + 22) / attackers.length), barHeight = Math.min(28, step - 14);
+                // The bars share the session chart's height: one equal slot per hero, the bar centred in it.
+                const step = height / attackers.length, barHeight = Math.min(28, Math.max(10, step * 0.6));
                 attackers.forEach((row, index) => {
-                    const color = heroColor(row.id), y = top + 6 + index * step;
+                    const color = heroColor(row.id), y = top + index * step + (step - barHeight) / 2;
                     const crits = barWidth * row.critical / most, plain = barWidth * (row.hits - row.critical) / most;
                     const misses = barWidth * row.misses / most;
                     if (crits) card.add(element('rect', {x: x0, y, width: crits, height: barHeight, rx: 4,
@@ -467,11 +468,12 @@
         else if (view === 'party') svg = partyCard($('partySession').value);
         else if (view === 'encounter') {
             const report = data.encounters[Number($('encounterSetup').value)];
-            if (!report) { figure.replaceChildren(); $('encounterEmpty').hidden = false; return; }
+            if (!report) { figure.replaceChildren(); $('encounterEmpty').hidden = false; sync(); return; }
             $('encounterEmpty').hidden = true;
             svg = encounterCard(report);
         } else svg = foesCard();
         figure.replaceChildren(svg);
+        sync();
     }
 
     function options(select, items) {
@@ -511,8 +513,7 @@
     function displayed(insight) {
         shown = insight || null;
         $('insightsDisplayState').textContent = insight
-            ? `Shown on the display: ${insight.title}.` : 'Nothing is shown on the display.';
-        $('insightsHide').hidden = !insight;
+            ? `Shown on the players' display: ${insight.title}.` : "Not shown on the players' display.";
     }
 
     const TITLES = {recap: 'Campaign recap', awards: 'Session awards', party: 'Party performance',
@@ -577,43 +578,57 @@
         return payload;
     }
 
-    async function showOnDisplay(view) {
-        const status = $('insightsStatus'), button = $(`${view}Show`);
-        button.disabled = true;
+    /* The players' display follows the modal: the card on screen is uploaded (shortly after the last
+     * change, so quick clicking sends only the final card) and taken off when the modal closes. A
+     * late upload that finishes after closing is taken off again. */
+    let isOpen = false, timer = null, generation = 0;
+    const currentView = () => VIEWS.find(view => $(`${view}Tab`).getAttribute('aria-selected') === 'true') || 'recap';
+
+    function sync() {
+        if (!isOpen || !data) return;
+        clearTimeout(timer);
+        timer = setTimeout(push, 250);
+    }
+
+    async function push() {
+        const mine = ++generation, view = currentView();
+        const status = $('insightsStatus');
         try {
+            if (!$(`${view}Card`)?.querySelector('svg')) {
+                if (shown) displayed((await request('DELETE')).display_insight);
+                return;
+            }
             const form = new FormData();
             form.append('image', await png(view), filename(view));
             form.append('title', TITLES[view]);
+            if (mine !== generation || !isOpen) return;
             const payload = await request('POST', form);
-            displayed(payload.display_insight);
-            status.textContent = `${TITLES[view]} is shown on the display.`;
+            if (!isOpen) { await request('DELETE'); displayed(null); return; }
+            if (mine === generation) displayed(payload.display_insight);
         } catch (error) {
-            status.textContent = `The card could not be shown on the display: ${error?.message || 'unknown error'}`;
-        } finally {
-            button.disabled = false;
+            status.textContent = `The players' display could not be updated: ${error?.message || 'unknown error'}`;
         }
     }
 
-    async function hideOnDisplay() {
-        const status = $('insightsStatus'), button = $('insightsHide');
-        button.disabled = true;
+    async function takeOff() {
+        clearTimeout(timer);
+        generation += 1;
+        if (!data) return;
         try {
             displayed((await request('DELETE')).display_insight);
-            status.textContent = 'The display shows the campaign again.';
         } catch (error) {
-            status.textContent = `The card could not be hidden: ${error?.message || 'unknown error'}`;
-        } finally {
-            button.disabled = false;
+            $('insightsStatus').textContent = `The card could not be taken off the players' display: ${error?.message || 'unknown error'}`;
         }
     }
 
     let opener = null;
 
-    /* Closing the modal also takes a shown card off the displays. */
+    /* Closing the modal also takes the card off the players' displays. */
     function close() {
+        isOpen = false;
         $('campaignInsightsModal').hidden = true;
         opener?.focus?.();
-        if (shown && data) hideOnDisplay();
+        takeOff();
     }
 
     async function open(campaign) {
@@ -623,6 +638,7 @@
         $('insightsViews').hidden = true;
         $('insightsCampaign').textContent = campaign?.name || '';
         displayed(null);
+        isOpen = true;
         $('campaignInsightsModal').hidden = false;
         $('closeCampaignInsights').focus();
         if (!campaign?.id) {
@@ -662,9 +678,7 @@
         for (const view of VIEWS) {
             $(`${view}Tab`).addEventListener('click', () => show(view));
             $(`${view}Download`).addEventListener('click', () => download(view));
-            $(`${view}Show`).addEventListener('click', () => showOnDisplay(view));
         }
-        $('insightsHide').addEventListener('click', hideOnDisplay);
         $('awardsSession').addEventListener('change', () => draw('awards'));
         $('partySession').addEventListener('change', () => draw('party'));
         $('encounterSetup').addEventListener('change', () => draw('encounter'));
@@ -672,6 +686,6 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
-    window.scryingCampaignInsights = {open, close, render, show, download, showOnDisplay, hideOnDisplay, png,
+    window.scryingCampaignInsights = {open, close, render, show, download, png,
         sessionLabel, dateLabel, wrap, cards: {recapCard, awardsCard, partyCard, encounterCard, foesCard}};
 })();

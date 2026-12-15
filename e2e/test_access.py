@@ -128,29 +128,29 @@ def test_viewer_access_grant_and_revoke(sessions, server):
 
 
 def test_admin_shows_campaign_insights_on_the_display(sessions, server):
-    """The Admin shows an insights card full screen on the Client Display and hides it (SG-TODO-043)."""
+    """While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043)."""
     dm = sessions("dm").login("admin")
     grant_viewer(dm, ACCOUNTS["client"][0])
     viewer = sessions("viewer").login("client", portal="client")
     overlay = viewer.locator("#displayInsight")
+    image = viewer.locator("#displayInsightImage")
     expect(overlay).to_be_hidden()
     open_workflow(dm, "campaign")
     dm.click("#openCampaignInsights")
     expect(dm.locator("#recapCard svg")).to_be_visible()
-    dm.click("#recapShow")
-    expect(dm.locator("#insightsDisplayState")).to_have_text("Shown on the display: Campaign recap.")
+    expect(dm.locator("#insightsDisplayState")).to_have_text("Shown on the players' display: Campaign recap.")
+    expect(dm.locator("#recapShow")).to_have_count(0)  # no Show or Hide buttons
     expect(overlay).to_be_visible()
-    image = viewer.locator("#displayInsightImage")
     expect(image).to_have_attribute("src", re.compile(r"^/media/[0-9a-f]{32}\.png$"))
     expect(image).to_have_attribute("alt", "Campaign insights: Campaign recap")
     assert viewer.evaluate("document.getElementById('displayInsightImage').naturalWidth") == 2400
-    dm.click("#insightsHide")
-    expect(dm.locator("#insightsDisplayState")).to_have_text("Nothing is shown on the display.")
-    expect(overlay).to_be_hidden()
     dm.click("#foesTab")
-    dm.click("#foesShow")
-    expect(overlay).to_be_visible()
-    dm.keyboard.press("Escape")  # closing the modal also hides the card
+    expect(image).to_have_attribute("alt", "Campaign insights: Foes defeated and XP")
+    dm.click("#closeCampaignInsights")
     expect(dm.locator("#campaignInsightsModal")).to_be_hidden()
+    expect(overlay).to_be_hidden()
+    dm.click("#openCampaignInsights")
+    expect(overlay).to_be_visible()
+    dm.keyboard.press("Escape")
     expect(overlay).to_be_hidden()
     assert viewer.evaluate("fetch('/insights').then(r => r.status)") == 404  # no players' insights page
