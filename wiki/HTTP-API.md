@@ -32,6 +32,7 @@ exact reference; this page is an overview.
 | GET | `/api/campaigns/{campaign_id}/foes-defeated` (foes defeated and XP: totals, `creatures`, `sessions`, `foes`) |
 | GET | `/api/campaigns/{campaign_id}/insights` (Campaign insights: `recap`, `awards`, `party`, `per_session`, `encounters`, `foes`, `display_insight`) |
 | POST, DELETE | `/api/campaigns/{campaign_id}/display-insight` (the card on the Client Display while Campaign insights is open: multipart `image` PNG and `title`; DELETE takes it off) |
+| POST | `/api/campaigns/{campaign_id}/display-insight/hide` (the same as the DELETE, for `navigator.sendBeacon` when the Admin page closes) |
 | POST | `/api/campaigns/{campaign_id}/setups` |
 | GET, PUT | `/api/campaigns/{campaign_id}/viewers` |
 | GET | `/api/setups` |

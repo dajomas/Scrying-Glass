@@ -9,8 +9,8 @@ page. Only the campaign's owner (and superadmins) can open them.
 
 The modal has five tabs. While it is open, the card it shows also fills every
 [Client Display](Client-Display#campaign-insights) of this campaign, during a battle or not: changing
-the tab, session or encounter changes the players' card too, and closing the modal (× or Escape)
-takes it off. The top of the modal says which card the players see. **Download PNG** saves the card
+the tab, session or encounter changes the players' card too, and closing the modal (× or Escape),
+or closing or reloading the Admin page, takes it off. The top of the modal says which card the players see. **Download PNG** saves the card
 as `<campaign>-<view>.png`, at twice the card's size.
 
 Players see only the card's image; there is no insights page for them. Columns widen for long names;

@@ -666,9 +666,30 @@
         }
     }
 
+    /* Closing or reloading the Admin page takes the card off the players' displays, like closing the
+     * modal. navigator.sendBeacon is made for requests sent while a page closes (Firefox drops a
+     * keepalive fetch when a tab closes); a keepalive DELETE is the fallback. A page restored from
+     * the browser's back/forward cache with the modal open shows its card again. */
+    function leavePage() {
+        if (!data || (!shown && !isOpen)) return;
+        clearTimeout(timer);
+        generation += 1;
+        const url = `/api/campaigns/${encodeURIComponent(data.campaign_id)}/display-insight`;
+        let sent = false;
+        try { sent = navigator.sendBeacon?.(url + '/hide') === true; } catch { sent = false; }
+        if (!sent) {
+            try {
+                fetch(url, {method: 'DELETE', credentials: 'same-origin', keepalive: true}).catch(() => {});
+            } catch { /* The page is going away; nothing else to do. */ }
+        }
+        shown = null;
+    }
+
     function start() {
         const button = $('openCampaignInsights');
         if (!button || !$('campaignInsightsModal')) return;
+        window.addEventListener('pagehide', leavePage);
+        window.addEventListener('pageshow', event => { if (event.persisted && isOpen) sync(); });
         button.addEventListener('click', () => open(typeof activeCampaign === 'function' ? activeCampaign() : null));
         $('closeCampaignInsights').addEventListener('click', close);
         // On the document: focus can leave the modal (a button is disabled while a card uploads).
