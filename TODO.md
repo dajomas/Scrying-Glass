@@ -4,7 +4,9 @@ This file is the task index. Detailed tasks live in numbered Markdown sections u
 
 ## Index
 
-No open items.
+| ID | Item | Task file |
+|---|---|---|
+| SG-TODO-045 | Integration API for Looking Glass (campaign tokens) | [490](docs/todo/490-integration-api.md) |
 
 Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-044) are in
 [HISTORY.md](HISTORY.md), with their task files under `docs/history/`. Task files of open items
