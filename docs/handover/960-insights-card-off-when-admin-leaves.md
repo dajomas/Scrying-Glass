@@ -16,6 +16,16 @@ reloaded".
   shows its card again (`pageshow` with `persisted`).
 - Wiki: Campaign insights and Client Display.
 
+## Follow-up: Firefox (2026-12-15)
+
+The user's e2e run 20261215T124107Z (166 passed, 1 failed, at `58214f1`, after `f8c2307`) failed the new
+test in Firefox only: a reload took the card off, closing the tab did not; Firefox dropped the keepalive
+fetch when the tab closed. `leavePage()` now sends `navigator.sendBeacon` (made for requests while a
+page closes; POST only) to the new route `POST /api/campaigns/{campaign_id}/display-insight/hide`, the
+same owner-checked handler as the DELETE; the keepalive DELETE is the fallback when the beacon is not
+accepted. `campaign-insights.js` v10. Tests: `test_beacon_route_hides_like_delete`; the browser test
+now expects the beacon. Firefox is not available locally, so the user's next e2e run is the check.
+
 ## Tests
 
 - e2e `test_access.py::test_campaign_insights_card_goes_when_the_admin_page_goes`: the Admin opens

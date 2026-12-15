@@ -164,7 +164,9 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(page.locator('#insightsStatus').text_content(), 'Downloaded ashen-vale-foes.png.')
 
     def posts(self):
-        return [(method, body) for method, url, body in self.requests if url.endswith('/display-insight')]
+        # A beacon to /display-insight/hide is a take-off, like DELETE.
+        return [('DELETE' if url.endswith('/hide') else method, body)
+                for method, url, body in self.requests if '/display-insight' in url]
 
     def wait_display(self, page, text):
         page.wait_for_function("t => document.getElementById('insightsDisplayState').textContent === t", arg=text)
@@ -208,7 +210,7 @@ class InsightsPageTests(unittest.TestCase):
         self.wait_display(page, "Shown on the players' display: Campaign recap.")
         page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
         page.wait_for_timeout(300)
-        self.assertEqual(self.posts()[-1][0], 'DELETE')
+        self.assertEqual(self.requests[-1][:2], ('POST', 'http://insights.test/api/campaigns/1/display-insight/hide'))
 
     def test_leaving_without_a_card_sends_nothing(self):
         page = self.open(campaign=None)

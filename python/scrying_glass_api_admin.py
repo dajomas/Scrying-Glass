@@ -71,6 +71,8 @@ ADMIN_ROUTES = (
     ('/api/campaigns/{campaign_id}/insights', 'campaign_insights', 'GET', True),
     ('/api/campaigns/{campaign_id}/display-insight', 'show_campaign_insight', 'POST', True),
     ('/api/campaigns/{campaign_id}/display-insight', 'hide_campaign_insight', 'DELETE', True),
+    # The same as DELETE, for navigator.sendBeacon (POST only) when the Admin page closes.
+    ('/api/campaigns/{campaign_id}/display-insight/hide', 'hide_campaign_insight', 'POST', True),
 )
 class AdminAPI(AdminPagesMixin, AdminDisplayMixin, AdminSetupsMixin, AdminCampaignsMixin, AdminMonstersMixin, AdminCharactersMixin, AdminCombatantsMixin, AdminBattleMixin, AdminActivityMixin):
     """Compose domain handlers into the existing admin API interface."""
