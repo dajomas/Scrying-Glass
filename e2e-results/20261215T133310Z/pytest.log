@@ -88,7 +88,7 @@ Now running test 087/167: Campaign ownership: unassign hides, reassign restores 
 Now running test 088/167: Viewer access grant and revoke update the Client display [firefox] ... SUCCESS
 Now running test 089/167: While the Admin has Campaign insights open, the players' display shows the same card (SG-TODO-043) [firefox] ... SUCCESS
 Now running test 090/167: Campaign insights: after the panel buttons on wide screens, in More on narrow ones, Campaign tab only [firefox] ... SUCCESS
-Now running test 091/167: Reloading or closing the Admin page takes the insights card off the players' display (SG-TODO-043) [firefox] ... FAILED
+Now running test 091/167: Reloading or closing the Admin page takes the insights card off the players' display (SG-TODO-043) [firefox] ... SUCCESS
 Now running test 092/167: Create, edit and switch campaigns; choice survives reload [firefox] ... SUCCESS
 Now running test 093/167: New campaign requires a name; cancel leaves campaigns unchanged [firefox] ... SUCCESS
 Now running test 094/167: The last remaining campaign cannot be deleted [firefox] ... SUCCESS
@@ -166,41 +166,5 @@ Now running test 165/167: During a battle a reload keeps the Live tab and reopen
 Now running test 166/167: Opening the Admin page again (not a reload) starts with the default view [firefox] ... SUCCESS
 Now running test 167/167: Unauthenticated API requests are rejected on both portals ... SUCCESS
 
-=================================== FAILURES ===================================
-______ test_campaign_insights_card_goes_when_the_admin_page_goes[firefox] ______
-
-sessions = <function sessions.<locals>.make at 0x7febb60585e0>
-server = <conftest.Server object at 0x7febb5df64b0>
-
-    def test_campaign_insights_card_goes_when_the_admin_page_goes(sessions, server):
-        """Reloading or closing the Admin page takes the insights card off the players' display (SG-TODO-043)."""
-        dm = sessions("dm").login("admin")
-        grant_viewer(dm, ACCOUNTS["client"][0])
-        viewer = sessions("viewer").login("client", portal="client")
-        overlay = viewer.locator("#displayInsight")
-        open_workflow(dm, "campaign")
-        dm.click("#openCampaignInsights")
-        expect(overlay).to_be_visible()
-        dm.reload()
-        expect(overlay).to_be_hidden()
-        open_workflow(dm, "campaign")
-        dm.click("#openCampaignInsights")
-        expect(overlay).to_be_visible()
-        dm.close(run_before_unload=True)
->       expect(overlay).to_be_hidden()
-E       AssertionError: Locator expected to be hidden
-E       Actual value: visible 
-E       Call log:
-E         - Expect "to_be_hidden" locator("#displayInsight") with timeout 5000ms
-E         - waiting for locator("#displayInsight")
-E           14 × locator resolved to <div id="displayInsight" class="display-insight">…</div>
-E              - unexpected value "visible"
-E       
-E       Aria snapshot:
-E       - 'img "Campaign insights: Campaign recap"'
-
-e2e/test_access.py:194: AssertionError
-- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261215T124107Z/report.html -
-=========================== short test summary info ============================
- e2e/test_access.py::test_campaign_insights_card_goes_when_the_admin_page_goes[firefox]
-1 failed, 166 passed in 1296.21s (0:21:36)
+- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261215T133310Z/report.html -
+167 passed in 1286.29s (0:21:26)
