@@ -269,6 +269,14 @@ class DisplayInsightEndpointTests(unittest.TestCase):
         self.assertEqual((raised.exception.status_code, self.saved), (422, []))
 
 
+class DisplayInsightRouteTests(unittest.TestCase):
+    def test_beacon_route_hides_like_delete(self):
+        from python.scrying_glass_api_admin import ADMIN_ROUTES
+        routes = {(path, method): (handler, owned) for path, handler, method, owned in ADMIN_ROUTES}
+        self.assertEqual(routes[('/api/campaigns/{campaign_id}/display-insight/hide', 'POST')], ('hide_campaign_insight', True))
+        self.assertEqual(routes[('/api/campaigns/{campaign_id}/display-insight', 'DELETE')], ('hide_campaign_insight', True))
+
+
 class DisplayInsightAccessTests(unittest.TestCase):
     setUp = ownership_tests.OwnershipTests.setUp
     tearDown = ownership_tests.OwnershipTests.tearDown

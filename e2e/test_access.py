@@ -174,3 +174,21 @@ def test_campaign_insights_button_placement(sessions, server):
     dm.click("#adminWorkflow-live")
     dm.click("#adminMore > summary")
     expect(dm.locator("#openCampaignInsights")).to_be_hidden()
+
+
+def test_campaign_insights_card_goes_when_the_admin_page_goes(sessions, server):
+    """Reloading or closing the Admin page takes the insights card off the players' display (SG-TODO-043)."""
+    dm = sessions("dm").login("admin")
+    grant_viewer(dm, ACCOUNTS["client"][0])
+    viewer = sessions("viewer").login("client", portal="client")
+    overlay = viewer.locator("#displayInsight")
+    open_workflow(dm, "campaign")
+    dm.click("#openCampaignInsights")
+    expect(overlay).to_be_visible()
+    dm.reload()
+    expect(overlay).to_be_hidden()
+    open_workflow(dm, "campaign")
+    dm.click("#openCampaignInsights")
+    expect(overlay).to_be_visible()
+    dm.close(run_before_unload=True)
+    expect(overlay).to_be_hidden()

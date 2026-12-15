@@ -164,7 +164,9 @@ class InsightsPageTests(unittest.TestCase):
         self.assertEqual(page.locator('#insightsStatus').text_content(), 'Downloaded ashen-vale-foes.png.')
 
     def posts(self):
-        return [(method, body) for method, url, body in self.requests if url.endswith('/display-insight')]
+        # A beacon to /display-insight/hide is a take-off, like DELETE.
+        return [('DELETE' if url.endswith('/hide') else method, body)
+                for method, url, body in self.requests if '/display-insight' in url]
 
     def wait_display(self, page, text):
         page.wait_for_function("t => document.getElementById('insightsDisplayState').textContent === t", arg=text)
@@ -200,6 +202,21 @@ class InsightsPageTests(unittest.TestCase):
         page.click('#closeCampaignInsights')
         page.wait_for_timeout(300)
         self.assertEqual(self.posts()[-1][0], 'DELETE')
+
+    def test_leaving_the_admin_page_takes_the_card_off(self):
+        # pagehide fires on closing and reloading; the e2e test covers a real reload and close (the
+        # stub here cannot intercept a request sent while the page unloads).
+        page = self.open()
+        self.wait_display(page, "Shown on the players' display: Campaign recap.")
+        page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+        page.wait_for_timeout(300)
+        self.assertEqual(self.requests[-1][:2], ('POST', 'http://insights.test/api/campaigns/1/display-insight/hide'))
+
+    def test_leaving_without_a_card_sends_nothing(self):
+        page = self.open(campaign=None)
+        page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+        page.wait_for_timeout(200)
+        self.assertEqual(self.posts(), [])
 
     def test_closing_during_an_upload_takes_the_late_card_off(self):
         page = self.open()
