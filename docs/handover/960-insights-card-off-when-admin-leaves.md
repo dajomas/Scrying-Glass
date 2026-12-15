@@ -38,4 +38,6 @@ now expects the beacon. Firefox is not available locally, so the user's next e2e
 
 - Local, 2026-12-15: all `tests/*.js` and `tests/*.cjs` pass; Python suite 2,495 tests with only the
   5 known `test_monster_refresh_end_to_end` errors; e2e (Chromium only) 84 passed.
-- CI, the user's e2e run and live test pending.
+- Verified: `f8c2307` CI 49536579656 success; the user's three live tests passed (2026-12-15). The Firefox
+  fix `a615c61` CI 49550299996 success; the user's e2e run 20261215T133310Z at `40be34d`: 167 passed,
+  0 failed (Chromium and Firefox). Closed.
