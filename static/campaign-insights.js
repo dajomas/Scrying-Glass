@@ -666,9 +666,25 @@
         }
     }
 
+    /* Closing or reloading the Admin page takes the card off the players' displays, like closing the
+     * modal. keepalive lets the request finish after the page is gone. A page restored from the
+     * browser's back/forward cache with the modal open shows its card again. */
+    function leavePage() {
+        if (!data || (!shown && !isOpen)) return;
+        clearTimeout(timer);
+        generation += 1;
+        try {
+            fetch(`/api/campaigns/${encodeURIComponent(data.campaign_id)}/display-insight`,
+                {method: 'DELETE', credentials: 'same-origin', keepalive: true}).catch(() => {});
+        } catch { /* The page is going away; nothing else to do. */ }
+        shown = null;
+    }
+
     function start() {
         const button = $('openCampaignInsights');
         if (!button || !$('campaignInsightsModal')) return;
+        window.addEventListener('pagehide', leavePage);
+        window.addEventListener('pageshow', event => { if (event.persisted && isOpen) sync(); });
         button.addEventListener('click', () => open(typeof activeCampaign === 'function' ? activeCampaign() : null));
         $('closeCampaignInsights').addEventListener('click', close);
         // On the document: focus can leave the modal (a button is disabled while a card uploads).

@@ -8,7 +8,8 @@ all of them (see [Accounts and access](Accounts-and-Access#viewer-access)).
 
 While the Admin has [Campaign insights](Campaign-Insights) open, the card shown there fills every
 Client Display of that campaign, scaled to fit the screen, and follows the Admin's choice of card.
-This works during a battle too; the battle view returns when the Admin closes Campaign insights.
+This works during a battle too; the battle view returns when the Admin closes Campaign insights or
+closes or reloads the Admin page.
 
 ## What it shows
 
