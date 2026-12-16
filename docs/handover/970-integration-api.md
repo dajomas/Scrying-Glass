@@ -71,4 +71,6 @@ token. Decisions in the task file.
   `test_leaving_a_running_battle_asks_fled_or_captured` in Chromium and Firefox. The test read the new
   token's field before the token had arrived (a race in the test, not the feature); it now waits for
   the value. The token journey and every other test passed in both browsers.
-- E2e rerun and live test pending.
+- CI 49850116191 (`9867eb6`) success; the user's e2e run 20261216T164623Z at `9867eb6`: 171 passed,
+  0 failed (Chromium and Firefox).
+- Live test pending.
