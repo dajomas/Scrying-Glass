@@ -1,6 +1,6 @@
 # 970 - Integration API for Looking Glass (SG-TODO-045)
 
-[Back to handover index](../../HANDOVER.md) · Task: [490](../todo/490-integration-api.md)
+[Back to handover index](../../HANDOVER.md) · Task: [490](../history/490-integration-api.md)
 
 ## Request
 
