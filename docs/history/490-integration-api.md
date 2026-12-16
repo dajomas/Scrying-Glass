@@ -1,6 +1,6 @@
 # 490 - Integration API for Looking Glass (campaign tokens)
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
@@ -8,8 +8,9 @@ SG-TODO-045 - requested 2026-12-15 by the user: an integration API so that Looki
 user's fog-of-war tool, a separate application on its own server) can work with one Scrying Glass
 campaign per connection, authenticated by a **campaign token**. Only the Scrying Glass side is in
 scope: the API, its authentication, the token management UI, tests and documentation. Looking
-Glass is changed separately. Status: open - built 2026-12-15 ([handover 970](../handover/970-integration-api.md)); CI, the user's
-e2e run and live test pending.
+Glass is changed separately. Completed 2026-12-16 ([handover 970](../handover/970-integration-api.md)): `12024c3` (CI 49637526772)
+and the e2e test fix `9867eb6` (CI 49850116191); e2e 20261216T164623Z: 171 passed, Chromium and
+Firefox; the user's four live tests passed.
 
 ## Must keep working unchanged
 
