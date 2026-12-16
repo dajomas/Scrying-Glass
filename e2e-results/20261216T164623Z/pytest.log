@@ -57,7 +57,7 @@ Now running test 056/171: Cancelling the tie dialog does not start the battle [c
 Now running test 057/171: Tab and Shift+Tab move between initiative fields, save typed values, and Escape leaves the roster [chromium] ... SUCCESS
 Now running test 058/171: Typing an initiative and clicking Join Battle without leaving the field first joins (no error) [chromium] ... SUCCESS
 Now running test 059/171: Campaign token create use replace and revoke [chromium] ... SUCCESS
-Now running test 060/171: Leaving a running battle asks fled or captured [chromium] ... FAILED
+Now running test 060/171: Leaving a running battle asks fled or captured [chromium] ... SUCCESS
 Now running test 061/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
 Now running test 062/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
 Now running test 063/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [chromium] ... SUCCESS
@@ -142,7 +142,7 @@ Now running test 141/171: Cancelling the tie dialog does not start the battle [f
 Now running test 142/171: Tab and Shift+Tab move between initiative fields, save typed values, and Escape leaves the roster [firefox] ... SUCCESS
 Now running test 143/171: Typing an initiative and clicking Join Battle without leaving the field first joins (no error) [firefox] ... SUCCESS
 Now running test 144/171: Campaign token create use replace and revoke [firefox] ... SUCCESS
-Now running test 145/171: Leaving a running battle asks fled or captured [firefox] ... FAILED
+Now running test 145/171: Leaving a running battle asks fled or captured [firefox] ... SUCCESS
 Now running test 146/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
 Now running test 147/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
 Now running test 148/171: Admin, Client Display, login and Users pages fit the viewport width; header tabs and the toggle strip stay inside it [firefox] ... SUCCESS
@@ -170,43 +170,5 @@ Now running test 169/171: During a battle a reload keeps the Live tab and reopen
 Now running test 170/171: Opening the Admin page again (not a reload) starts with the default view [firefox] ... SUCCESS
 Now running test 171/171: Unauthenticated API requests are rejected on both portals ... SUCCESS
 
-=================================== FAILURES ===================================
-________ test_leaving_a_running_battle_asks_fled_or_captured[chromium] _________
-
-sessions = <function sessions.<locals>.make at 0x7c75e4939f80>
-server = <conftest.Server object at 0x7c75e49220f0>
-
-    def test_leaving_a_running_battle_asks_fled_or_captured(sessions, server):
-        dm = sessions("dm").login("admin")
-        open_workflow(dm, "campaign")
-        dm.locator("#campaignTokensTitle").click()
-        dm.fill("#integrationTokenName", "history")
-        dm.click("#createIntegrationToken")
-        token = dm.locator("#integrationTokenValue").input_value()
->       campaign = call(server, token, "/whoami")[1]["campaign"]["id"]
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       KeyError: 'campaign'
-
-e2e/test_integration.py:70: KeyError
-_________ test_leaving_a_running_battle_asks_fled_or_captured[firefox] _________
-
-sessions = <function sessions.<locals>.make at 0x7c75e5f872e0>
-server = <conftest.Server object at 0x7c75e49dcd70>
-
-    def test_leaving_a_running_battle_asks_fled_or_captured(sessions, server):
-        dm = sessions("dm").login("admin")
-        open_workflow(dm, "campaign")
-        dm.locator("#campaignTokensTitle").click()
-        dm.fill("#integrationTokenName", "history")
-        dm.click("#createIntegrationToken")
-        token = dm.locator("#integrationTokenValue").input_value()
->       campaign = call(server, token, "/whoami")[1]["campaign"]["id"]
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       KeyError: 'campaign'
-
-e2e/test_integration.py:70: KeyError
-- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261215T202650Z/report.html -
-=========================== short test summary info ============================
- e2e/test_integration.py::test_leaving_a_running_battle_asks_fled_or_captured[chromium]
- e2e/test_integration.py::test_leaving_a_running_battle_asks_fled_or_captured[firefox]
-2 failed, 169 passed in 1390.84s (0:23:10)
+- Generated html report: file:///mnt/d/git/Scrying-Glass/e2e-results/20261216T164623Z/report.html -
+171 passed in 1360.12s (0:22:40)
