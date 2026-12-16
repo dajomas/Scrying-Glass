@@ -66,4 +66,9 @@ token. Decisions in the task file.
   process, `tests/integration_server.py`) and `tests/test_integration_units.py` (11); full Python suite
   only the 5 known `test_monster_refresh_end_to_end` errors; all JS tests pass; e2e (Chromium) with the
   new `e2e/test_integration.py` (token journey; Fled/Captured dialog): 86 passed.
-- CI, the user's e2e run (Firefox) and live test pending.
+- CI 49637526772 (`12024c3`) success.
+- The user's e2e run 20261215T202650Z at `328f8a5`: 169 passed, 2 failed - the new
+  `test_leaving_a_running_battle_asks_fled_or_captured` in Chromium and Firefox. The test read the new
+  token's field before the token had arrived (a race in the test, not the feature); it now waits for
+  the value. The token journey and every other test passed in both browsers.
+- E2e rerun and live test pending.

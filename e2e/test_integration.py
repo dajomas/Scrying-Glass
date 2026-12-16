@@ -66,8 +66,12 @@ def test_leaving_a_running_battle_asks_fled_or_captured(sessions, server):
     dm.locator("#campaignTokensTitle").click()
     dm.fill("#integrationTokenName", "history")
     dm.click("#createIntegrationToken")
-    token = dm.locator("#integrationTokenValue").input_value()
-    campaign = call(server, token, "/whoami")[1]["campaign"]["id"]
+    value = dm.locator("#integrationTokenValue")
+    expect(value).to_have_value(re.compile(r"^sgc_"))  # the token arrives after the request
+    token = value.input_value()
+    status, body = call(server, token, "/whoami")
+    assert status == 200, body
+    campaign = body["campaign"]["id"]
 
     open_workflow(dm, "preparation")
     prepare_battle(dm, monsters=(("Orc", 10, 15), ("Kobold", 8, 5)))
