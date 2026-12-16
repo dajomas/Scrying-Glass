@@ -107,16 +107,20 @@ SCHEMA = (
 
 
 def ensure_schema(storage):
-    """Create the integration tables once per storage object (idempotent)."""
-    if getattr(storage, '_integration_ready', False):
-        return
+    """Create the integration tables and triggers when missing (idempotent).
+
+    Checked every time (one lookup): a creation inside a transaction that is rolled back must not be
+    remembered.
+    """
     connection = getattr(storage, 'connection', None)
     if connection is None:
+        return
+    if connection.execute("SELECT COUNT(*) FROM sqlite_master WHERE name IN "
+                          "('integration_tokens','integration_campaign_renamed')").fetchone()[0] == 2:
         return
     with storage.transaction():
         for statement in SCHEMA:
             connection.execute(statement)
-    storage._integration_ready = True
 
 
 def _db(context):

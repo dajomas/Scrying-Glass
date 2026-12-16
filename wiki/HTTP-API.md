@@ -173,6 +173,11 @@ routes and no `/media`.
   source bonus); an image chosen from another result adds `image_selection_token`, which must match
   the species.
 - File fields: `csv_file` (CSV), `monster_file` (`.monster`), `file` (bundle), `image` (background).
+- Campaign entries of `GET /api/campaigns` list `setups` (setup names) and `setup_display_names`
+  (`{setup name: name as typed}`, only for setups whose typed name differs); `GET /api/setups`
+  adds `display_names` the same way. Setup save, new, load and rename answers include
+  `display_name` (rename also `old_display_name`), and delete `opened_display_name`, when it differs
+  from the setup name.
 - Bulk requests: `{action, ids}` (1-500 IDs); a monster `leave-battle` may add `departure`
   (`fled` or `captured`), as may a monster PATCH with `active: false`. Monster bulk actions include
   `roll-individual-initiative`, `roll-shared-initiative`, `join-battle`, `leave-battle`, `set-ally`,

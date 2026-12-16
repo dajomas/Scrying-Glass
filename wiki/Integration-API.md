@@ -106,7 +106,8 @@ The token and the campaign it connects to; use it to test a pasted token.
 ```json
 {"id": "2", "name": "Curse of Strahd", "active": true, "active_setup": "04-silent-room",
  "battle_running": false, "revision": "9f2c51d0a4b7e613",
- "setups": [{"id": "7", "name": "04-silent-room"}, {"id": "9", "name": "05-crypt"}]}
+ "setups": [{"id": "7", "name": "04-silent-room", "display_name": "04 Silent Room"},
+            {"id": "9", "name": "05-crypt", "display_name": "05-crypt"}]}
 ```
 
 - `id` is the campaign's stable ID: it never changes, also not on a rename, and is never reused.
@@ -115,13 +116,17 @@ The token and the campaign it connects to; use it to test a pasted token.
 - `revision` changes when the campaign's name or its setup list changes.
 - Setup `id` is stable through renames and saves; it changes only when the setup moves to another
   campaign or comes in again from a bundle.
+- Each setup has its `name` (the setup name, which identifies it) and `display_name` (the name as
+  typed in Scrying Glass, or the setup name when there is none); see
+  [Setup names](Campaigns-and-Setups#setup-names).
 
 ### `POST /campaigns/{campaign_id}/setups` (write)
 
-Creates an empty battle setup: no monsters, the default display settings. It works for any of the
-campaign's setups whether or not the campaign is active, and never loads the setup or changes the
-working encounter. The name follows the setup-name rules (trimmed, lowercase, runs of other
-characters become `-`, at most 80 characters).
+Creates an empty battle setup: no monsters, the default display settings. It works whether or not
+the campaign is active, and never loads the setup or changes the working encounter. The setup name
+follows the setup-name rules (trimmed, lowercase, runs of other characters become `-`, at most 80
+characters); the name as sent becomes its display name. An existing setup (`if_absent`) keeps its
+display name.
 
 ```json
 {"name": "04 Silent Room", "if_absent": true}
@@ -131,7 +136,7 @@ characters become `-`, at most 80 characters).
 changed), 409 `setup_exists` when it exists and `if_absent` is false:
 
 ```json
-{"created": true, "name": "04-silent-room", "id": "7", "campaign_id": "2"}
+{"created": true, "name": "04-silent-room", "display_name": "04 Silent Room", "id": "7", "campaign_id": "2"}
 ```
 
 ### `GET /campaigns/{campaign_id}/setups/{name}/monsters`
@@ -141,7 +146,7 @@ For the setup loaded in the active campaign the values are live (`"live": true`)
 the saved values.
 
 ```json
-{"setup": "04-silent-room", "setup_id": "7", "live": true, "truncated": false,
+{"setup": "04-silent-room", "setup_display_name": "04 Silent Room", "setup_id": "7", "live": true, "truncated": false,
  "monsters": [{"id": "a1b2…", "name": "Goblin - 1", "species": "goblin", "ac": 15, "hp": 3, "max_hp": 7,
                "temp_hp": 0, "state": "alive", "alive": true, "defeated": false, "ally": false,
                "in_battle": true, "has_statblock": true}]}
@@ -203,6 +208,7 @@ Battles, newest first. `setup` filters by a setup's current name or its name at 
 
 ```json
 {"battles": [{"battle_id": "c0ffee…", "setup": "04-silent-room", "current_setup": "04-silent-room",
+              "current_setup_display_name": "04 Silent Room",
               "setup_id": "7", "started_at": "2026-12-15T19:10:02+00:00", "ended_at": "2026-12-15T19:31:40+00:00",
               "rounds": 5, "outcome": "cleared", "estimated": false,
               "foes": [{"id": "a1b2…", "name": "Goblin - 1", "species": "goblin", "state": "defeated",

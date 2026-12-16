@@ -249,6 +249,8 @@ def history(context, campaign):
     active = reference.get('name') if reference and str(reference.get('campaign_id')) == str(campaign) else None
     ids = {row['name']: str(row['id']) for row in db.execute('SELECT id,name FROM battle_setups WHERE campaign_id=?',
                                                              (int(campaign),))}
+    from .scrying_glass_setup_display_names import display_names
+    typed = display_names(context.STORAGE, campaign)
     roster = getattr(context.STORAGE, 'load_characters', None)
     heroes = {item.get('id') for item in (roster(str(campaign)) or []) if isinstance(item, dict)} if roster else set()
     battles, seen = [], set()
@@ -263,6 +265,7 @@ def history(context, campaign):
             record = records.get(start['id'])
             last = number + 1 == len(spans)
             item = {'battle_id': start['id'], 'setup': setup, 'current_setup': setup,
+                    'current_setup_display_name': typed.get(setup, setup) if setup else None,
                     'setup_id': ids.get(setup) if setup else None, 'started_at': start.get('timestamp'),
                     'ended_at': end.get('timestamp') if end else None, 'estimated': False}
             if end is None and last and (setup == active if live_campaign else False) and running(context.STATE):

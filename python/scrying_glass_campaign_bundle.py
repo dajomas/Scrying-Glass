@@ -168,6 +168,12 @@ def export_bundle(context):
     # SG-TODO-043: a Campaign insights card shown on the displays is temporary and not exported.
     metadata={key:value for key,value in context.read_campaigns()['campaigns'][campaign].items() if key not in ('display_insight','display_insight_title')}
     payload={'format':'scrying-glass-campaign','version':1,'campaign':metadata,'characters':context.STORAGE.load_characters(campaign) or [],'setups':{name:dict(state) for name,state in setups.items()},'encounter':dict(encounter)}
+    try:  # SG-TODO-046; older versions ignore it
+        from python.scrying_glass_setup_display_names import display_names as typed_names
+        typed=typed_names(context.STORAGE,campaign)
+    except Exception:
+        typed={}
+    if typed: payload['setup_display_names']=typed
     if private['encounter'] or any(private['setups'].values()):
         payload.update(version=2,statblocks=private)
     media=set()
@@ -241,6 +247,9 @@ def import_bundle(context,raw):
                 if payload['version']==2: _participants(state)
                 validated[key]=context.normalize_state(state)
                 if validated[key]['characters']: raise ValueError('Setup contains characters')
+            typed=payload.get('setup_display_names',{})  # SG-TODO-046
+            if not isinstance(typed,dict) or any(key not in validated or not isinstance(value,str) or len(value)>200 for key,value in typed.items()):
+                raise ValueError('Invalid setup display names')
             characters=context.normalize_state({'characters':payload['characters']})['characters']
             if payload['version']==2: _participants(payload['encounter'])
             encounter=context.normalize_state(payload['encounter'])
@@ -276,6 +285,9 @@ def import_bundle(context,raw):
             for key,state in validated.items():
                 state['active_setup']=None
                 save_new_setup(context.STORAGE,campaign,key,PrivateEncounterState(state,private_setups[key]))
+                if key in typed:
+                    from python.scrying_glass_setup_display_names import set_display_name
+                    set_display_name(context.STORAGE,campaign,key,typed[key])
             if encounter['active_setup']:
                 encounter['active_setup']={'campaign_id':str(campaign),'name':replaced_name}
             checkpoint=context.features.store.save_snapshot(campaign,PrivateEncounterState(encounter,private_encounter),'checkpoint','Imported encounter')

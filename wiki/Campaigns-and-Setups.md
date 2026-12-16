@@ -73,10 +73,26 @@ If either is refused, the reason is shown in the Campaign Setup notification.
 | Delete | Opens the next setup alphabetically (wrapping around), or creates an empty default |
 | Import from setup | Adds copies of another setup's monsters |
 
-Choosing a setup in the dropdown loads it at once, without confirmation. Setup names are
-stored in lower case and are unique within a campaign; saving under an existing name
-overwrites it. Many changes to monsters and characters are saved as you make them, so do not
-assume everything waits for Save.
+Choosing a setup in the dropdown loads it at once, without confirmation. Many changes to
+monsters and characters are saved as you make them, so do not assume everything waits for Save.
+
+### Setup names
+
+A setup has two names:
+
+- its **setup name**, which identifies it: the typed name trimmed and in lower case, with every run
+  of other characters than `a-z` and `0-9` turned into one `-`, at most 80 characters ("04 Silent
+  Room!" becomes `04-silent-room`). It is unique within a campaign, and URLs, campaign bundles and
+  the [integration API](Integration-API) (Looking Glass) use it. A name without letters or digits is
+  refused;
+- its **display name**, the name as typed (spaces evened out, at most 100 characters), which the
+  Admin shows in the setup lists, the active setup and Campaign insights.
+
+Two names with the same setup name are the same setup: saving "Silent Room 4" over
+"silent-room-4" overwrites it (and keeps the new spelling). Renaming to a different spelling of
+the same setup name only changes the display name. Copies to another campaign and campaign
+bundles keep the display name. Setups saved before display names existed show their setup name
+until they are saved or renamed.
 
 ### Import from setup
 

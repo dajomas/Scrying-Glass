@@ -35,7 +35,7 @@
         const low = Math.min(...numbers), high = Math.max(...numbers);
         return low === high ? `Session ${low}` : `Sessions ${low}–${high}`;
     }
-    const setupLabel = setup => setup || 'Unsaved encounter';
+    const setupLabel = setup => setup ? (data?.setup_display_names?.[setup] || setup) : 'Unsaved encounter';
     const heroColor = id => HERO[Math.max(0, (data?.heroes || []).findIndex(hero => hero.id === id)) % HERO.length];
 
     /* ---- SVG card builder -------------------------------------------------------------- */
@@ -375,7 +375,7 @@
 
     function encounterCard(report) {
         const card = new Card('Encounter report');
-        card.header(`${data.campaign_name || ''} · ${sessionsSpan(report.sessions)} · ${report.setup ? `setup “${report.setup}”` : 'live encounter'}`,
+        card.header(`${data.campaign_name || ''} · ${sessionsSpan(report.sessions)} · ${report.setup ? `setup “${setupLabel(report.setup)}”` : 'live encounter'}`,
             setupLabel(report.setup));
         const downed = report.downed;
         card.tiles([

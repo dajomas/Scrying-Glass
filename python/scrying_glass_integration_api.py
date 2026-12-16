@@ -126,9 +126,12 @@ async def _body(request):
 # ---------------------------------------------------------------- data
 
 def setup_rows(context, campaign):
+    from .scrying_glass_setup_display_names import display_names
+    typed = display_names(context.STORAGE, campaign)
     rows = context.STORAGE.connection.execute('SELECT id,name,updated_at FROM battle_setups WHERE campaign_id=?',
                                               (int(campaign),)).fetchall()
-    return sorted(({'id': str(row['id']), 'name': row['name']} for row in rows), key=lambda x: x['name'].casefold())
+    return sorted(({'id': str(row['id']), 'name': row['name'], 'display_name': typed.get(row['name'], row['name'])}
+                   for row in rows), key=lambda x: x['name'].casefold())
 
 
 def campaign_name(context, campaign):
@@ -202,7 +205,9 @@ def setup_monsters(call, name):
              for item in monsters if isinstance(item, dict)]
     row = context.STORAGE.connection.execute('SELECT id FROM battle_setups WHERE campaign_id=? AND name=?',
                                              (int(call.campaign), name)).fetchone()
-    return {'setup': name, 'setup_id': str(row['id']) if row else None, 'live': live,
+    from .scrying_glass_setup_display_names import display_name
+    return {'setup': name, 'setup_display_name': display_name(context.STORAGE, call.campaign, name),
+            'setup_id': str(row['id']) if row else None, 'live': live,
             'monsters': items[:MAX_MONSTERS], 'truncated': len(items) > MAX_MONSTERS}
 
 
@@ -325,15 +330,21 @@ def install_integration_routes(context, app):
                 raise APIError(409, f'A battle setup called {name} already exists in this campaign.', 'setup_exists')
             row = storage.connection.execute('SELECT id FROM battle_setups WHERE campaign_id=? AND name=?',
                                              (int(call.campaign), name)).fetchone()
-            return 200, {'created': False, 'name': name, 'id': str(row['id']), 'campaign_id': call.campaign}
+            from .scrying_glass_setup_display_names import display_name
+            return 200, {'created': False, 'name': name, 'display_name': display_name(storage, call.campaign, name),
+                         'id': str(row['id']), 'campaign_id': call.campaign}
         with call.actor(), storage.transaction():
             empty = context.normalize_state({'display': {'background': context.configured_background()}})
             storage.save_setup(call.campaign, name, context.setup_snapshot(empty))
+            from .scrying_glass_setup_display_names import set_display_name
+            set_display_name(storage, call.campaign, name, raw)  # SG-TODO-046: as typed
             row = storage.connection.execute('SELECT id FROM battle_setups WHERE campaign_id=? AND name=?',
                                              (int(call.campaign), name)).fetchone()
         call.log('created setup', name)
         notify_admin(context)
-        return 201, {'created': True, 'name': name, 'id': str(row['id']), 'campaign_id': call.campaign}
+        from .scrying_glass_setup_display_names import display_name
+        return 201, {'created': True, 'name': name, 'display_name': display_name(storage, call.campaign, name),
+                     'id': str(row['id']), 'campaign_id': call.campaign}
     route('/campaigns/{campaign_id}/setups', 'POST', create_setup)
 
     # 4. monsters of a setup

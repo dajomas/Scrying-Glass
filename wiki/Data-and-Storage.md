@@ -24,6 +24,7 @@ groups are:
 - lairs and the setup lair flag;
 - attack statistics: bases and mechanical reduction effects;
 - statblock snapshots and their revisions per monster;
+- `setup_display_names`: a setup's name as typed, when it differs from its setup name;
 - the [integration API](Integration-API): `integration_tokens` (hashes, never values),
   `integration_events` (the event feed, with triggers on `battle_setups` and `campaigns` and
   `integration_event_floor` for expired cursors), `integration_battles` (battle records) and

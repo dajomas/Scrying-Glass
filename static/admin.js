@@ -1046,7 +1046,7 @@ function syncActiveBattleSetupControls() {
         return;
     }
 
-    document.querySelector('#setupName').value = setupName;
+    document.querySelector('#setupName').value = (activeCampaignEntry.setup_display_names?.[setupName] || setupName);
 
     const setupSelect = document.querySelector('#setupSelect');
 
@@ -1091,7 +1091,7 @@ function renderActiveBattleSetup() {
     }
 
     info.innerHTML =
-        `Active: <strong>${esc(activeSetup.name)}</strong>`;
+        `Active: <strong>${esc((activeCampaignEntry?.setup_display_names?.[activeSetup.name] || activeSetup.name))}</strong>`;
 }
 
 function campaignOptions(selected, placeholder = '') {
@@ -1103,11 +1103,16 @@ function campaignOptions(selected, placeholder = '') {
             .join('');
 }
 
-function setupOptions(names, placeholder, selected = '') {
+// SG-TODO-046: a setup is stored under its setup name (lowercase, hyphens); show it as it was typed.
+function setupLabel(name, campaign = activeCampaign()) {
+    return campaign?.setup_display_names?.[name] || name;
+}
+
+function setupOptions(names, placeholder, selected = '', campaign = activeCampaign()) {
     return `<option value="">${esc(placeholder)}</option>` +
         names
             .map(name =>
-                `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(name)}</option>`)
+                `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(campaign?.setup_display_names?.[name] || name)}</option>`)
             .join('');
 }
 
@@ -1117,7 +1122,7 @@ function renderImportSetups() {
     const campaign = campaignById(importCampaign.value) || activeCampaign();
     const names = campaign ? campaign.setups : [];
     const oldValue = importSelect.value;
-    importSelect.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '');
+    importSelect.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '', campaign);
 }
 
 function renderCampaignSetupNames() {
@@ -1125,7 +1130,7 @@ function renderCampaignSetupNames() {
     const select = document.querySelector('#campaignSetupName');
     const names = from ? from.setups : [];
     const oldValue = select.value;
-    select.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '');
+    select.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '', from);
 }
 
 function renderCampaigns() {
@@ -2079,7 +2084,7 @@ function renderCampaignDeleteDialog() {
     document.querySelector('#campaignDeleteTitle').textContent = `Delete campaign: ${campaign.name}`;
     document.querySelector('#campaignDeleteText').textContent =
         (hasSetups
-            ? `${campaign.name} contains ${campaign.setups.length} battle setup(s): ${campaign.setups.join(', ')}. ` +
+            ? `${campaign.name} contains ${campaign.setups.length} battle setup(s): ${campaign.setups.map(name => campaign.setup_display_names?.[name] || name).join(', ')}. ` +
             'Choose below whether to move them to another campaign or delete them.'
             : `${campaign.name} contains no battle setups.`) +
         (isActive ? ' This is the active campaign; another campaign becomes active after deleting it.' : '');
@@ -2157,7 +2162,7 @@ document.querySelector('#campaignDeleteForm').onsubmit = async event => {
     const setupNote = !hasSetups
         ? ''
         : deleteSetups
-            ? `\n\nIts ${campaign.setups.length} battle setup(s) will be PERMANENTLY DELETED: ${campaign.setups.join(', ')}`
+            ? `\n\nIts ${campaign.setups.length} battle setup(s) will be PERMANENTLY DELETED: ${campaign.setups.map(name => campaign.setup_display_names?.[name] || name).join(', ')}`
             : `\n\nIts ${campaign.setups.length} battle setup(s) will be moved to ${campaignById(moveTo)?.name || moveTo}.`;
     if (campaignId === campaignData.active
         ? !confirm(
