@@ -24,4 +24,6 @@ user says so. (No TODO ID: a user request without one.)
 ## Verification
 
 - Local, 2026-12-17: full Python suite only the 5 known `test_monster_refresh_end_to_end` errors; all JS
-  tests pass; e2e (Chromium) 87 passed. CI, the user's e2e run and live test pending.
+  tests pass; e2e (Chromium) 87 passed.
+- CI 50127747794 (`1d2f3fb`) success; the user's e2e run 20261217T185241Z: 173 passed, 0 failed
+  (Chromium and Firefox); the user's live test (the version in all three views) passed. Closed.
