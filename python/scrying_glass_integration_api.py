@@ -298,7 +298,8 @@ def install_integration_routes(context, app):
     # 1. whoami
     async def whoami(request, body):
         call = Call(context, request, None, 'read')
-        return {'api_version': VERSION,
+        from .scrying_glass_version import VERSION as server_version
+        return {'api_version': VERSION, 'server_version': server_version,
                 'token': {'id': str(call.token['id']), 'name': call.token['name'], 'scopes': call.token['scopes'],
                           'expires_at': iso(call.token['expires'])},
                 'campaign': {'id': call.campaign, 'name': campaign_name(context, call.campaign)}}

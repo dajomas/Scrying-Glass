@@ -12,12 +12,12 @@ STATBLOCK_HTML = '''<!doctype html>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Statblocks — Scrying Glass</title>
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="/static/glass-theme.css?v=1">
+  <link rel="stylesheet" href="/static/glass-theme.css?v=2">
   <link rel="stylesheet" href="/static/statblocks.css?v=2">
 </head>
 <body class="sb-page">
   <header class="sb-page-header">
-    <h1>Statblocks</h1>
+    <h1>Scrying Glass <span class="sg-version" title="Scrying Glass version">v{{SG_VERSION}}</span> — Statblocks</h1>
     <form method="post" action="/logout"><button class="sb-signout">Sign out</button></form>
   </header>
   <main>
@@ -28,3 +28,8 @@ STATBLOCK_HTML = '''<!doctype html>
   <script src="/static/statblocks.js?v=1"></script>
 </body>
 </html>'''
+
+
+from python.scrying_glass_version import brand as _brand  # noqa: E402
+
+STATBLOCK_HTML = _brand(STATBLOCK_HTML)

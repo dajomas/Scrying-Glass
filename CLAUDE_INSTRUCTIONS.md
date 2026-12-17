@@ -6,6 +6,15 @@ preparing changes. Where the two differ, the instructions below take
 precedence for Claude's work. New generic instructions from the user are added
 here, dated.
 
+## Version number - 2026-12-17
+
+Scrying Glass shows its version next to its name in the Admin, the Client Display, the statblock
+viewer and the sign-in page (`python/scrying_glass_version.py`, `VERSION`). It started at 3.0.0.
+Every code commit that changes what Scrying Glass does raises it: the minor number for a feature or
+a behaviour change (3.0.0 → 3.1.0), the patch number for a fix only (3.1.0 → 3.1.1). The major
+number changes only when the user says so. Documentation-only and test-only commits keep it. Name
+the new version in the commit message, the handover and the report to the user.
+
 ## Pushing without approval - 2026-12-15
 
 This replaces the approval step of the 2026-11-20 delivery instructions below

@@ -82,6 +82,8 @@ class AuthenticationTests(IntegrationFixture):
         token = self.token(campaign, scopes='read')
         data = self.ok(self.api(token).get('/whoami'))
         self.assertEqual(data['api_version'], 'v1')
+        from python.scrying_glass_version import VERSION
+        self.assertEqual(data['server_version'], VERSION)
         self.assertEqual(data['campaign'], {'id': campaign, 'name': name})
         self.assertEqual(data['token']['scopes'], ['read'])
         self.assertEqual(data['token']['name'], 'Looking Glass – test')

@@ -34,3 +34,9 @@ button:hover:not(:disabled) { filter: brightness(1.12); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* The Scrying Glass version next to the name, in every view. */
+.sg-version { font-size: .6em; font-weight: 400; color: var(--muted, #94a3b8); letter-spacing: .02em;
+  vertical-align: middle; white-space: nowrap; }
+.client-brand { flex: 0 0 auto; font-weight: 600; font-size: .9rem; color: var(--text); white-space: nowrap; }
+.client-brand .sg-version { font-size: .8em; }

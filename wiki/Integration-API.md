@@ -95,8 +95,10 @@ Paths are relative to `/api/integration/v1`.
 
 The token and the campaign it connects to; use it to test a pasted token.
 
+`server_version` is the Scrying Glass version (for example `3.0.0`).
+
 ```json
-{"api_version": "v1",
+{"api_version": "v1", "server_version": "3.0.0",
  "token": {"id": "3", "name": "Looking Glass – Thursday group", "scopes": ["read", "write"], "expires_at": null},
  "campaign": {"id": "2", "name": "Curse of Strahd"}}
 ```

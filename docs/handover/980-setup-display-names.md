@@ -38,4 +38,5 @@ The user asked to keep the typed name and to write a prompt for Looking Glass.
   even when the creating transaction was rolled back; both are now checked with one lookup each time.
 - Setup answers include `display_name` (and `old_display_name`, `opened_display_name`) only when it
   differs from the setup name, so existing clients see the same answers as before.
-- CI, the user's e2e run and live test pending.
+- CI 49909826037 (`c7ebefc`) success; the user's e2e run 20261217T173809Z: 173 passed, 0 failed
+  (Chromium and Firefox). Live test pending.
