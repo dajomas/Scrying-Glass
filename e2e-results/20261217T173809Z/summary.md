@@ -1,14 +1,14 @@
-# E2E results 20261216T164623Z
+# E2E results 20261217T173809Z
 
-- Commit tested: `9867eb62fef353ac6fb03133f3a690722eeba63c`
+- Commit tested: `f46202975e8ff3c1fcd61785fa05beee31f8d305`
 - pytest exit status: 0
-- Total: 171; passed 171, failed 0, errors 0, skipped 0
-- chromium: passed 81
+- Total: 173; passed 173, failed 0, errors 0, skipped 0
+- chromium: passed 82
 - chromium-1024: passed 1
 - chromium-1440: passed 1
 - chromium-360: passed 1
 - chromium-768: passed 1
-- firefox: passed 81
+- firefox: passed 82
 - firefox-1024: passed 1
 - firefox-1440: passed 1
 - firefox-360: passed 1
