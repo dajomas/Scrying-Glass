@@ -1,12 +1,12 @@
 # 500 - Battle setup display names
 
-[Back to TODO index](../../TODO.md)
+[Back to history index](../../HISTORY.md)
 
 ## Task and status
 
 SG-TODO-046 - requested 2026-12-16 by the user, after asking why a battle setup's name is changed
-before it is stored. Status: open - built 2026-12-16 ([handover 980](../handover/980-setup-display-names.md));
-CI, the user's e2e run and live test pending.
+before it is stored. Completed 2026-12-17 ([handover 980](../handover/980-setup-display-names.md)): `c7ebefc`
+(CI 49909826037); e2e 20261217T173809Z: 173 passed, Chromium and Firefox; the user's live test passed.
 
 ## Why names are changed
 

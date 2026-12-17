@@ -4,11 +4,9 @@ This file is the task index. Detailed tasks live in numbered Markdown sections u
 
 ## Index
 
-| ID | Item | Task file |
-|---|---|---|
-| SG-TODO-046 | Battle setup display names (the name as typed) | [500](docs/todo/500-setup-display-names.md) |
+No open items.
 
-Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-045) are in
+Completed, closed and cancelled items (SG-TODO-001 to SG-TODO-046) are in
 [HISTORY.md](HISTORY.md), with their task files under `docs/history/`. Task files of open items
 are under `docs/todo/`, numbered after the last `docs/history/` section so they keep their number
 when they move there.

@@ -1,6 +1,6 @@
 # 980 - Battle setup display names (SG-TODO-046)
 
-[Back to handover index](../../HANDOVER.md) · Task: [500](../todo/500-setup-display-names.md)
+[Back to handover index](../../HANDOVER.md) · Task: [500](../history/500-setup-display-names.md)
 
 ## Request
 
@@ -39,4 +39,4 @@ The user asked to keep the typed name and to write a prompt for Looking Glass.
 - Setup answers include `display_name` (and `old_display_name`, `opened_display_name`) only when it
   differs from the setup name, so existing clients see the same answers as before.
 - CI 49909826037 (`c7ebefc`) success; the user's e2e run 20261217T173809Z: 173 passed, 0 failed
-  (Chromium and Firefox). Live test pending.
+  (Chromium and Firefox). The user's live test (save, rename, copy) passed 2026-12-17. Closed.
