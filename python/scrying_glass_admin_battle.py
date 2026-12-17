@@ -20,6 +20,9 @@ class AdminBattleMixin:
         if getattr(self.context, 'features', None) and type(battle_round) is int and battle_round >= 1:
             # SG-TODO-042: logged before the round is cleared, so the entry keeps its round.
             self.context.features.log('battle-end', None, note=f'Battle ended in round {battle_round}')
+            # SG-TODO-045: record the battle (foes and outcome) while the end states are known.
+            from python.scrying_glass_integration_battles import battle_finished
+            battle_finished(self.context, None)
         self.context.clear_turns()
         self.context.STATE["battle_round"] = 0
         self.context.STATE["turn_successors_before_wrap"] = []
@@ -37,6 +40,12 @@ class AdminBattleMixin:
 
     async def reset_all(self):
         """Reset all."""
+        battle_round = self.context.STATE.get("battle_round")
+        if getattr(self.context, 'features', None) and type(battle_round) is int and battle_round >= 1:
+            # SG-TODO-045: a battle stopped by Reset all is interrupted, not ended.
+            self.context.features.log('battle-interrupted', None, note=f'Battle reset in round {battle_round}')
+            from python.scrying_glass_integration_battles import battle_finished
+            battle_finished(self.context, 'interrupted')
         for combatant in self.context.entities():
             self.context.reset_entity(combatant)
 
@@ -61,6 +70,8 @@ class AdminBattleMixin:
         current = self.context.active_combatant()
         if getattr(self.context, 'features', None) and current:
             self.context.features.log('battle-start', current, note=f"Round 1: {current.get('name') or current['id']}'s turn")  # SG-TODO-042
+            from python.scrying_glass_integration_battles import battle_started
+            battle_started(self.context)  # SG-TODO-045
             self.context.features.expire(current['id'], 'start')
         self.context.sort_admin_by_initiative()
 

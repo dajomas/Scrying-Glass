@@ -6,11 +6,19 @@ from typing import Any
 class AdminSetupsMixin:
     """Implement admin setups handlers using the shared server context."""
 
+    def _display(self, campaign, name, field="display_name"):
+        """SG-TODO-046: {field: the setup's name as typed}, or {} when it is the setup name itself."""
+        from python.scrying_glass_setup_display_names import display_name
+        typed = display_name(self.context.STORAGE, campaign, name)
+        return {field: typed} if typed != name else {}
+
     async def get_setups(self, campaign: str | None=None):
         """Get setups."""
         self.context.migrate_unassigned_setups()
         slug = self.context.require_campaign(campaign)
-        return {'campaign': slug, 'names': self.context.list_setups(slug)}
+        from python.scrying_glass_setup_display_names import display_names
+        return {'campaign': slug, 'names': self.context.list_setups(slug),
+                'display_names': display_names(self.context.STORAGE, slug)}  # SG-TODO-046
 
     async def new_setup(self, payload: SetupName | None = None):
         """New setup."""
@@ -40,11 +48,13 @@ class AdminSetupsMixin:
         self.context.save_campaign_characters(campaign, self.context.STATE["characters"])
         if name is not None:
             self.context.STORAGE.save_setup(campaign, name, self.context.setup_snapshot(self.context.STATE))
+            from python.scrying_glass_setup_display_names import set_display_name
+            set_display_name(self.context.STORAGE, campaign, name, payload.name)  # SG-TODO-046
             self.context.set_active_setup(campaign, name)
             self.context.remember_setup(campaign, name)
         await self.context.changed()
         if name is not None:
-            return {"name": name, "campaign": campaign}
+            return {"name": name, "campaign": campaign, **self._display(campaign, name)}
         return self.context.public_state()
 
     async def save_setup(self, payload: SetupName):
@@ -58,6 +68,8 @@ class AdminSetupsMixin:
             )
         from .scrying_glass_statblock_setup_saving import save_setup_with_private
         metadata = save_setup_with_private(self.context, campaign, name)
+        from python.scrying_glass_setup_display_names import set_display_name
+        set_display_name(self.context.STORAGE, campaign, name, payload.name)  # SG-TODO-046: as typed
 
         # Characters are campaign-owned, so save their current state separately.
         self.context.save_campaign_characters(campaign, self.context.STATE["characters"])
@@ -73,6 +85,7 @@ class AdminSetupsMixin:
         return {
             "name": name,
             "campaign": campaign,
+            **self._display(campaign, name),
         }
 
     async def load_setup(self, payload: SetupName):
@@ -89,7 +102,7 @@ class AdminSetupsMixin:
         self.context.set_active_setup(campaign, name)
         self.context.remember_setup(campaign, name)
         await self.context.changed()
-        return {'name': name, 'campaign': campaign}
+        return {'name': name, 'campaign': campaign, **self._display(campaign, name)}
 
     async def rename_setup(self, payload: SetupRename):
         """Rename setup."""
@@ -101,14 +114,19 @@ class AdminSetupsMixin:
         if not self.context.STORAGE.setup_exists(campaign, old):
             raise self.context.HTTPException(404, "Saved setup not found")
 
+        from python.scrying_glass_setup_display_names import set_display_name
         if new == old:
+            # SG-TODO-046: only the spelling changes (capitals, spaces, punctuation).
+            set_display_name(self.context.STORAGE, campaign, old, payload.new_name)
             return {
                 "name": new,
                 "old_name": old,
                 "campaign": campaign,
+                **self._display(campaign, new),
             }
 
 
+        old_display = self._display(campaign, old, "old_display_name")
         if self.context.STORAGE.setup_exists(campaign, new):
             raise self.context.HTTPException(
                 409,
@@ -116,6 +134,7 @@ class AdminSetupsMixin:
             )
 
         self.context.STORAGE.rename_setup(campaign, old, new)
+        set_display_name(self.context.STORAGE, campaign, new, payload.new_name)  # SG-TODO-046
 
         data = self.context.read_campaigns()
         meta = data["campaigns"].get(campaign)
@@ -139,6 +158,8 @@ class AdminSetupsMixin:
             "name": new,
             "old_name": old,
             "campaign": campaign,
+            **self._display(campaign, new),
+            **old_display,
         }
 
     async def delete_setup(self, name: str, campaign: str | None=None):
@@ -188,7 +209,8 @@ class AdminSetupsMixin:
         self.context.set_active_setup(campaign, next_name)
         self.context.remember_setup(campaign, next_name)
         await self.context.changed()
-        return {'deleted': name, 'opened_setup': next_name, 'created_default': created_default, 'campaign': campaign}
+        return {'deleted': name, 'opened_setup': next_name, 'created_default': created_default, 'campaign': campaign,
+                **self._display(campaign, next_name, 'opened_display_name')}
 
     async def import_setup(self, payload: SetupImport):
         """Import setup."""

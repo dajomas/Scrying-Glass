@@ -76,6 +76,16 @@ Each row has a selection box, Active (Join Battle), Visible, Ally, the initiativ
 bonus, with its total), HP as current/maximum, Edit, Reset, Restore statistics and Remove.
 **Ally** changes the label on the Client Display, not the stored name.
 
+During a running battle:
+
+- Taking a living, hostile monster out of the battle (its **In Battle** button, or the **Leave
+  Battle** bulk action) asks **Fled** or **Captured** (or Cancel). The answer is logged. Captured
+  counts as defeated: it earns its XP in [Campaign insights](Campaign-Insights#foes-defeated-and-xp)
+  and lets the [battle](Integration-API#how-battles-foes-and-cleared-are-decided) count as cleared.
+  Fled does not.
+- Making a living monster an ally (**Ally**, or **Set Ally**) logs it as **turned**: it was overcome
+  and earns its XP too.
+
 The toolbar shows how many monsters are selected and has **Select all** and **Clear selection**. The
 **Bulk** list applies an action to the selected monsters:
 
@@ -83,8 +93,8 @@ The toolbar shows how many monsters are selected and has **Select all** and **Cl
 |---|---|
 | Roll individual initiative (d20) | Each selected monster rolls its own d20 plus its bonus |
 | Roll shared initiative (d20) | One d20 for all selected monsters, each plus its own bonus |
-| Join Battle / Leave Battle | Adds or removes them from the battle |
-| Set Ally / Unset Ally | Ally label on the Client Display |
+| Join Battle / Leave Battle | Adds or removes them from the battle (during a battle, asks Fled or Captured for living foes) |
+| Set Ally / Unset Ally | Ally label on the Client Display (during a battle, a living foe set as ally is turned) |
 | Show / Hide AC, HP, Initiative | What the Client Display shows for them |
 | Load statblocks | Choose statblocks for them (see [Statblocks](Statblocks#several-monsters)) |
 | Select image from sources | Choose a new image for each from the sources |

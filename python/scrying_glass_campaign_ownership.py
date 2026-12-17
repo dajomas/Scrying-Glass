@@ -77,8 +77,13 @@ class CampaignOwnership:
             row = self.db.execute('SELECT role FROM users WHERE id=?', (int(value),)).fetchone()
             if not row or row['role'] != 'admin': raise self.context.HTTPException(422, 'Owner must have the admin role')
             value = int(value)
+        previous = self.owner(str(int(campaign_id)))
         self.db.execute("""INSERT INTO campaign_owners(campaign_id,owner_user_id) VALUES (?,?)
  ON CONFLICT(campaign_id) DO UPDATE SET owner_user_id=excluded.owner_user_id""", (int(campaign_id),value))
+        if previous != (str(value) if value is not None else None):
+            # SG-TODO-045: a new owner starts without the previous owner's campaign tokens.
+            from .scrying_glass_integration import revoke_campaign
+            revoke_campaign(self.context, int(campaign_id), 'campaign owner changed')
         return {'campaign_id':str(int(campaign_id)), 'owner_user_id':str(value) if value is not None else None}
 
 def ownership(context):

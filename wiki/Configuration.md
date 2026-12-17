@@ -86,6 +86,12 @@ generated superadmin password once. A `security.users` list (username, role and 
 first admin becomes one. After that the list is ignored, so it cannot be used to reset
 passwords. To recover access, see [Backup and upgrade](Backup-and-Upgrade#offline-superadmin-recovery).
 
+## Integration API
+
+`security.integration_failure_limit` (default 10) is how many failed campaign-token authentications
+one address may make within a minute before it gets 429 until that minute has passed. See
+[Integration API](Integration-API#security).
+
 ## Command-line options
 
 | Option | Overrides |

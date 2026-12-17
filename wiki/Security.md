@@ -29,9 +29,20 @@ Cookies are `HttpOnly` and `SameSite=Lax`, and not `Secure`.
 - Reassigning a campaign keeps its viewer grants; changing an admin's role clears its ownership.
   Bundle imports do not carry ownership.
 
+## Campaign tokens
+
+The [integration API](Integration-API) uses campaign tokens, not sessions. A token reaches one
+campaign and only `/api/integration/v1/`; it is never accepted by a page, an Admin API, the Client
+Display or the statblock viewer, and a request for any other campaign is answered as if it did not
+exist. Only a SHA-256 hash is stored and the value is shown once. Tokens stop on revoke, replace or
+expiry, when the campaign is deleted or changes owner, and when their creator loses access. Failed
+authentications are rate-limited per address and logged without the token. Send tokens only over
+HTTPS or a trusted network.
+
 ## Request protection
 
-Protected browser mutations check a supplied `Origin` header and reject cross-site fetch metadata;
+Protected browser mutations check a supplied `Origin` header and reject cross-site fetch metadata
+(the integration API, which uses no cookies, does not);
 a request without these headers is not rejected for that reason alone. WebSockets check a supplied
 `Origin`. Login posts are not part of this check. The `/static` and `/media` mounts have no session
 check: uploaded images are reachable by anyone who can reach the server and knows the URL.

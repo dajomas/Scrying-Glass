@@ -30,6 +30,7 @@
 - [Data and storage](Data-and-Storage)
 - [Security](Security)
 - [HTTP API](HTTP-API)
+- [Integration API](Integration-API)
 - [Combat model](Combat-Model)
 - [Monster lookup providers](Monster-Lookup-Providers)
 - [Statblock pipeline](Statblock-Pipeline)

@@ -31,6 +31,8 @@ class BulkCombatantAction(_Utf8Model):
     """Bulkcombatantaction."""
     action: str
     ids: list[str] = Field(min_length=1, max_length=500)
+    # SG-TODO-045: why living foes leave a running battle (Leave battle on monsters).
+    departure: Literal["fled", "captured"] | None = None
 
 class MonsterUpdate(_Utf8Model):
     """Monsterupdate."""
@@ -51,6 +53,7 @@ class MonsterUpdate(_Utf8Model):
     show_hp: bool | None = None
     show_initiative: bool | None = None
     in_turn: bool | None = None
+    departure: Literal["fled", "captured"] | None = None  # SG-TODO-045, with active: false
 
     @model_validator(mode="after")
     def _critical_hit_requires_damage(self):

@@ -94,6 +94,8 @@
         try {await handler(event);} finally {pending.delete(key);}
     };
     const active = () => (typeof latest === 'undefined' ? null : latest?.active_setup) || null;
+    // SG-TODO-046: a setup's name as typed (admin.js setupLabel), else its stored name.
+    const labelOf = name => (typeof setupLabel === 'function' ? setupLabel(name) : name);
 
     function installSetups() {
         const select = $('setupSelect'), input = $('setupName');
@@ -112,10 +114,10 @@
                 mutate: () => request('/api/setups/save', {method: 'POST',
                     headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, campaign})}),
                 expected: result => scopeOf(result.campaign || campaign, result.name),
-                success: result => `Saved setup: ${result.name} (campaign: ${campaignName(result.campaign)})`,
-                noun: result => `Battle setup ${result.name} was saved`,
+                success: result => `Saved setup: ${result.display_name || result.name} (campaign: ${campaignName(result.campaign)})`,
+                noun: result => `Battle setup ${result.display_name || result.name} was saved`,
                 async refresh(result, relevant) {
-                    if (own === revision) input.value = result.name;
+                    if (own === revision) input.value = result.display_name || result.name;
                     await load(true, relevant);
                     if (!relevant() || !await refreshCampaigns(relevant)) return;
                     select.value = result.name;
@@ -140,10 +142,10 @@
                 // Restore only our own selection; a newer choice is kept.
                 failed: () => {if (select.value === name) select.value = reference?.name || '';},
                 expected: result => scopeOf(result?.campaign || campaign, result?.name || name),
-                success: result => `Loaded battle setup: ${result?.name || name}`,
-                noun: result => `Battle setup ${result?.name || name} was loaded`,
+                success: result => `Loaded battle setup: ${result?.display_name || labelOf(result?.name || name)}`,
+                noun: result => `Battle setup ${result?.display_name || labelOf(result?.name || name)} was loaded`,
                 async refresh(result, relevant) {
-                    input.value = result?.name || name;
+                    input.value = result?.display_name || labelOf(result?.name || name);
                     await load(true, relevant);
                     if (!relevant() || !await refreshCampaigns(relevant)) return;
                     select.value = result?.name || name;
@@ -158,17 +160,18 @@
             const campaign = campaignData.active, name = select.value, label = 'Rename battle setup';
             if (!name) return invalid('setup.rename', campaign, label, 'Choose a saved setup to rename', select);
             valid('setup.rename', campaign, label);
-            const entered = prompt(`Rename battle setup ${name} to:`, name);
-            if (entered === null || !entered.trim() || entered.trim() === name) return;
+            const shown = labelOf(name);  // SG-TODO-046: rename the name as typed
+            const entered = prompt(`Rename battle setup ${shown} to:`, shown);
+            if (entered === null || !entered.trim() || entered.trim() === shown) return;
             const reference = active(), wasActive = reference?.name === name && reference?.campaign_id === campaign;
             await operate({operation: 'setup.rename', campaign, label, controls: [rename], retry: 'rename',
                 mutate: () => request('/api/setups/rename', {method: 'POST', headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({name, new_name: entered.trim(), campaign})}),
                 expected: result => wasActive ? scopeOf(campaign, result.name) : null,
-                success: result => `Renamed battle setup ${result.old_name} to ${result.name}`,
-                noun: result => `Battle setup ${result.old_name} was renamed to ${result.name}`,
+                success: result => `Renamed battle setup ${result.old_display_name || shown} to ${result.display_name || result.name}`,
+                noun: result => `Battle setup ${result.old_display_name || shown} was renamed to ${result.display_name || result.name}`,
                 async refresh(result, relevant) {
-                    if (input.value.trim() === name) input.value = result.name;
+                    if (input.value.trim() === shown || input.value.trim() === name) input.value = result.display_name || result.name;
                     if (!await refreshCampaigns(relevant)) return;
                     select.value = result.name;
                     // The loaded setup's reference changed on the server; reload it so it is not stale.
@@ -185,8 +188,9 @@
             const campaign = campaignData.active, name = select.value, label = 'Delete battle setup';
             if (!name) return invalid('setup.delete', campaign, label, 'Choose a saved setup to delete', select);
             valid('setup.delete', campaign, label);
+            const shownName = labelOf(name);
             if (!confirm(
-                `Delete battle setup ${name} from campaign ${activeCampaign()?.name || campaign}?\n\n` +
+                `Delete battle setup ${labelOf(name)} from campaign ${activeCampaign()?.name || campaign}?\n\n` +
                 'The next battle setup is opened afterwards (an empty "default" setup is created if this was the last one). ' +
                 'Unsaved changes to the current battle will be lost.',
             )) return;
@@ -194,12 +198,12 @@
                 mutate: () => request(`/api/setups/${encodeURIComponent(name)}?campaign=${encodeURIComponent(campaign || '')}`,
                     {method: 'DELETE'}),
                 expected: result => scopeOf(result.campaign || campaign, result.opened_setup),
-                success: result => `Deleted battle setup ${result.deleted}; opened ` +
-                    `${result.created_default ? 'new empty setup ' : ''}${result.opened_setup}`,
-                noun: result => `Battle setup ${result.deleted} was deleted and ${result.opened_setup} opened`,
+                success: result => `Deleted battle setup ${shownName}; opened ` +
+                    `${result.created_default ? 'new empty setup ' : ''}${result.opened_display_name || result.opened_setup}`,
+                noun: result => `Battle setup ${shownName} was deleted and ${result.opened_display_name || result.opened_setup} opened`,
                 async refresh(result, relevant) {
                     if (!await refreshCampaigns(relevant)) return;
-                    input.value = result.opened_setup;
+                    input.value = result.opened_display_name || result.opened_setup;
                     select.value = result.opened_setup;
                     syncActiveBattleSetupControls();
                     renderActiveBattleSetup();

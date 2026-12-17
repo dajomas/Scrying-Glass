@@ -92,6 +92,13 @@
             li.append(label,remove);return li;
         }));
     }
+    let integrationSeen;
+    function externalChange(){
+        setTimeout(async()=>{
+            try{if(typeof setups==='function')await setups();}catch{/* reported by the campaign list */}
+            try{if(typeof load==='function')await load(true);}catch{/* reported by the next refresh */}
+        },0);
+    }
     async function refresh(force=false, fresh=false, discardDrafts=null, report=true) {
         if(polling&&!force&&!fresh){await polling;return;}
         while(polling)await polling;
@@ -103,6 +110,10 @@
             const requestedAt=targetChoices,chosenSinceShown=targetChoices!==stateChoices;
             [state,summary]=await Promise.all([api('/api/state'),api('/api/features')]);
             stateChoices=requestedAt;
+            // SG-TODO-045: a setup, checkpoint or restore from the integration API (Looking Glass).
+            const integration=summary?.integration_changes;
+            if(integrationSeen!==undefined&&integration!==integrationSeen)externalChange();
+            integrationSeen=integration;
             const scopeChanged=encounterScope()!==previousScope;
             const previousTarget=$('featureTarget').value;
             choices($('featureTarget'),combatants());

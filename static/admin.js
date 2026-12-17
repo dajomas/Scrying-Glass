@@ -530,13 +530,59 @@ function updateRowSelection(kind, id, checked) {
     }
 }
 
-async function bulkRequest(kind, action, ids) {
+async function bulkRequest(kind, action, ids, extra = {}) {
     return request(`/api/${kind}/bulk`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ action, ids }),
+        body: JSON.stringify({ action, ids, ...extra }),
+    });
+}
+
+// SG-TODO-045: a living foe that leaves a running battle either fled or was captured. The answer
+// is logged; captured counts as defeated (its XP, and a cleared room in Looking Glass).
+function departureNeeded(monsters) {
+    const round = Number(latest?.battle_round || 0);
+    return round >= 1 && monsters.some(monster => monster.active && monster.alive !== false && !monster.ally);
+}
+
+function askDeparture(names) {
+    return new Promise(resolve => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'departure-dialog';
+        dialog.setAttribute('aria-labelledby', 'departureTitle');
+        const title = document.createElement('h2');
+        title.id = 'departureTitle';
+        title.textContent = 'Leaving the battle';
+        const text = document.createElement('p');
+        const who = names.length === 1 ? `“${names[0]}” leaves` : `${names.length} monsters leave`;
+        text.textContent = `${who} the battle alive. Fled, or captured? Captured counts as defeated and earns its XP.`;
+        const row = document.createElement('div');
+        row.className = 'row';
+        const choice = (label, value, extra = '') => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.dataset.departure = value;
+            if (extra) button.className = extra;
+            button.onclick = () => finish(value);
+            return button;
+        };
+        row.append(choice('Fled', 'fled'), choice('Captured', 'captured'), choice('Cancel', '', 'secondary'));
+        dialog.append(title, text, row);
+        let done = false;
+        function finish(value) {
+            if (done) return;
+            done = true;
+            dialog.close();
+            dialog.remove();
+            resolve(value || null);
+        }
+        dialog.addEventListener('cancel', event => {event.preventDefault();finish('');});
+        document.body.append(dialog);
+        dialog.showModal();
+        row.querySelector('button').focus();
     });
 }
 
@@ -611,9 +657,20 @@ async function runBulkAction(kind, action) {
         }
     }
 
+    let extra = {};
+    if (kind === 'monsters' && action === 'leave-battle') {
+        const leaving = itemsFor(kind).filter(item => ids.includes(item.id));
+        if (departureNeeded(leaving)) {
+            const departure = await askDeparture(leaving.filter(item => item.active && item.alive !== false && !item.ally)
+                .map(item => item.name));
+            if (!departure) return;
+            extra = {departure};
+        }
+    }
+
     feedback.resolve(feedback.begin(selectionSpec));
     return rosterMutation(kind, `roster.bulk.${action}`, JSON.stringify([...ids].map(String).sort()),
-        () => bulkRequest(kind, action, ids), result => {
+        () => bulkRequest(kind, action, ids, extra), result => {
             const count = Number(result?.count ?? ids.length);
             return `${count} ${kind === 'characters' ? 'character' : 'monster'}${count === 1 ? '' : 's'} updated.`;
         });
@@ -989,7 +1046,7 @@ function syncActiveBattleSetupControls() {
         return;
     }
 
-    document.querySelector('#setupName').value = setupName;
+    document.querySelector('#setupName').value = (activeCampaignEntry.setup_display_names?.[setupName] || setupName);
 
     const setupSelect = document.querySelector('#setupSelect');
 
@@ -1034,7 +1091,7 @@ function renderActiveBattleSetup() {
     }
 
     info.innerHTML =
-        `Active: <strong>${esc(activeSetup.name)}</strong>`;
+        `Active: <strong>${esc((activeCampaignEntry?.setup_display_names?.[activeSetup.name] || activeSetup.name))}</strong>`;
 }
 
 function campaignOptions(selected, placeholder = '') {
@@ -1046,11 +1103,16 @@ function campaignOptions(selected, placeholder = '') {
             .join('');
 }
 
-function setupOptions(names, placeholder, selected = '') {
+// SG-TODO-046: a setup is stored under its setup name (lowercase, hyphens); show it as it was typed.
+function setupLabel(name, campaign = activeCampaign()) {
+    return campaign?.setup_display_names?.[name] || name;
+}
+
+function setupOptions(names, placeholder, selected = '', campaign = activeCampaign()) {
     return `<option value="">${esc(placeholder)}</option>` +
         names
             .map(name =>
-                `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(name)}</option>`)
+                `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(campaign?.setup_display_names?.[name] || name)}</option>`)
             .join('');
 }
 
@@ -1060,7 +1122,7 @@ function renderImportSetups() {
     const campaign = campaignById(importCampaign.value) || activeCampaign();
     const names = campaign ? campaign.setups : [];
     const oldValue = importSelect.value;
-    importSelect.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '');
+    importSelect.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '', campaign);
 }
 
 function renderCampaignSetupNames() {
@@ -1068,7 +1130,7 @@ function renderCampaignSetupNames() {
     const select = document.querySelector('#campaignSetupName');
     const names = from ? from.setups : [];
     const oldValue = select.value;
-    select.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '');
+    select.innerHTML = setupOptions(names, 'Choose setup…', names.includes(oldValue) ? oldValue : '', from);
 }
 
 function renderCampaigns() {
@@ -2022,7 +2084,7 @@ function renderCampaignDeleteDialog() {
     document.querySelector('#campaignDeleteTitle').textContent = `Delete campaign: ${campaign.name}`;
     document.querySelector('#campaignDeleteText').textContent =
         (hasSetups
-            ? `${campaign.name} contains ${campaign.setups.length} battle setup(s): ${campaign.setups.join(', ')}. ` +
+            ? `${campaign.name} contains ${campaign.setups.length} battle setup(s): ${campaign.setups.map(name => campaign.setup_display_names?.[name] || name).join(', ')}. ` +
             'Choose below whether to move them to another campaign or delete them.'
             : `${campaign.name} contains no battle setups.`) +
         (isActive ? ' This is the active campaign; another campaign becomes active after deleting it.' : '');
@@ -2100,7 +2162,7 @@ document.querySelector('#campaignDeleteForm').onsubmit = async event => {
     const setupNote = !hasSetups
         ? ''
         : deleteSetups
-            ? `\n\nIts ${campaign.setups.length} battle setup(s) will be PERMANENTLY DELETED: ${campaign.setups.join(', ')}`
+            ? `\n\nIts ${campaign.setups.length} battle setup(s) will be PERMANENTLY DELETED: ${campaign.setups.map(name => campaign.setup_display_names?.[name] || name).join(', ')}`
             : `\n\nIts ${campaign.setups.length} battle setup(s) will be moved to ${campaignById(moveTo)?.name || moveTo}.`;
     if (campaignId === campaignData.active
         ? !confirm(
@@ -2828,7 +2890,15 @@ document.addEventListener('click', async event => {
     }
 
     if (button.dataset.ma) {
-        patch('monsters', id, { active: !button.classList.contains('on') });
+        const leaving = button.classList.contains('on');
+        const data = { active: !leaving };
+        const monster = leaving ? latest?.monsters?.find(item => item.id === id) : null;
+        if (monster && departureNeeded([monster])) {
+            const departure = await askDeparture([monster.name]);
+            if (!departure) return;
+            data.departure = departure;
+        }
+        patch('monsters', id, data);
         return;
     }
 

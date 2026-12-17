@@ -16,6 +16,15 @@ Turn changes are entries of their own:
 | `turn` | Next | `Round 2: Orc's turn` |
 | `turn-back` | Previous (a correction) | `Round 1: Orc's turn (moved back)` |
 | `battle-end` | End battle | `Battle ended in round 3` |
+| `battle-interrupted` | Reset all during a battle | `Battle reset in round 2` |
+
+Foes that leave a running battle alive, or change sides, have entries too:
+
+| Action | When | Details |
+|---|---|---|
+| `fled` | A living foe is taken out of the battle, answered Fled | `Left the battle: fled` |
+| `captured` | The same, answered Captured | `Left the battle: captured` |
+| `turned` | A living foe is made an ally during the battle | `Became an ally during the battle` |
 
 Every entry written during a battle carries the round at that moment; entries from before this
 was recorded have no round.

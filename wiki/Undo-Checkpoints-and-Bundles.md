@@ -16,7 +16,9 @@ Undo on a single applied row in [Battle actions](Battle-Actions#applying) is a s
 
 A checkpoint stores the roster, monsters, health and effects, battle order, round, display
 settings and log. **Start battle** makes a "Before battle" checkpoint. Each campaign keeps up to 50;
-the oldest are removed first.
+the oldest are removed first. Checkpoints saved through the [integration API](Integration-API#checkpoints)
+(for example by Looking Glass) are listed as "*token name*: *label*" and are kept and removed like
+the others.
 
 **Restore a saved checkpoint** shows a preview; confirm it against the current state. Restoring keeps
 the current log, adds an entry for the restore and can itself be undone. A checkpoint that refers
@@ -29,7 +31,9 @@ campaign, its roster, setups, the current encounter, statblocks, the campaign ba
 local images they use. When an
 export is refused, for example because a limit is exceeded, the reason is shown as an error message
 and the page stays as it is. Image URLs from the web
-stay URLs. Bundles do not contain accounts, other campaigns or the undo and checkpoint history.
+stay URLs. Bundles keep the setups' display names (`setup_display_names`; older versions ignore it).
+Bundles do not contain accounts, other campaigns, the undo and checkpoint history, or
+[campaign tokens](Integration-API) and the integration event feed.
 
 **Import a campaign bundle** (select a ZIP file and confirm) creates a new, inactive campaign; it never overwrites anything and
 renames on name or file conflicts. Switch to it and restore its imported encounter to continue the

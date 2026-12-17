@@ -1,0 +1,10 @@
+/* SG-TODO-045: integration tokens in Campaign Setup. */
+.campaign-token-form { align-items: flex-end; flex-wrap: wrap; }
+.campaign-token-shown { border: 1px solid var(--sg-accent, #6aa8ff); border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; }
+.campaign-token-shown .row { gap: .5rem; flex-wrap: wrap; }
+.campaign-token-shown input { flex: 1 1 28rem; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.campaign-token-table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+.campaign-token-table th, .campaign-token-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid rgb(255 255 255 / 12%); vertical-align: top; overflow-wrap: anywhere; }
+.campaign-token-table td:last-child { white-space: nowrap; }
+.campaign-token-table td:last-child button + button { margin-left: .4rem; }
+.campaign-token-detail { display: block; opacity: .75; font-size: .9em; }
