@@ -35,7 +35,7 @@
         const low = Math.min(...numbers), high = Math.max(...numbers);
         return low === high ? `Session ${low}` : `Sessions ${low}–${high}`;
     }
-    const setupLabel = setup => setup || 'Unsaved encounter';
+    const setupLabel = setup => setup ? (data?.setup_display_names?.[setup] || setup) : 'Unsaved encounter';
     const heroColor = id => HERO[Math.max(0, (data?.heroes || []).findIndex(hero => hero.id === id)) % HERO.length];
 
     /* ---- SVG card builder -------------------------------------------------------------- */
@@ -375,7 +375,7 @@
 
     function encounterCard(report) {
         const card = new Card('Encounter report');
-        card.header(`${data.campaign_name || ''} · ${sessionsSpan(report.sessions)} · ${report.setup ? `setup “${report.setup}”` : 'live encounter'}`,
+        card.header(`${data.campaign_name || ''} · ${sessionsSpan(report.sessions)} · ${report.setup ? `setup “${setupLabel(report.setup)}”` : 'live encounter'}`,
             setupLabel(report.setup));
         const downed = report.downed;
         card.tiles([
@@ -424,12 +424,20 @@
             `${report.foes} of ${report.foes_total} foes defeated, ${downed.length} heroes downed.`);
     }
 
+    // SG-TODO-045: captured and turned foes earn XP too; say how many of the defeated they are.
+    function overcome(foes) {
+        const parts = [];
+        if (foes.captured) parts.push(`${number(foes.captured)} captured`);
+        if (foes.turned) parts.push(`${number(foes.turned)} turned`);
+        return parts.length ? 'incl. ' + parts.join(', ') : '';
+    }
+
     function foesCard() {
         const foes = data.foes;
         const card = new Card('Foes defeated and XP');
         card.header(`${data.campaign_name || ''} · whole party`, 'Foes defeated and XP');
         card.tiles([
-            {label: 'Foes defeated', value: number(foes.defeated), note: plural(foes.kinds, 'kind') + ' of creature'},
+            {label: 'Foes defeated', value: number(foes.defeated), note: overcome(foes) || plural(foes.kinds, 'kind') + ' of creature'},
             {label: 'Total XP', value: number(foes.xp), note: 'from the statblocks’ challenge ratings'},
             {label: 'XP unknown', value: number(foes.xp_unknown), note: 'no statblock or challenge rating'},
         ]);

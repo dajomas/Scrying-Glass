@@ -2,7 +2,7 @@
 
 Completed, closed and cancelled TODO items, moved here from `TODO.md` when they are closed
 (the first group on 2026-11-22). Each item's task file is under `docs/history/` (formerly `docs/todo/`);
-the stable identifiers (SG-TODO-001 to SG-TODO-044) are unchanged. New items go in
+the stable identifiers (SG-TODO-001 to SG-TODO-046) are unchanged. New items go in
 [TODO.md](TODO.md).
 
 ## Index
@@ -78,6 +78,8 @@ the stable identifiers (SG-TODO-001 to SG-TODO-044) are unchanged. New items go 
 56. [Battle round in the activity log](docs/history/460-log-battle-round.md) - SG-TODO-042, completed 2026-12-14 ([handover 890](docs/handover/890-log-critical-hits-and-rounds.md); round on every entry during a battle, turn changes logged; CI green; e2e 20261214T063325Z and 20261214T080358Z: 155 passed, Chromium and Firefox; live-tested by the user).
 57. [Foes defeated and XP overview](docs/history/480-foes-defeated-xp.md) - SG-TODO-044, completed 2026-12-14 ([handover 910](docs/handover/910-foes-defeated-xp.md); Campaign insights page with its first view, whole party; lair XP when the lair belongs to the monster; follow-up: space and dot thousands separators; CI green; e2e 20261214T092200Z: 157 passed, Chromium and Firefox; live-tested by the user).
 58. [Campaign insights from the activity logs](docs/history/470-campaign-insights.md) - SG-TODO-043, completed 2026-12-15 ([handover 920](docs/handover/920-campaign-insights.md); a modal on the Admin Campaign tab with five views (campaign recap, session awards, party performance, encounter report, foes and XP) as SVG cards with PNG download; while it is open the players' Client Display shows the same card; CI green; e2e 20261215T100143Z: 165 passed, Chromium and Firefox; live-tested by the user).
+59. [Integration API for Looking Glass](docs/history/490-integration-api.md) - SG-TODO-045, completed 2026-12-16 ([handover 970](docs/handover/970-integration-api.md); campaign tokens in Campaign Setup; `/api/integration/v1/` with whoami, campaign, empty setups, monsters, paired checkpoints, battle history and an event feed; Fled/Captured on Leave battle and Turned on Set ally, which earn XP; CI green; e2e 20261216T164623Z: 171 passed, Chromium and Firefox; live-tested by the user).
+60. [Battle setup display names](docs/history/500-setup-display-names.md) - SG-TODO-046, completed 2026-12-17 ([handover 980](docs/handover/980-setup-display-names.md); a setup keeps its name as typed for the Admin while its setup name stays the key for URLs, bundles and Looking Glass; CI green; e2e 20261217T173809Z: 173 passed, Chromium and Firefox; live-tested by the user).
 
 ## Implementation order - agreed 2026-11-21, completed 2026-11-22
 

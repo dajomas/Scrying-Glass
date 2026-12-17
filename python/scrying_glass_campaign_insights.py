@@ -312,6 +312,7 @@ def encounter(campaign, setup, monsters, entries, foes):
 
 
 def insights(context, campaign):
+    from .scrying_glass_setup_display_names import display_names
     """Everything the Campaign insights page shows, for one campaign."""
     data = _Campaign(context, campaign)
     foes_data = foes_overview(context, campaign)
@@ -337,4 +338,5 @@ def insights(context, campaign):
         'recap': recap(data, entries, foes, rows),
         'party': rows, 'awards': awards(data, entries, rows), 'per_session': per_session,
         'encounters': reports, 'foes': foes_data,
+        'setup_display_names': display_names(context.STORAGE, campaign),  # SG-TODO-046
     }

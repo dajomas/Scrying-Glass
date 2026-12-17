@@ -236,7 +236,11 @@ class AdminCampaignsMixin:
             and reference["name"] == name
         )
 
+        from .scrying_glass_setup_display_names import display_name, set_display_name
+        typed = display_name(self.context.STORAGE, source_id, name)
         destination = self.context.STORAGE.transfer_setup(source_id, target_id, name, payload.mode)
+        if payload.mode == "copy" and destination == name:
+            set_display_name(self.context.STORAGE, target_id, destination, typed)  # SG-TODO-046
         if moving_loaded_setup:
             from .scrying_glass_statblock_detaching import detach_loaded_setup
             detach_loaded_setup(self.context)

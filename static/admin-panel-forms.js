@@ -117,7 +117,7 @@
         for (const selector of ['#characterForm .sg-form-actions button', '#monsterForm .sg-form-actions button', '#saveSetup', '#switchCampaign']) {
             document.querySelector(selector)?.classList.add('sg-panel-primary');
         }
-        for (const details of document.querySelectorAll('#campaignViewerAccess, .campaign-backups-panel')) {
+        for (const details of document.querySelectorAll('#campaignViewerAccess, #campaignIntegrationTokens, .campaign-backups-panel')) {
             details.classList.add('sg-form-disclosure');
         }
         document.body.dataset.panelForms = 'ready';

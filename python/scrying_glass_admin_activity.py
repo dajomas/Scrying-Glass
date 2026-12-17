@@ -137,6 +137,10 @@ class AdminActivityMixin:
                     )
                 self.context.STATE["activity_log"] = []
                 self.context.save_state()
+                # SG-TODO-045: the battles of this log leave the battle history.
+                from .scrying_glass_integration import event_for_current_campaign
+                event_for_current_campaign(self.context, 'history-changed', {
+                    'reason': 'log-cleared', 'setup': reference['name'] if reference else None})
         await self.context.broadcast()
         return {"cleared": cleared}
 

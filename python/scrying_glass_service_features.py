@@ -57,7 +57,9 @@ class FeaturesService:
             if ws not in self.context.SOCKETS: self.displays.pop(ws,None);continue
             status='stale' if time.time()-data['seen']>35 else ('live' if data['revision']==revision else 'behind')
             displays.append({'username':data['username'],'revision':data['revision'],'last_seen':data['seen'],'status':status})
-        return {'revision':revision,'undo':{'id':top['id'],'label':top['name']} if top and top['after_digest']==fingerprint(self.context.STATE) else None,'checkpoints':self.store.list(self.context.active_campaign(),'checkpoint'),'displays':displays,'downed':[{'id':x['id'],'name':x['name']} for x in self.context.STATE['characters'] if x.get('active') and x.get('life_state')=='down']}
+        return {'revision':revision,'undo':{'id':top['id'],'label':top['name']} if top and top['after_digest']==fingerprint(self.context.STATE) else None,'checkpoints':self.store.list(self.context.active_campaign(),'checkpoint'),'displays':displays,'downed':[{'id':x['id'],'name':x['name']} for x in self.context.STATE['characters'] if x.get('active') and x.get('life_state')=='down'],
+                # SG-TODO-045: counts integration API changes, so polling Admin pages reload.
+                'integration_changes':getattr(self.context,'_integration_changes',0)}
     def target(self,ident):
         target=self.context.entity(ident)
         if target is None: raise self.context.HTTPException(404,'Combatant not found')
@@ -120,6 +122,10 @@ class FeaturesService:
         if type(body.get('id')) is not int or body['id']!=top['id'] or top['after_digest']!=fingerprint(self.context.STATE): raise self.context.HTTPException(409,'Encounter changed; refresh before undoing')
         image = self.store.load(top['id'],self.context.active_campaign(),'undo')
         self.restore_state(image)
+        if top['name'] in ('Battle start','Battle end','Reset all'):
+            # SG-TODO-045: an undone battle start, end or reset changes the battle history.
+            from .scrying_glass_integration import event_for_current_campaign
+            event_for_current_campaign(self.context,'history-changed',{'reason':'undo','undone':top['name']})
         self.store.delete(top['id'],self.context.active_campaign(),'undo');self.log('undo',note=top['name'])
         await self.persist()
         # Only rebase a predecessor proven to describe this exact recovery target.
@@ -247,11 +253,16 @@ class FeaturesService:
         try: state=self.store.load(ident,self.context.active_campaign(),'checkpoint')
         except ValueError as exc: raise self.context.HTTPException(404,str(exc)) from exc
         return {'id':ident,'revision':self.store.revision(),'battle_round':state['battle_round'],'monsters':len(state['monsters']),'characters':len(state['characters']),'active_setup':state['active_setup'],'combatants':[{'name':x['name'],'hp':x.get('hp'),'life_state':x.get('life_state')} for x in state['monsters']+state['characters']]}
-    async def restore_checkpoint(self,ident,body):
+    async def restore_checkpoint(self,ident,body,by=None):
         if body.get('confirm') is not True or type(body.get('revision')) is not int or body['revision']!=self.store.revision(): raise self.context.HTTPException(409,'Preview and confirm against current revision')
         try: state=self.store.load(ident,self.context.active_campaign(),'checkpoint')
         except ValueError as exc: raise self.context.HTTPException(404,str(exc)) from exc
-        self.restore_state(state);self.log('checkpoint-restored',note=str(ident));await self.persist();return {'restored':ident}
+        self.restore_state(state);self.log('checkpoint-restored',note=str(ident))
+        # SG-TODO-045: the integration event feed (Admin restores and integration restores alike).
+        from .scrying_glass_integration import record_event
+        record_event(self.context,self.context.active_campaign(),'checkpoint-restored',
+                     {'checkpoint_id':str(ident),'setup':(state.get('active_setup') or {}).get('name'),'by':by or 'Scrying Glass'})
+        await self.persist();return {'restored':ident}
     async def delete_checkpoint(self,ident):
         if not self.store.row(ident,self.context.active_campaign(),'checkpoint'): raise self.context.HTTPException(404,'Checkpoint not found')
         self.store.delete(ident,self.context.active_campaign(),'checkpoint');return {'deleted':ident}

@@ -10,6 +10,11 @@ mitigation, concentration checks and reactions, and enters the results. Scrying 
 track of HP, temporary HP, death saves, effects, initiative, turns and rounds, and shows the
 players what they are allowed to see.
 
+The version (for example **v3.0.0**) is shown next to the name at the top left of the Admin, the
+Client Display, the statblock viewer and the sign-in page, and reported by the
+[integration API](Integration-API)'s `whoami` as `server_version`. The minor number goes up with
+every new feature or change, the patch number with every fix.
+
 ## Getting started
 
 - [Installation](Installation) - requirements, installing and starting the server

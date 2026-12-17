@@ -374,6 +374,7 @@ class AdminMonstersMixin:
 
         hp_delta = values.pop("hp_delta", None)
         critical_hit = values.pop("critical_hit", False)
+        departure = values.pop("departure", None)  # SG-TODO-045: Fled or Captured
         requested_turn = values.get("in_turn")
 
         candidate = copy.deepcopy(monster)
@@ -425,6 +426,8 @@ class AdminMonstersMixin:
             from python.scrying_glass_activity_details import snapshot
             self.context.log_hp_change(candidate, hp_delta, hp_result, snapshot(monster))
 
+        from python.scrying_glass_integration_battles import note_monster_change
+        note_monster_change(self.context, monster, candidate, departure)
         monster.update(candidate)
         if "hidden_at_battle_end" not in candidate:
             monster.pop("hidden_at_battle_end", None)  # update() keeps keys the candidate dropped
@@ -473,8 +476,11 @@ class AdminMonstersMixin:
                     monster[field] = value
                     self.context.insert_into_battle_order(monster)
             elif body.action == "leave-battle":
+                from python.scrying_glass_integration_battles import note_monster_change
                 removed_ids = {monster["id"] for monster in targets}
                 for monster in targets:
+                    note_monster_change(self.context, monster, {**monster, field: value},
+                                        getattr(body, "departure", None))
                     monster[field] = value
                     monster["in_turn"] = False
                 self.context.STATE["battle_order"] = [
@@ -482,7 +488,10 @@ class AdminMonstersMixin:
                     if ident not in removed_ids
                 ]
             else:
+                from python.scrying_glass_integration_battles import note_monster_change
                 for monster in targets:
+                    if field == "ally":
+                        note_monster_change(self.context, monster, {**monster, field: value})
                     monster[field] = value
 
         elif body.action == "roll-shared-initiative":

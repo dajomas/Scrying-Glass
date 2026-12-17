@@ -11,6 +11,11 @@ XP comes from the Challenge line of the monster's statblock snapshot (5e.tools, 
 or a Tetra-cube .monster file, whose line carries the XP from the challenge-rating table), or from
 that table when the line has a challenge rating but no XP. When the monster owns the encounter's
 lair (`owns_lair`, set in the lair settings) and the line has a lair XP, the lair XP counts.
+SG-TODO-045: overcoming a foe earns XP as well as killing it. A foe that was not killed counts when
+its latest Captured or Turned entry stands: Captured (sent out of a running battle alive), or
+Turned (set as an ally during a battle) while it is still an ally. Its time is that entry's; `how`
+says killed, captured or turned. A creature still counts once: a death, else its overcoming.
+
 Callers authorize the campaign first and hold the operation lock.
 """
 import re
@@ -127,11 +132,22 @@ def foes(context, campaign):
             monster = present.get(ident)
             if monster is None and (ident in characters or str(ident).startswith('lair-')):
                 continue
-            if monster is not None and combatant_state(monster) != 'dead':
-                continue
-            when, logged_name, killing = _defeat(entries, ident)
+            how = 'killed'
+            when, logged_name, killing = (None, None, None)
+            if monster is None or combatant_state(monster) == 'dead':
+                when, logged_name, killing = _defeat(entries, ident)
             if when is None:
-                continue
+                overcome = [entry for entry in entries if entry.get('target_combatant_id') == ident
+                            and entry.get('action') in ('captured', 'turned')]
+                overcome.sort(key=lambda entry: str(entry.get('timestamp', '')))
+                if not overcome:
+                    continue
+                killing = overcome[-1]
+                if killing['action'] == 'turned' and monster is not None and monster.get('ally') is not True:
+                    continue  # turned back into a foe
+                if monster is not None and combatant_state(monster) == 'dead':
+                    continue  # dead without a logged death: not counted, as before
+                how, when, logged_name = killing['action'], killing.get('timestamp'), killing.get('target_combatant')
             facts = challenge(private.get(ident)) if monster is not None else challenge(None)
             lair = bool(monster and monster.get(OWNS_LAIR) is True and type(facts['xp_lair']) is int)
             result.append({
@@ -140,7 +156,7 @@ def foes(context, campaign):
                 'species': (monster or {}).get('monster_species') or None,
                 'source': facts['source'], 'cr': facts['cr'],
                 'xp': facts['xp_lair'] if lair else facts['xp'], 'lair_xp': lair,
-                'defeated_at': when, 'session': _session(when),
+                'defeated_at': when, 'session': _session(when), 'how': how,
                 # SG-TODO-043: who dealt the defeating blow, and in which round.
                 'defeated_by_id': killing.get('active_combatant_id'), 'defeated_by': killing.get('active_combatant'),
                 'round': killing.get('round') if type(killing.get('round')) is int else None,
@@ -159,8 +175,11 @@ def overview(context, campaign):
         key = (creature.casefold(), foe['source'] or '', foe['cr'] or '', foe['xp'], foe['lair_xp'])
         kind = kinds.setdefault(key, {'creature': creature, 'source': foe['source'], 'cr': foe['cr'],
                                       'xp_each': foe['xp'], 'lair_xp': foe['lair_xp'], 'defeated': 0,
+                                      'captured': 0, 'turned': 0,
                                       'xp_total': None if foe['xp'] is None else 0})
         kind['defeated'] += 1
+        if foe.get('how') in ('captured', 'turned'):
+            kind[foe['how']] += 1
         if foe['xp'] is not None:
             kind['xp_total'] += foe['xp']
     rows = sorted(kinds.values(), key=lambda kind: (kind['xp_each'] is None, kind['creature'].casefold(),
@@ -173,6 +192,8 @@ def overview(context, campaign):
     return {
         'campaign_id': str(campaign), 'campaign_name': campaign_name(context, campaign),
         'defeated': len(defeated), 'xp': sum(foe['xp'] or 0 for foe in defeated),
+        'captured': sum(foe.get('how') == 'captured' for foe in defeated),
+        'turned': sum(foe.get('how') == 'turned' for foe in defeated),
         'xp_unknown': sum(foe['xp'] is None for foe in defeated),
         'kinds': len({kind['creature'].casefold() for kind in rows}),
         'creatures': rows,

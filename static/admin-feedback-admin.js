@@ -17,6 +17,7 @@
         lair: ['lairNotice', ['saveLair']],
         lairAction: ['lairActionNotice', ['applyLairAction', 'cancelLairAction']],
         campaignViewer: ['campaignViewerFeedback', ['saveCampaignViewers', 'campaignViewerAccessTitle']],
+        campaignTokens: ['campaignTokenFeedback', ['createIntegrationToken', 'campaignTokensTitle']],
     };
     function setScope(lane, scope) {
         const changed = controller.setScope(lane, scope);

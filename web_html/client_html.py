@@ -5,13 +5,14 @@ CLIENT_HTML = r'''<!doctype html>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Scrying Glass</title>
   <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="/static/glass-theme.css?v=1">
+  <link rel="stylesheet" href="/static/glass-theme.css?v=2">
   <link rel="stylesheet" href="/static/client.css?v=2">
   <link rel="stylesheet" href="/static/viewer-campaigns.css">
   <link rel="stylesheet" href="/static/display-insight.css?v=1">
 </head>
 <body>
   <header class="client-toolbar" aria-label="Campaign and display status">
+    <span class="client-brand">Scrying Glass <span class="sg-version" title="Scrying Glass version">v{{SG_VERSION}}</span></span>
     <button id="clientCampaign" type="button" aria-live="polite" aria-haspopup="dialog" disabled>Campaign: …</button>
     <span id="displaySync" role="status" aria-live="polite">Connecting…</span>
     <form action="/logout" method="post">
@@ -32,3 +33,7 @@ CLIENT_HTML = r'''<!doctype html>
   <script src="/static/client.js?v=4" defer></script>
 </body>
 </html>'''
+
+from python.scrying_glass_version import brand as _brand  # noqa: E402
+
+CLIENT_HTML = _brand(CLIENT_HTML)

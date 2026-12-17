@@ -96,6 +96,7 @@ class CampaignsService:
         """Campaigns payload."""
         data = self.context.read_campaigns()
         items = []
+        from .scrying_glass_setup_display_names import display_names
         for campaign_id, meta in data['campaigns'].items():
             setups = self.context.STORAGE.list_setups(campaign_id)
             items.append({
@@ -104,6 +105,8 @@ class CampaignsService:
                 'description': meta.get('description', ''),
                 'created': meta.get('created'),
                 'setups': setups,
+                # SG-TODO-046: {setup name: name as typed}, for setups whose typed name differs.
+                'setup_display_names': display_names(self.context.STORAGE, campaign_id),
                 'last_setup': meta.get('last_setup') if meta.get('last_setup') in setups else None,
                 'idle_background': meta.get('idle_background'),  # SG-TODO-039
                 'display_insight': display_insight(meta),  # SG-TODO-043: card shown on the displays

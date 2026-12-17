@@ -25,6 +25,9 @@ accounts, other campaigns and recovery history. Neither replaces a full backup.
 
 ## Upgrade
 
+The version shown next to the name at the top left of every page tells you which version is
+running; compare it before and after an upgrade.
+
 1. Record the current Git revision, the Python and package versions, the configuration, the unit
    file and the storage path.
 2. Stop the server and make a full backup; check that it can be restored.

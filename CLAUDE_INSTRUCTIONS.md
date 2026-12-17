@@ -6,6 +6,27 @@ preparing changes. Where the two differ, the instructions below take
 precedence for Claude's work. New generic instructions from the user are added
 here, dated.
 
+## Version number - 2026-12-17
+
+Scrying Glass shows its version next to its name in the Admin, the Client Display, the statblock
+viewer and the sign-in page (`python/scrying_glass_version.py`, `VERSION`). It started at 3.0.0.
+Every code commit that changes what Scrying Glass does raises it: the minor number for a feature or
+a behaviour change (3.0.0 → 3.1.0), the patch number for a fix only (3.1.0 → 3.1.1). The major
+number changes only when the user says so. Documentation-only and test-only commits keep it. Name
+the new version in the commit message, the handover and the report to the user.
+
+## Pushing without approval - 2026-12-15
+
+This replaces the approval step of the 2026-11-20 delivery instructions below
+(and of section 8 of `PERPLEXITY_INSTRUCTIONS.md`), as in the Looking Glass
+project: Claude pushes to `features/claude` without asking first, once the
+local checks pass. Everything else stays: `git fetch` and fast-forward onto CI
+publish and e2e results commits before pushing, `[skip ci]` on
+documentation-only commits, CI on code commits, and the user handles merges.
+After each push Claude tells the user the commit, what changed and the CI
+result, and suggests e2e and live tests after code changes; recording their
+results in the docs is pushed the same way.
+
 ## Commit messages - 2026-12-10
 
 Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
@@ -38,7 +59,8 @@ This replaces the 2026-11-17 delivery instructions below:
   provided.
 - The approval workflow in section 8 of `PERPLEXITY_INSTRUCTIONS.md` stays in
   force: before every push, Claude shows the exact files, content and commit
-  message, and pushes only after the user approves them.
+  message, and pushes only after the user approves them. (Superseded
+  2026-12-15: Claude pushes without asking; see above.)
 
 ## Delivery - 2026-11-17 (superseded 2026-11-20)
 

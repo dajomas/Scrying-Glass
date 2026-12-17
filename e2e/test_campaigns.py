@@ -123,6 +123,24 @@ def test_battle_setup_save_load_rename_and_delete(sessions):
     assert [kind for kind, _ in session.dialogs] == ["prompt", "confirm"]
 
 
+def test_battle_setup_keeps_the_name_as_typed(sessions):
+    """SG-TODO-046: the setup list and context show the name as typed; the value stays the setup name."""
+    session, page = admin(sessions, "preparation")
+    setups = page.locator("#setupSelect option:not([value=''])")
+    page.fill("#setupName", "Goblin Ambush!")
+    page.click("#saveSetup")
+    expect(setups).to_have_text(["default", "Goblin Ambush!"])
+    expect(page.locator("#setupSelect")).to_have_value("goblin-ambush")
+    expect(page.locator("#adminContextSetup")).to_have_text("Goblin Ambush!")
+    expect(page.locator("#setupName")).to_have_value("Goblin Ambush!")
+
+    session.prompts.append("Wolf Ambush (North)")
+    page.click("#renameSetup")
+    expect(setups).to_have_text(["default", "Wolf Ambush (North)"])
+    expect(page.locator("#setupSelect")).to_have_value("wolf-ambush-north")
+    expect(page.locator("#adminContextSetup")).to_have_text("Wolf Ambush (North)")
+
+
 def test_add_setup_copy_to_another_campaign(sessions):
     """Copy a saved setup to another campaign."""
     _, page = admin(sessions, "preparation")

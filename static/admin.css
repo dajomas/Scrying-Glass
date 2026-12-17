@@ -703,3 +703,10 @@ textarea { padding: .55rem; }
   border-radius: 4px; background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(148,163,184,.25) 6px 12px); }
 .activity-critical { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 4px;
   background: rgba(240, 182, 74, .18); color: #f0b64a; font-size: .8em; font-weight: 700; white-space: nowrap; }
+
+/* SG-TODO-045: Fled or Captured, when a living foe leaves a running battle. */
+.departure-dialog { max-width: 30rem; border: 1px solid rgb(255 255 255 / 20%); border-radius: 10px;
+  background: var(--sg-surface, #141b2d); color: inherit; padding: 1rem 1.2rem; }
+.departure-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.departure-dialog h2 { margin-top: 0; font-size: 1.15rem; }
+.departure-dialog .row { gap: .5rem; justify-content: flex-end; }

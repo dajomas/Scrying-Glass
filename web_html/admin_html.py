@@ -37,11 +37,12 @@ _PARTS = (
 
 
 def build_admin_html() -> str:
-    """Read and concatenate the trusted local fragments in document order."""
-    return "".join(
+    """Read and concatenate the trusted local fragments in document order, with the version."""
+    from python.scrying_glass_version import brand
+    return brand("".join(
         (_TEMPLATE_DIR / filename).read_text(encoding="utf-8")
         for filename in _PARTS
-    )
+    ))
 
 
 # Existing callers continue to use: from admin_html import ADMIN_HTML.

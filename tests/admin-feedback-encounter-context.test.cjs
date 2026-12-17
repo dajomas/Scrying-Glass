@@ -83,10 +83,10 @@ test('reloading the bootstrap retains the original API and context', () => {
 });
 test('header versions only the changed bootstrap and retains asset order', () => {
     const html = fs.readFileSync(path.join(root, 'templates/admin/010_pane_controls.html'), 'utf8');
-    assert.equal((html.match(/admin-feedback-admin\.js\?v=7/g) || []).length, 1);
-    assert.ok(!/admin-feedback-admin\.js\?v=[1-6]"/.test(html));
+    assert.equal((html.match(/admin-feedback-admin\.js\?v=8/g) || []).length, 1);
+    assert.ok(!/admin-feedback-admin\.js\?v=[1-7]"/.test(html));
     const order = ['admin-feedback-controller.js?v=2', 'admin-feedback-view.js?v=2',
-        'admin-feedback-admin.js?v=7', 'initiative-join-gate.js?v=3'];
+        'admin-feedback-admin.js?v=8', 'initiative-join-gate.js?v=3'];
     for (let i = 1; i < order.length; i++) assert.ok(html.indexOf(order[i - 1]) < html.indexOf(order[i]));
 });
 
