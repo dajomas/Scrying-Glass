@@ -40,3 +40,8 @@ The user asked to keep the typed name and to write a prompt for Looking Glass.
   differs from the setup name, so existing clients see the same answers as before.
 - CI 49909826037 (`c7ebefc`) success; the user's e2e run 20261217T173809Z: 173 passed, 0 failed
   (Chromium and Firefox). The user's live test (save, rename, copy) passed 2026-12-17. Closed.
+
+## Looking Glass
+
+The user reported on 2026-12-20 that Looking Glass has been updated with the prompt from this
+handover (matching on setup names, showing display names, creating setups with the room's own name).
