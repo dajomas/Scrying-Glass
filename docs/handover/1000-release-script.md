@@ -28,3 +28,12 @@ present (tag `3.0.0`, merges, `latest` on `main`); a docs-only release (no tag, 
 change without a bump (stopped at the checks, nothing changed); a bump to 3.1.0 after another clone
 moved `latest` (released, `3.1.0`). The cleanup step's "did not match any files" lines for missing
 result folders are harmless.
+
+## Tags on main (2026-12-24)
+
+The user's first run tagged `3.1.0` on `features/claude`. Version tags belong on `main`: the script
+now merges first and tags the `main` merge commit (`latest` still moves to `main`). The user re-tags
+with the commands from the chat: every version tag removed and set again on the `main` commits (the
+1.x points are direct commits on `main` from before it received merges; `3.1.0` is `e1e5da29ca`).
+Tested again in a throwaway repository: a release tags the `main` merge commit, a docs-only release adds
+no tag, and a code change without a bump stops at the checks.
