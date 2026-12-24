@@ -6,7 +6,7 @@ patch number for a fix only; the major number only when the user says so (see
 CLAUDE_INSTRUCTIONS.md, "Version number"). Documentation-only commits do not change it.
 """
 
-VERSION = '3.0.0'
+VERSION = '3.1.0'
 
 
 def brand(html):
