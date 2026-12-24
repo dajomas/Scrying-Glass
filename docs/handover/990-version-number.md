@@ -27,3 +27,8 @@ user says so. (No TODO ID: a user request without one.)
   tests pass; e2e (Chromium) 87 passed.
 - CI 50127747794 (`1d2f3fb`) success; the user's e2e run 20261217T185241Z: 173 passed, 0 failed
   (Chromium and Firefox); the user's live test (the version in all three views) passed. Closed.
+
+## Later versions
+
+- 3.1.0 (2026-12-24, user request): bumped on `features/claude` for the release with the
+  release script (`tools/merge.sh`, handover 1000).
