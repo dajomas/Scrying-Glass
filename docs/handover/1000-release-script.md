@@ -12,7 +12,7 @@ and move the `latest` tag to `main`.
 ## Changes to the script
 
 - Tag and `latest` messages said "Looking Glass"; now "Scrying Glass".
-- Tags are `v<version>` (`v3.0.0`), as in the proposed tag list for `main`.
+- Tags are the bare version (`3.0.0`, no "v"), as the user tagged `main`.
 - A release without a version bump: allowed when only documentation, tests or test results changed
   since the version's tag (no new tag; the version rule in CLAUDE_INSTRUCTIONS.md); stopped, with the
   changed files listed, when anything else changed.
@@ -24,7 +24,7 @@ and move the `latest` tag to `main`.
 ## Verification
 
 Run in a throwaway repository with a bare remote (2026-12-24): first release with a second remote
-present (tag `v3.0.0`, merges, `latest` on `main`); a docs-only release (no tag, `latest` moved); a code
+present (tag `3.0.0`, merges, `latest` on `main`); a docs-only release (no tag, `latest` moved); a code
 change without a bump (stopped at the checks, nothing changed); a bump to 3.1.0 after another clone
-moved `latest` (released, `v3.1.0`). The cleanup step's "did not match any files" lines for missing
+moved `latest` (released, `3.1.0`). The cleanup step's "did not match any files" lines for missing
 result folders are harmless.

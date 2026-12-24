@@ -7,7 +7,7 @@
 # Steps:
 #   1. tools/cleanup.sh (removes test result folders, commits and pushes)
 #   2. tag the current features/claude with its version (python/scrying_glass_version.py) as
-#      v<version> and push the tag. When that tag already exists and only documentation, test
+#      <version> (no "v") and push the tag. When that tag already exists and only documentation, test
 #      results or tests changed since it (the version rule in CLAUDE_INSTRUCTIONS.md), the
 #      release goes ahead without a new tag; any other change needs a version bump first.
 #   3. merge features/claude into features/development, push
@@ -52,7 +52,7 @@ git pull --quiet --ff-only origin features/claude
 
 version=$(sed -n "s/^VERSION = ['\"]\([^'\"]*\)['\"].*/\1/p" python/scrying_glass_version.py)
 [ -n "$version" ] || die "no VERSION in python/scrying_glass_version.py"
-tag="v$version"
+tag="$version"
 
 new_tag=yes
 if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
