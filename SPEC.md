@@ -35,9 +35,9 @@ documents answer other questions:
 | Initiative and battle flow | SG-SPEC-070 | [070-battle-flow](docs/spec/070-battle-flow.md) | Draft | 2026-12-29 |
 | Battle actions | SG-SPEC-080 | [080-battle-actions](docs/spec/080-battle-actions.md) | Draft | 2026-12-29 |
 | Activity log and exports | SG-SPEC-090 | [090-activity-log](docs/spec/090-activity-log.md) | Draft | 2026-12-29 |
-| Undo, checkpoints, bundles and backups | SG-SPEC-100 | 100-undo-checkpoints-bundles | Planned | |
-| Client Display | SG-SPEC-110 | 110-client-display | Planned | |
-| Campaign insights and XP | SG-SPEC-120 | 120-campaign-insights | Planned | |
+| Undo, checkpoints, bundles and backups | SG-SPEC-100 | [100-undo-checkpoints-bundles](docs/spec/100-undo-checkpoints-bundles.md) | Draft | 2026-12-29 |
+| Client Display | SG-SPEC-110 | [110-client-display](docs/spec/110-client-display.md) | Draft | 2026-12-29 |
+| Campaign insights and XP | SG-SPEC-120 | [120-campaign-insights](docs/spec/120-campaign-insights.md) | Draft | 2026-12-29 |
 | Integration API (Looking Glass) | SG-SPEC-130 | 130-integration-api | Planned | |
 | Admin interface and messages | SG-SPEC-140 | 140-admin-interface | Planned | |
 | Deployment, configuration and version | SG-SPEC-150 | 150-deployment | Planned | |
