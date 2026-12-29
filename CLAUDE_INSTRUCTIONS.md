@@ -6,6 +6,14 @@ preparing changes. Where the two differ, the instructions below take
 precedence for Claude's work. New generic instructions from the user are added
 here, dated.
 
+## Specification - 2026-12-29
+
+`SPEC.md` indexes the requirements per feature area in `docs/spec/NNN-<area>.md`
+(`SG-SPEC-<area>-<number>`; each with source, tests and wiki page; never reused, withdrawn ones stay
+marked **Withdrawn**). A change in behaviour adds or updates its requirements in the same commit, and
+a TODO item names the requirement IDs it adds or changes. Areas are written one at a time; an area
+is **Draft** until the user has reviewed it.
+
 ## Version number - 2026-12-17
 
 Scrying Glass shows its version next to its name in the Admin, the Client Display, the statblock
