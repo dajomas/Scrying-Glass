@@ -32,9 +32,9 @@ documents answer other questions:
 | Characters | SG-SPEC-040 | [040-characters](docs/spec/040-characters.md) | Draft | 2026-12-29 |
 | Monsters (sources, images, lair) | SG-SPEC-050 | [050-monsters](docs/spec/050-monsters.md) | Draft | 2026-12-29 |
 | Statblocks and the statblock viewer | SG-SPEC-060 | [060-statblocks](docs/spec/060-statblocks.md) | Draft | 2026-12-29 |
-| Initiative and battle flow | SG-SPEC-070 | 070-battle-flow | Planned | |
-| Battle actions | SG-SPEC-080 | 080-battle-actions | Planned | |
-| Activity log and exports | SG-SPEC-090 | 090-activity-log | Planned | |
+| Initiative and battle flow | SG-SPEC-070 | [070-battle-flow](docs/spec/070-battle-flow.md) | Draft | 2026-12-29 |
+| Battle actions | SG-SPEC-080 | [080-battle-actions](docs/spec/080-battle-actions.md) | Draft | 2026-12-29 |
+| Activity log and exports | SG-SPEC-090 | [090-activity-log](docs/spec/090-activity-log.md) | Draft | 2026-12-29 |
 | Undo, checkpoints, bundles and backups | SG-SPEC-100 | 100-undo-checkpoints-bundles | Planned | |
 | Client Display | SG-SPEC-110 | 110-client-display | Planned | |
 | Campaign insights and XP | SG-SPEC-120 | 120-campaign-insights | Planned | |
