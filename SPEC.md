@@ -26,12 +26,12 @@ documents answer other questions:
 
 | Area | IDs | Detail file | Status | Last reviewed |
 |---|---|---|---|---|
-| Accounts, sign-in and security | SG-SPEC-010 | 010-accounts-security | Planned | |
-| Campaigns, ownership and viewer access | SG-SPEC-020 | 020-campaigns | Planned | |
+| Accounts, sign-in and security | SG-SPEC-010 | [010-accounts-security](docs/spec/010-accounts-security.md) | Draft | 2026-12-29 |
+| Campaigns, ownership and viewer access | SG-SPEC-020 | [020-campaigns](docs/spec/020-campaigns.md) | Draft | 2026-12-29 |
 | Battle setups | SG-SPEC-030 | [030-battle-setups](docs/spec/030-battle-setups.md) | Draft | 2026-12-29 |
-| Characters | SG-SPEC-040 | 040-characters | Planned | |
-| Monsters (sources, images, lair) | SG-SPEC-050 | 050-monsters | Planned | |
-| Statblocks and the statblock viewer | SG-SPEC-060 | 060-statblocks | Planned | |
+| Characters | SG-SPEC-040 | [040-characters](docs/spec/040-characters.md) | Draft | 2026-12-29 |
+| Monsters (sources, images, lair) | SG-SPEC-050 | [050-monsters](docs/spec/050-monsters.md) | Draft | 2026-12-29 |
+| Statblocks and the statblock viewer | SG-SPEC-060 | [060-statblocks](docs/spec/060-statblocks.md) | Draft | 2026-12-29 |
 | Initiative and battle flow | SG-SPEC-070 | 070-battle-flow | Planned | |
 | Battle actions | SG-SPEC-080 | 080-battle-actions | Planned | |
 | Activity log and exports | SG-SPEC-090 | 090-activity-log | Planned | |
