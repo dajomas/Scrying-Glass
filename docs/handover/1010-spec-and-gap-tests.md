@@ -33,4 +33,4 @@ No behaviour changed, so the version stays.
 ## Verification
 
 Local, 2026-12-31: full Python suite 2,569 tests OK (3 skipped), with the browser tests on Chrome; all
-JS tests pass. CI pending.
+JS tests pass. CI 52942504224 (`229d7cf4`) success.
