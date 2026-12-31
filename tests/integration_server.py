@@ -38,7 +38,7 @@ def free_ports(count):
 
 
 class Server:
-    def __init__(self, failure_limit=1000):
+    def __init__(self, failure_limit=1000, extra_args=()):
         self.temp = tempfile.TemporaryDirectory(prefix='scrying-integration-')
         self.directory = Path(self.temp.name)
         self.ports = free_ports(3)
@@ -58,11 +58,12 @@ class Server:
             encoding='utf-8')
         self.log_path = self.directory / 'server.log'
         self.process = None
+        self.extra_args = list(extra_args)
 
     def start(self, timeout=40):
         with self.log_path.open('ab') as log:
             self.process = subprocess.Popen([sys.executable, str(ROOT / 'scrying_glass_server.py'),
-                                             '--config', str(self.config)],
+                                             '--config', str(self.config), *self.extra_args],
                                             cwd=self.directory, stdout=log, stderr=subprocess.STDOUT)
         deadline = time.monotonic() + timeout
         for port in self.ports:

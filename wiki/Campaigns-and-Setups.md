@@ -100,8 +100,9 @@ Import from setup copies monsters only, filtered by **Alive** (default), **Dead*
 Dead**. The filter uses each monster's stored alive flag, so Dead can include monsters that are
 down but not explicitly dead. The copies get new IDs, keep their HP and maximum HP, get back
 their original initiative and lose their battle and display flags. Their effects get new IDs;
-links between imported effects are kept, effects linked to a concentration source that was not
-imported are dropped, and timed effects whose anchor was not imported become manual.
+links between imported monsters follow them and links to the campaign's characters and lair are
+kept; effects linked to a concentration source that was not imported are dropped, and timed effects
+whose anchor was not imported become manual.
 Characters and lairs are not imported.
 
 ## Background

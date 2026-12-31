@@ -1,6 +1,6 @@
 # 010 - Accounts, sign-in and security
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -105,7 +105,7 @@ hidden initiative is sent as null.
 **SG-SPEC-010-013** - Outbound requests must go only to D&D Beyond (public pages), 5e.tools and Open5e,
 through bounded and cached fetchers, without credentials; switching all providers off stops them.
 - Source: original behaviour; SG-TODO-022
-- Verified by: not yet verified as a whole (per provider in 050 and 060)
+- Verified by: `tests/test_spec_units.py::OutboundRequestTests`, `tests/test_lookup_provider_settings.py::ProviderSettingsStorageTests::test_lookup_and_image_paths_honour_saved_toggles`
 - Documented in: [Security](../../wiki/Security.md#outbound-requests)
 
 **SG-SPEC-010-014** - The documentation must tell operators to run Scrying Glass on a trusted LAN or VPN

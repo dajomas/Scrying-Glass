@@ -1,6 +1,6 @@
 # 100 - Undo, checkpoints, bundles and backups
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -74,7 +74,7 @@ importing admin, never overwrite anything, and rename on name or file conflicts.
 manifest, 1,000 files, 200 setups; images png, jpg, jpeg, gif, webp, avif or bmp) and refuse invalid
 paths, duplicate files, unsupported content and missing images.
 - Source: original behaviour; 2026-12-09 (100 MiB)
-- Verified by: `tests/campaign-bundle-import-feedback.test.cjs`; not yet verified per limit
+- Verified by: `tests/campaign-bundle-import-feedback.test.cjs`, `tests/test_spec_requirements.py::BundleLimitTests`, `tests/test_spec_units.py::BundleSizeTests`
 - Documented in: [Undo, checkpoints and bundles](../../wiki/Undo-Checkpoints-and-Bundles.md#campaign-bundles)
 
 ### Storage, upgrades and backups
@@ -95,7 +95,7 @@ transaction that is rolled back must not be remembered as done.
 **SG-SPEC-100-012** - Storage from Monster Display (JSON files) must be imported on the first start with that
 storage directory, leaving the files unchanged.
 - Source: original behaviour
-- Verified by: not yet verified
+- Verified by: `tests/test_sqlite_storage.py::test_original_json_import_and_source_immutability`
 - Documented in: [Backup and upgrade](../../wiki/Backup-and-Upgrade.md#schema-upgrades)
 
 ## Deliberately not built

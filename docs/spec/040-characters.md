@@ -1,6 +1,6 @@
 # 040 - Characters
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -96,10 +96,10 @@ deletes it permanently.
 - Documented in: [Characters](../../wiki/Characters.md#row-controls-and-selection)
 
 **SG-SPEC-040-012** - **Import CSV** must append characters from a UTF-8 file (BOM allowed) with a header
-row (trimmed, case-insensitive) and at least one data row; `name` is required; HP and maximum HP must
-not be negative; booleans accept true/false, yes/no, y/n, on/off and 1/0.
+row (trimmed, case-insensitive) and at least one data row; `name` is required; a negative HP is stored as 0 and a
+negative maximum HP is refused; booleans accept true/false, yes/no, y/n, on/off and 1/0.
 - Source: original behaviour
-- Verified by: not yet verified as a group (`tests/test_bughunt_round11.py` covers parts)
+- Verified by: `tests/test_spec_requirements.py::CharacterImportTests::test_040_012_csv_import`
 - Documented in: [Characters](../../wiki/Characters.md#csv-import)
 
 ## Deliberately not built

@@ -1,6 +1,6 @@
 # 130 - Integration API (Looking Glass)
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 

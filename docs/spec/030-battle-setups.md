@@ -1,6 +1,6 @@
 # 030 - Battle setups
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -17,7 +17,7 @@ in 100, the integration API's setup calls in 130.
 **SG-SPEC-030-001** - New setup, save and load must only act on the **active** campaign; for any
 other campaign they are refused (409) with a message to activate it first.
 - Source: original behaviour (campaign ownership, handover 2026-10)
-- Verified by: e2e `test_battle_setup_save_load_rename_and_delete`; not yet verified for the refusal
+- Verified by: e2e `test_battle_setup_save_load_rename_and_delete`, `tests/test_spec_requirements.py::BattleSetupTests::test_030_001_setup_operations_need_the_active_campaign`
 - Documented in: [Campaigns and setups](../../wiki/Campaigns-and-Setups.md#battle-setups)
 
 **SG-SPEC-030-002** - New setup must clear monsters, battle order and log and keep the campaign's
@@ -41,7 +41,7 @@ replace the working encounter with the saved setup plus the campaign's current r
 **SG-SPEC-030-005** - While a setup is loaded, changes to its monsters must be saved to it as they are
 made (no Save needed for monster changes).
 - Source: original behaviour (`save_active_setup_monsters`)
-- Verified by: not yet verified
+- Verified by: `tests/test_spec_requirements.py::BattleSetupTests::test_030_005_monster_changes_are_saved_into_the_loaded_setup`
 - Documented in: [Campaigns and setups](../../wiki/Campaigns-and-Setups.md#battle-setups)
 
 **SG-SPEC-030-006** - Rename must refuse a new setup name already used by another setup of the
@@ -66,7 +66,7 @@ disable the lair or remove its turn.
 the setup on Save; Apply only previews it. Uploaded background files must be kept when a setup is
 deleted, because other setups may use them.
 - Source: original behaviour
-- Verified by: `tests/setup-transfer-background-feedback.test.cjs`; not yet verified for keeping files
+- Verified by: `tests/setup-transfer-background-feedback.test.cjs`, `tests/test_spec_requirements.py::BattleSetupTests::test_030_009_background_files_survive_deleting_a_setup`
 - Documented in: [Campaigns and setups](../../wiki/Campaigns-and-Setups.md#background)
 
 ### Setup names
@@ -99,7 +99,7 @@ values and every identifier (URLs, bundle keys, the integration API's `name`, `G
 **SG-SPEC-030-013** - A setup's stable ID (`battle_setups.id`) must survive renames, saves and moves
 to another campaign; a copy gets a new ID.
 - Source: SG-TODO-045
-- Verified by: `tests/test_integration_api.py` (setup IDs), not yet verified for moves
+- Verified by: `tests/test_sqlite_storage.py::test_move_preserves_setup_id_copy_gets_new_id`, `tests/test_spec_requirements.py::BattleSetupTests::test_030_013_setup_ids_survive_renames_saves_and_moves`
 - Documented in: [Integration API](../../wiki/Integration-API.md)
 
 ### Copy and move between campaigns
@@ -114,7 +114,7 @@ into another, with its statblocks. A setup cannot be added to its own campaign (
 **SG-SPEC-030-015** - When the target campaign already has the setup name, the copy or move must get
 the first free name with a suffix (`-2`, `-3`, …) within the 80-character limit.
 - Source: original behaviour
-- Verified by: not yet verified
+- Verified by: `tests/test_spec_requirements.py::BattleSetupTests::test_030_015_a_taken_name_gets_a_numbered_suffix`
 - Documented in: not yet documented
 
 **SG-SPEC-030-016** - Moving the setup that is loaded in the active campaign must detach it from the
@@ -127,7 +127,7 @@ working encounter, so the encounter no longer saves into the moved setup.
 campaign's roster: effects whose source is outside the setup are unlinked (concentration effects are
 dropped), and timed effects anchored outside it become manual.
 - Source: original behaviour
-- Verified by: `tests/test_statblock_setup_copy.py`; not yet verified for effects
+- Verified by: `tests/test_statblock_setup_copy.py`, `tests/test_spec_requirements.py::BattleSetupTests::test_030_019_copied_setups_lose_links_to_the_source_roster`
 - Documented in: not yet documented
 
 ### Import from setup
@@ -141,10 +141,11 @@ imported (400 for characters).
 
 **SG-SPEC-030-018** - Imported monsters must get new IDs, keep HP and maximum HP, get back their
 original initiative and lose their battle and display flags. Their effects get new IDs; links between
-imported effects are kept, effects linked to a concentration source that was not imported are
-dropped, and timed effects whose anchor was not imported become manual.
+imported monsters follow them, links to the campaign's characters and lair are kept, effects linked
+to a concentration source that was not imported are dropped, and timed effects whose anchor was not
+imported become manual.
 - Source: original behaviour
-- Verified by: `tests/test_setup_import_life_filter.py`; not yet verified for effect links
+- Verified by: `tests/test_setup_import_life_filter.py`, `tests/test_spec_requirements.py::BattleSetupTests::test_030_018_import_keeps_links_between_imported_monsters_only`
 - Documented in: [Campaigns and setups](../../wiki/Campaigns-and-Setups.md#import-from-setup)
 
 ## Deliberately not built

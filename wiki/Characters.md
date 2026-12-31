@@ -51,7 +51,7 @@ starting values and battle flags; **Remove** deletes it permanently.
 
 Import CSV appends characters to the roster. The file must be UTF-8 (a BOM is allowed) with a
 header row and at least one data row. Headers are trimmed and case-insensitive. `name` is
-required; other fields have defaults. HP and maximum HP must not be negative. Booleans accept
+required; other fields have defaults. A negative HP is stored as 0; a negative maximum HP is refused. Booleans accept
 true/false, yes/no, y/n, on/off and 1/0.
 
 ```csv

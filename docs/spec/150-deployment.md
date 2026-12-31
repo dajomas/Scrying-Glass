@@ -1,6 +1,6 @@
 # 150 - Deployment, configuration and version
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -33,7 +33,7 @@ checked before start with a clear message.
 **SG-SPEC-150-004** - Configuration must come from a YAML file (display defaults, lookup providers, statblock
 limits, first-start accounts, integration limit), with `--bind` and the three port options overriding it.
 - Source: original behaviour
-- Verified by: `tests/test_fivetools_source_configuration.py`; not yet verified as a whole
+- Verified by: `tests/test_spec_units.py::ConfigurationTests`, `tests/test_spec_requirements.py::ServerOptionTests`, `tests/test_fivetools_source_configuration.py`
 - Documented in: [Configuration](../../wiki/Configuration.md)
 
 **SG-SPEC-150-005** - `deployment/check.py` must check the interpreter, `sqlite3`, the runtime packages and that

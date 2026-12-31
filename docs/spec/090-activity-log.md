@@ -1,6 +1,6 @@
 # 090 - Activity log and exports
 
-[Back to SPEC index](../../SPEC.md) · Status: Draft · Last reviewed: 2026-12-29
+[Back to SPEC index](../../SPEC.md) · Status: Reviewed · Last reviewed: 2026-12-31
 
 ## Purpose and scope
 
@@ -40,7 +40,7 @@ character's entry says "HP not tracked"; an undone row is logged as "Undo of …
 **SG-SPEC-090-005** - The log must be append-only for Undo and checkpoint restores: they add entries
 (`undo`, `checkpoint-restored`) and never remove earlier ones.
 - Source: original behaviour
-- Verified by: `tests/test_integration_units.py::SpanTests` (relies on it); not yet verified directly
+- Verified by: `tests/test_spec_requirements.py::ActivityLogTests::test_090_005_undo_and_restore_add_entries_and_remove_none`
 - Documented in: not yet documented
 
 **SG-SPEC-090-006** - Export must offer JSON and CSV with the round and the `critical` flag; the CSV must be
